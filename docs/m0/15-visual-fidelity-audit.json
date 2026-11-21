@@ -6,7 +6,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 653768,
-    "recSizeBytes": 200229,
+    "recSizeBytes": 200575,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -16,7 +16,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 352165,
-    "recSizeBytes": 189901,
+    "recSizeBytes": 190406,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -26,7 +26,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 109348,
-    "recSizeBytes": 112034,
+    "recSizeBytes": 112229,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -36,7 +36,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 230459,
-    "recSizeBytes": 133059,
+    "recSizeBytes": 133207,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -46,7 +46,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 176985,
-    "recSizeBytes": 159693,
+    "recSizeBytes": 160099,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -56,7 +56,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 139387,
-    "recSizeBytes": 104645,
+    "recSizeBytes": 105165,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -66,7 +66,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 233981,
-    "recSizeBytes": 111833,
+    "recSizeBytes": 112214,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -76,7 +76,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 555905,
-    "recSizeBytes": 139362,
+    "recSizeBytes": 139790,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -86,7 +86,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 352354,
-    "recSizeBytes": 144293,
+    "recSizeBytes": 144701,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -96,7 +96,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 614434,
-    "recSizeBytes": 181024,
+    "recSizeBytes": 181418,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -106,7 +106,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 693047,
-    "recSizeBytes": 120449,
+    "recSizeBytes": 120864,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -116,7 +116,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 84136,
-    "recSizeBytes": 128685,
+    "recSizeBytes": 129110,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -126,7 +126,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 500511,
-    "recSizeBytes": 160517,
+    "recSizeBytes": 160920,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -136,7 +136,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 105272,
-    "recSizeBytes": 73298,
+    "recSizeBytes": 73738,
     "status": "MATCH_VERIFIED"
   },
   {
@@ -146,7 +146,7 @@
     "refExists": true,
     "recExists": true,
     "refSizeBytes": 91569,
-    "recSizeBytes": 131847,
+    "recSizeBytes": 132260,
     "status": "MATCH_VERIFIED"
   }
 ]

@@ -11,7 +11,12 @@ import {
   User,
   GraduationCap,
   LogOut,
-  ChevronLeft
+  ChevronLeft,
+  Video,
+  FileQuestion,
+  MessageSquare,
+  BookOpen,
+  Bot
 } from 'lucide-react';
 
 export const InternsOSSidebar: React.FC = () => {
@@ -22,15 +27,20 @@ export const InternsOSSidebar: React.FC = () => {
     { to: '/interns-os/ratings', label: 'Mentor Ratings', icon: Star },
     { to: '/interns-os/certificates', label: 'Certificates', icon: Award },
     { to: '/interns-os/team', label: 'Cohort Team', icon: Users },
+    { to: '/interns-os/assistant', label: 'AI Assistant', icon: Bot },
+    { to: '/interns-os/meetings', label: 'Meetings & Syncs', icon: Video },
+    { to: '/interns-os/requests', label: 'Requests & Leave', icon: FileQuestion },
+    { to: '/interns-os/social', label: 'Social Hub', icon: MessageSquare },
+    { to: '/interns-os/knowledge', label: 'Knowledge Base', icon: BookOpen },
     { to: '/interns-os/notices', label: 'Announcements', icon: Bell },
     { to: '/interns-os/profile', label: 'Profile Settings', icon: User },
   ];
 
   return (
     <aside className="w-64 bg-[#111827] border-r border-[#1f2937] flex flex-col justify-between shrink-0 h-screen sticky top-0 z-40 select-none">
-      {/* Top Branding */}
-      <div>
-        <div className="h-[65px] px-6 border-b border-[#1f2937] flex items-center justify-between">
+      {/* Top Branding & Navigation */}
+      <div className="flex flex-col min-h-0">
+        <div className="h-[65px] px-6 border-b border-[#1f2937] flex items-center justify-between shrink-0">
           <Link to="/interns-os/dashboard" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md">
               <GraduationCap className="w-5 h-5" />
@@ -44,8 +54,8 @@ export const InternsOSSidebar: React.FC = () => {
           </Link>
         </div>
 
-        {/* Navigation items */}
-        <nav className="p-4 space-y-1">
+        {/* Navigation items (scrollable) */}
+        <nav className="p-4 space-y-1 overflow-y-auto flex-1 max-h-[calc(100vh-180px)]">
           <div className="text-[10px] uppercase font-bold text-gray-400 px-3 py-1.5 tracking-wider">
             Workspace
           </div>

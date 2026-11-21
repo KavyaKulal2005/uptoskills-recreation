@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, Sparkles, GraduationCap, Briefcase, Trophy, HelpCircle } from 'lucide-react';
+import { ChevronDown, Menu, X, Sparkles, GraduationCap, Briefcase, Trophy, HelpCircle, Moon, Sun } from 'lucide-react';
 import { Button } from '../common/Button';
+import { useTheme } from '../../context/ThemeContext';
 
 export const PublicHeader: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
 
   const closeDropdowns = () => setActiveDropdown(null);
 
@@ -160,6 +162,16 @@ export const PublicHeader: React.FC = () => {
             <span>Interns OS</span>
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           </Link>
+
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Moon className="w-4 h-4 text-blue-400" /> : <Sun className="w-4 h-4 text-amber-400" />}
+          </button>
 
           {/* Login Button */}
           <Link to="/login">

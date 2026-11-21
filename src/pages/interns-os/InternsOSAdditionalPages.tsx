@@ -1,0 +1,877 @@
+import React, { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import {
+  Video,
+  Calendar,
+  Clock,
+  ExternalLink,
+  PlusCircle,
+  FileText,
+  AlertCircle,
+  CheckCircle2,
+  Clock3,
+  Bell,
+  MessageSquare,
+  ThumbsUp,
+  Share2,
+  BookOpen,
+  HelpCircle,
+  Lightbulb,
+  Newspaper,
+  Briefcase,
+  ShieldAlert,
+  ArrowLeft,
+  Mail,
+  KeyRound,
+  Lock,
+  RefreshCw,
+  Search,
+  Filter
+} from 'lucide-react';
+import { Button } from '../../components/common/Button';
+import { Badge } from '../../components/common/Badge';
+
+// ==========================================
+// 1. IOS-30: Cohort Meetings (/interns-os/meetings)
+// ==========================================
+export const InternsMeetingsPage: React.FC = () => {
+  const meetings = [
+    {
+      id: 'mtg-01',
+      title: 'Daily Frontend & AI Standup',
+      time: '10:00 AM - 10:30 AM IST (Mon-Fri)',
+      host: 'Priya Sharma (Tech Lead)',
+      link: 'https://meet.google.com/upt-standup-2026',
+      status: 'Live at 10 AM',
+      type: 'Daily',
+      agenda: 'Yesterday blockers, today deliverables, PR reviews'
+    },
+    {
+      id: 'mtg-02',
+      title: 'Sprint 4 Architecture & RAG Review',
+      time: 'Thursday, 4:00 PM - 5:00 PM IST',
+      host: 'Arun Varma (Lead AI Architect)',
+      link: 'https://meet.google.com/upt-arch-review',
+      status: 'Upcoming',
+      type: 'Weekly',
+      agenda: 'Vector embeddings, chunking strategy, evaluation metrics'
+    },
+    {
+      id: 'mtg-03',
+      title: 'Mentor 1:1 Check-in',
+      time: 'Friday, 2:30 PM - 3:00 PM IST',
+      host: 'Siddharth Roy (Senior Mentor)',
+      link: 'https://meet.google.com/upt-mentor-1on1',
+      status: 'Scheduled',
+      type: 'Bi-Weekly',
+      agenda: 'Individual milestone tracking, rating feedback, career advice'
+    }
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
+        <div>
+          <h2 className="text-xl md:text-2xl font-extrabold text-white">Cohort Syncs & Standups</h2>
+          <p className="text-xs md:text-sm text-gray-400">Scheduled video calls, daily check-ins, and mentor 1:1 sessions.</p>
+        </div>
+        <a
+          href="https://meet.google.com/new"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Button variant="primary-orange" size="sm" leftIcon={<PlusCircle className="w-4 h-4" />}>
+            Start Ad-Hoc Sync
+          </Button>
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {meetings.map((m) => (
+          <div key={m.id} className="p-5 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4 hover:border-gray-700 transition-all">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-950 text-blue-400 border border-blue-800">
+                {m.type}
+              </span>
+              <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                {m.status}
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-white">{m.title}</h3>
+              <p className="text-xs text-gray-400 mt-1">{m.agenda}</p>
+            </div>
+
+            <div className="space-y-1.5 text-xs text-gray-300 pt-2 border-t border-gray-800">
+              <div className="flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5 text-orange-400" />
+                <span>{m.time}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar className="w-3.5 h-3.5 text-teal-400" />
+                <span>Host: {m.host}</span>
+              </div>
+            </div>
+
+            <a
+              href={m.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 hover:text-orange-300 border border-orange-500/30 text-xs font-bold transition-colors"
+            >
+              <Video className="w-4 h-4" />
+              <span>Join Google Meet</span>
+              <ExternalLink className="w-3.5 h-3.5 ml-1" />
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 2. IOS-33: Intern Requests (/interns-os/requests)
+// ==========================================
+export const InternsRequestsPage: React.FC = () => {
+  const [requests, setRequests] = useState([
+    {
+      id: 'REQ-101',
+      category: 'Leave of Absence',
+      subject: 'University Semester Final Exam (3 Days)',
+      date: '18 Nov 2026',
+      status: 'Approved',
+      reviewer: 'HR Operations',
+      note: 'Granted. Please submit makeup proofs for tasks by Nov 25.'
+    },
+    {
+      id: 'REQ-102',
+      category: 'Mentor Pairing',
+      subject: 'Request 1:1 on Vector Search Implementation',
+      date: '20 Nov 2026',
+      status: 'In Review',
+      reviewer: 'Tech Lead Priya',
+      note: 'Scheduled for Thursday 4:30 PM.'
+    },
+    {
+      id: 'REQ-103',
+      category: 'Certificate Reissue',
+      subject: 'Name Spelling Correction on Mid-Term Certificate',
+      date: '21 Nov 2026',
+      status: 'Pending',
+      reviewer: 'Records Team',
+      note: 'Under verification against government ID.'
+    }
+  ]);
+
+  const [showModal, setShowModal] = useState(false);
+  const [subject, setSubject] = useState('');
+  const [category, setCategory] = useState('Leave of Absence');
+  const [details, setDetails] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subject.trim()) return;
+    const newReq = {
+      id: `REQ-${Math.floor(100 + Math.random() * 900)}`,
+      category,
+      subject,
+      date: 'Today',
+      status: 'Pending',
+      reviewer: 'Triage Lead',
+      note: details || 'Awaiting mentor review'
+    };
+    setRequests([newReq, ...requests]);
+    setSubject('');
+    setDetails('');
+    setShowModal(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
+        <div>
+          <h2 className="text-xl md:text-2xl font-extrabold text-white">Requests & Tickets</h2>
+          <p className="text-xs md:text-sm text-gray-400">Submit requests for exam leaves, mentor assistance, or certificate updates.</p>
+        </div>
+        <Button variant="primary-orange" size="sm" onClick={() => setShowModal(true)} leftIcon={<PlusCircle className="w-4 h-4" />}>
+          New Request
+        </Button>
+      </div>
+
+      <div className="space-y-3">
+        {requests.map((r) => (
+          <div key={r.id} className="p-4 rounded-xl bg-[#1f2937] border border-gray-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-gray-700 transition-all">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-mono font-bold text-gray-400">{r.id}</span>
+                <span className="text-xs font-semibold text-orange-400 px-2 py-0.5 rounded-md bg-orange-950/60 border border-orange-800/80">
+                  {r.category}
+                </span>
+                <span className="text-xs text-gray-400">• {r.date}</span>
+              </div>
+              <h4 className="text-sm font-bold text-white">{r.subject}</h4>
+              <p className="text-xs text-gray-400">{r.note}</p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <span className={`text-xs font-bold px-3 py-1 rounded-full border ${
+                r.status === 'Approved' ? 'bg-emerald-950/80 text-emerald-400 border-emerald-800' :
+                r.status === 'In Review' ? 'bg-blue-950/80 text-blue-400 border-blue-800' :
+                'bg-amber-950/80 text-amber-400 border-amber-800'
+              }`}>
+                {r.status}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[#1f2937] border border-gray-700 p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-700">
+              <h3 className="text-base font-bold text-white">Create New Request</h3>
+              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white text-sm">✕</button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-300 mb-1">Category</label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
+                >
+                  <option>Leave of Absence</option>
+                  <option>Mentor Pairing</option>
+                  <option>Certificate Reissue</option>
+                  <option>Technical Equipment</option>
+                  <option>General Support</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-300 mb-1">Subject / Summary</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Leave request for 24-26 Nov for college exams"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-300 mb-1">Details & Supporting Notes</label>
+                <textarea
+                  rows={3}
+                  placeholder="Provide any relevant context for the reviewer..."
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button type="button" variant="dark" size="sm" onClick={() => setShowModal(false)}>Cancel</Button>
+                <Button type="submit" variant="primary-orange" size="sm">Submit Request</Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ==========================================
+// 3. IOS-38: Notifications (/interns-os/notifications)
+// ==========================================
+export const InternsNotificationsPage: React.FC = () => {
+  const notifications = [
+    {
+      id: 1,
+      title: 'Task Deliverable #103 Reviewed & Approved',
+      time: '2 hours ago',
+      category: 'Tasks',
+      read: false,
+      desc: 'Mentor Siddharth Roy awarded 98/100 points with note: "Clean documentation and test assertions."'
+    },
+    {
+      id: 2,
+      title: 'Cohort All-Hands Town Hall Scheduled',
+      time: 'Yesterday at 5:00 PM',
+      category: 'Announcements',
+      read: true,
+      desc: 'Join the community sync this Friday at 4:00 PM for program updates and leaderboard recognitions.'
+    },
+    {
+      id: 3,
+      title: 'Attendance Streak Milestone: 7 Days Active',
+      time: '3 days ago',
+      category: 'Attendance',
+      read: true,
+      desc: 'You have completed all daily check-ins on time this week. Bonus +150 XP credited.'
+    },
+    {
+      id: 4,
+      title: 'New AI Problem Set Released in Arena',
+      time: '5 days ago',
+      category: 'Arena',
+      read: true,
+      desc: 'Practice 5 new dynamic programming and tree traversal challenges with automated unit test runner.'
+    }
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+        <div>
+          <h2 className="text-xl md:text-2xl font-extrabold text-white">Notifications Inbox</h2>
+          <p className="text-xs md:text-sm text-gray-400">Activity updates, review notifications, and announcements.</p>
+        </div>
+        <button className="text-xs font-bold text-orange-400 hover:text-orange-300">
+          Mark All as Read
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        {notifications.map((n) => (
+          <div
+            key={n.id}
+            className={`p-4 rounded-xl border transition-all ${
+              !n.read ? 'bg-[#1f2937] border-orange-500/40 shadow-sm' : 'bg-[#1f2937]/60 border-gray-800'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className={`p-2 rounded-lg mt-0.5 ${!n.read ? 'bg-orange-500/20 text-orange-400' : 'bg-gray-800 text-gray-400'}`}>
+                  <Bell className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-white">{n.title}</span>
+                    {!n.read && <span className="w-2 h-2 rounded-full bg-orange-500" />}
+                  </div>
+                  <p className="text-xs text-gray-300 mt-1">{n.desc}</p>
+                  <span className="text-[10px] text-gray-400 mt-2 block">{n.time} • {n.category}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 4. IOS-21 & IOS-22: Social Hub (/interns-os/social, /interns-os/social/:tab)
+// ==========================================
+export const InternsSocialPage: React.FC = () => {
+  const { tab = 'all' } = useParams();
+  const [activeTab, setActiveTab] = useState(tab);
+
+  const posts = [
+    {
+      id: 1,
+      author: 'Aarav Patel (Backend Track)',
+      time: '3 hours ago',
+      content: 'Just finished integrating the local SQLite mock database for our module! Tests run in under 400ms now. Happy to share notes if anyone is working on data persistence.',
+      likes: 14,
+      comments: 5,
+      tag: 'tech'
+    },
+    {
+      id: 2,
+      author: 'Sneha Kulkarni (AI Track)',
+      time: '6 hours ago',
+      content: 'Quick tip: When testing the RAG service query responses, remember to mock the stopword weights to prevent flaky similarity scores on short phrases!',
+      likes: 22,
+      comments: 8,
+      tag: 'tech'
+    },
+    {
+      id: 3,
+      author: 'Mentor Team',
+      time: '1 day ago',
+      content: 'Reminder for all interns: Sprint 4 proof submissions close this Sunday 11:59 PM IST. Ensure your GitHub repo links and demo links are publicly accessible.',
+      likes: 31,
+      comments: 2,
+      tag: 'announcements'
+    }
+  ];
+
+  const filtered = activeTab === 'all' ? posts : posts.filter((p) => p.tag === activeTab);
+
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-gray-800">
+        <h2 className="text-xl md:text-2xl font-extrabold text-white">Cohort Social Hub</h2>
+        <p className="text-xs md:text-sm text-gray-400">Collaborate with peers, share knowledge, and stay connected.</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 border-b border-gray-800 pb-2">
+        {['all', 'tech', 'announcements'].map((t) => (
+          <button
+            key={t}
+            onClick={() => setActiveTab(t)}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold capitalize transition-colors ${
+              activeTab === t
+                ? 'bg-orange-500 text-white'
+                : 'bg-gray-800 text-gray-400 hover:text-white'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {/* Feed */}
+      <div className="space-y-4">
+        {filtered.map((post) => (
+          <div key={post.id} className="p-5 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-xs font-bold text-white">{post.author}</h4>
+                <span className="text-[10px] text-gray-400">{post.time}</span>
+              </div>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 uppercase">
+                {post.tag}
+              </span>
+            </div>
+
+            <p className="text-xs md:text-sm text-gray-200 leading-relaxed">{post.content}</p>
+
+            <div className="flex items-center gap-6 pt-3 border-t border-gray-800 text-xs text-gray-400">
+              <button className="flex items-center gap-1.5 hover:text-orange-400 transition-colors">
+                <ThumbsUp className="w-3.5 h-3.5" />
+                <span>{post.likes}</span>
+              </button>
+              <button className="flex items-center gap-1.5 hover:text-blue-400 transition-colors">
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>{post.comments} comments</span>
+              </button>
+              <button className="flex items-center gap-1.5 hover:text-teal-400 transition-colors">
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 5. IOS-09: Knowledge Base (/interns-os/knowledge)
+// ==========================================
+export const InternsKnowledgePage: React.FC = () => {
+  const articles = [
+    { title: 'Cohort Getting Started & Dev Setup', category: 'Onboarding', duration: '5 min read' },
+    { title: 'Git Branching & Pull Request Checklist', category: 'Engineering', duration: '8 min read' },
+    { title: '10-Point Performance Rubric & Evaluation', category: 'Academics', duration: '6 min read' },
+    { title: 'Daily Check-in & Leave Request Guidelines', category: 'HR Policy', duration: '4 min read' },
+    { title: 'Submitting Task Proofs & Demo Loom Videos', category: 'Deliverables', duration: '7 min read' },
+    { title: 'Code Review Guidelines & Style Guide', category: 'Engineering', duration: '10 min read' }
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-gray-800">
+        <h2 className="text-xl md:text-2xl font-extrabold text-white">Intern Knowledge Base</h2>
+        <p className="text-xs md:text-sm text-gray-400">Guides, policies, and standard operating procedures for the internship program.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {articles.map((art, idx) => (
+          <div key={idx} className="p-4 rounded-xl bg-[#1f2937] border border-gray-800 hover:border-gray-700 transition-all flex items-start gap-3">
+            <div className="p-2.5 rounded-lg bg-orange-500/10 text-orange-400 shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">{art.category}</span>
+              <h4 className="text-sm font-bold text-white mt-0.5">{art.title}</h4>
+              <span className="text-[11px] text-gray-400 mt-1 block">{art.duration}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 6. IOS-08: Discussions (/interns-os/discussions)
+// ==========================================
+export const InternsDiscussionsPage: React.FC = () => {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+        <div>
+          <h2 className="text-xl md:text-2xl font-extrabold text-white">Technical Discussions</h2>
+          <p className="text-xs md:text-sm text-gray-400">Ask questions, troubleshoot code, and exchange peer solutions.</p>
+        </div>
+        <Button variant="primary-orange" size="sm" leftIcon={<PlusCircle className="w-4 h-4" />}>
+          Ask Question
+        </Button>
+      </div>
+
+      <div className="p-5 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800">Answered</span>
+          <span className="text-xs text-gray-400">Posted by Rohan Sharma • 4 hours ago</span>
+        </div>
+        <h3 className="text-base font-bold text-white">How to structure Vitest unit tests for async custom hooks?</h3>
+        <p className="text-xs text-gray-300">I am testing the usePageTitle hook and need to verify location transitions. What is the recommended setup?</p>
+        <div className="p-3 rounded-xl bg-gray-900/80 border border-gray-800 text-xs text-gray-300">
+          <span className="text-orange-400 font-bold block mb-1">Mentor Reply (Tech Lead):</span>
+          Wrap the hook execution inside MemoryRouter or standard BrowserRouter inside renderHook, then assert on document.title after each render cycle.
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 7. IOS-06: Suggestions (/interns-os/suggestions)
+// ==========================================
+export const InternsSuggestionsPage: React.FC = () => {
+  const [submitted, setSubmitted] = useState(false);
+  const [suggestion, setSuggestion] = useState('');
+
+  return (
+    <div className="max-w-2xl space-y-6">
+      <div className="pb-4 border-b border-gray-800">
+        <h2 className="text-xl md:text-2xl font-extrabold text-white">Suggestions & Feedback Box</h2>
+        <p className="text-xs md:text-sm text-gray-400">Help us improve the workforce platform and internship experience.</p>
+      </div>
+
+      {submitted ? (
+        <div className="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-800 text-center space-y-3">
+          <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
+          <h3 className="text-base font-bold text-white">Thank You for Your Feedback!</h3>
+          <p className="text-xs text-gray-300">Your suggestion has been logged for our curriculum and operations team review.</p>
+          <Button variant="dark" size="sm" onClick={() => { setSubmitted(false); setSuggestion(''); }}>
+            Submit Another Suggestion
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); if (suggestion.trim()) setSubmitted(true); }} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-300 mb-1">Feedback Category</label>
+            <select className="w-full px-3 py-2 rounded-xl bg-[#1f2937] border border-gray-700 text-xs text-white outline-none">
+              <option>Curriculum & Task Materials</option>
+              <option>Platform Tools & Dashboard</option>
+              <option>Mentorship & Review Timing</option>
+              <option>Hackathons & Competitions</option>
+              <option>Other Suggestions</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-300 mb-1">Your Detailed Suggestion</label>
+            <textarea
+              required
+              rows={5}
+              value={suggestion}
+              onChange={(e) => setSuggestion(e.target.value)}
+              placeholder="Share your thoughts, pain points, or ideas for platform improvements..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1f2937] border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+            />
+          </div>
+
+          <Button type="submit" variant="primary-orange" size="md">
+            Submit Feedback
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+};
+
+// ==========================================
+// 8. IOS-07: News (/interns-os/news)
+// ==========================================
+export const InternsNewsPage: React.FC = () => {
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-gray-800">
+        <h2 className="text-xl md:text-2xl font-extrabold text-white">InternOps News & Updates</h2>
+        <p className="text-xs md:text-sm text-gray-400">Official news, hackathon announcements, and cohort milestones.</p>
+      </div>
+
+      <div className="space-y-4">
+        <div className="p-5 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-2">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-950 text-orange-400 border border-orange-800 uppercase">
+            Platform Milestone
+          </span>
+          <h3 className="text-base font-bold text-white">UpToSkills Completes 9,300+ Career Placements Across India</h3>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            Over 9,300 engineering and management candidates have been matched with leading tech companies and startups through our AI assessment and internship programs.
+          </p>
+          <span className="text-[10px] text-gray-500 block">Published 20 Nov 2026</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 9. IOS-05: Interview (/interns-os/interview)
+// ==========================================
+export const InternsInterviewPage: React.FC = () => {
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-gray-800">
+        <h2 className="text-xl md:text-2xl font-extrabold text-white">Cohort Interview Preparation</h2>
+        <p className="text-xs md:text-sm text-gray-400">Schedule mock interviews, practice placement questions, and get mentor ratings.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          <h3 className="text-base font-bold text-white">AI Placement Simulator</h3>
+          <p className="text-xs text-gray-300">Experience our 4-step AI video interview simulator with speech-to-text transcript and instant feedback rubric.</p>
+          <Link to="/ai-interview">
+            <Button variant="primary-blue" size="sm">Launch AI Simulator</Button>
+          </Link>
+        </div>
+
+        <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          <h3 className="text-base font-bold text-white">Book Mentor Technical 1:1</h3>
+          <p className="text-xs text-gray-300">Book a 45-minute live DSA and System Design mock interview with an industry tech lead.</p>
+          <Link to="/interns-os/requests">
+            <Button variant="primary-orange" size="sm">Request Mentor Slot</Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 10. IOS-13: Opportunities (/interns-os/opportunities)
+// ==========================================
+export const InternsOpportunitiesPage: React.FC = () => {
+  return (
+    <div className="space-y-6">
+      <div className="pb-4 border-b border-gray-800">
+        <h2 className="text-xl md:text-2xl font-extrabold text-white">Career Opportunities & PPOs</h2>
+        <p className="text-xs md:text-sm text-gray-400">Exclusive Pre-Placement Offers (PPOs) and full-time hiring partners.</p>
+      </div>
+
+      <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800">Exclusive Cohort PPO</span>
+          <span className="text-xs text-gray-400">Stipend: ₹45,000 / month</span>
+        </div>
+        <h3 className="text-lg font-bold text-white">Junior AI/ML Engineer — Partner FinTech Corp</h3>
+        <p className="text-xs text-gray-300">High-performing interns with 90%+ rubric ratings are fast-tracked to final round executive interviews.</p>
+        <Link to="/homejobs">
+          <Button variant="primary-orange" size="sm">Explore Openings</Button>
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 11. IOS-03: Forgot Password (/interns-os/forgot-password)
+// ==========================================
+export const InternsForgotPasswordPage: React.FC = () => {
+  const [submitted, setSubmitted] = useState(false);
+  const [email, setEmail] = useState('');
+
+  return (
+    <div className="max-w-md mx-auto py-12 space-y-6">
+      <div className="text-center space-y-2">
+        <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 mx-auto">
+          <KeyRound className="w-6 h-6" />
+        </div>
+        <h2 className="text-2xl font-black text-white">Forgot Password</h2>
+        <p className="text-xs text-gray-400">Enter your registered intern email to receive a password reset link.</p>
+      </div>
+
+      {submitted ? (
+        <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
+          <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
+          <h4 className="text-sm font-bold text-white">Reset Link Sent</h4>
+          <p className="text-xs text-gray-300">If an account exists for {email}, a password reset link has been dispatched.</p>
+          <Link to="/login">
+            <Button variant="primary-blue" size="sm">Return to Login</Button>
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); if (email) setSubmitted(true); }} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-300 mb-1">Intern Email Address</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="intern@uptoskills.com"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+            />
+          </div>
+          <Button type="submit" variant="primary-orange" size="md" className="w-full">
+            Send Reset Instructions
+          </Button>
+          <div className="text-center pt-2">
+            <Link to="/login" className="text-xs text-gray-400 hover:text-white">Back to Login</Link>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+};
+
+// ==========================================
+// 12. IOS-04: Reset Password (/interns-os/reset-password)
+// ==========================================
+export const InternsResetPasswordPage: React.FC = () => {
+  const [success, setSuccess] = useState(false);
+
+  return (
+    <div className="max-w-md mx-auto py-12 space-y-6">
+      <div className="text-center space-y-2">
+        <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mx-auto">
+          <Lock className="w-6 h-6" />
+        </div>
+        <h2 className="text-2xl font-black text-white">Reset Password</h2>
+        <p className="text-xs text-gray-400">Choose a secure password for your Interns OS account.</p>
+      </div>
+
+      {success ? (
+        <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
+          <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
+          <h4 className="text-sm font-bold text-white">Password Updated</h4>
+          <p className="text-xs text-gray-300">Your password has been securely reset. You can now log in.</p>
+          <Link to="/login">
+            <Button variant="primary-orange" size="sm">Go to Login</Button>
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); setSuccess(true); }} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-300 mb-1">New Password</label>
+            <input
+              type="password"
+              required
+              placeholder="••••••••••••"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-gray-300 mb-1">Confirm New Password</label>
+            <input
+              type="password"
+              required
+              placeholder="••••••••••••"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+            />
+          </div>
+          <Button type="submit" variant="primary-blue" size="md" className="w-full">
+            Save New Password
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+};
+
+// ==========================================
+// 13. IOS-47: Verify Email (/interns-os/verify-email)
+// ==========================================
+export const InternsVerifyEmailPage: React.FC = () => {
+  return (
+    <div className="max-w-md mx-auto py-12 text-center space-y-4">
+      <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
+        <Mail className="w-6 h-6" />
+      </div>
+      <h2 className="text-2xl font-black text-white">Email Verification</h2>
+      <p className="text-xs md:text-sm text-gray-300">
+        Your email address has been verified for the UpToSkills 2026 Intern Workforce Platform.
+      </p>
+      <div className="pt-4">
+        <Link to="/interns-os/dashboard">
+          <Button variant="primary-orange" size="md">Proceed to Dashboard</Button>
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 14. IOS-46: Client Error (/interns-os/client-error)
+// ==========================================
+export const InternsClientErrorPage: React.FC = () => {
+  return (
+    <div className="max-w-md mx-auto py-12 text-center space-y-4">
+      <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto">
+        <AlertCircle className="w-6 h-6" />
+      </div>
+      <h2 className="text-2xl font-black text-white">Diagnostic Client Report</h2>
+      <p className="text-xs md:text-sm text-gray-300">
+        This route handles client error diagnostic logs and telemetry in accordance with observed bundle error handlers.
+      </p>
+      <div className="pt-4 flex justify-center gap-3">
+        <Link to="/interns-os/dashboard">
+          <Button variant="primary-blue" size="sm">Return to Workspace</Button>
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+// ==========================================
+// 15. Staff / Admin Protected Boundary Shell (IOS-25, 26, 34, 35, 36, 37, 40, 41, 43, 44)
+// ==========================================
+interface StaffRestrictedProps {
+  routeId: string;
+  routeName: string;
+  requiredRole: string;
+}
+
+export const InternsStaffRestrictedPage: React.FC<StaffRestrictedProps> = ({
+  routeId,
+  routeName,
+  requiredRole
+}) => {
+  return (
+    <div className="max-w-lg mx-auto py-16 text-center space-y-5">
+      <div className="w-16 h-16 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto shadow-xl">
+        <ShieldAlert className="w-8 h-8" />
+      </div>
+
+      <div className="space-y-2">
+        <span className="text-[11px] font-mono font-bold text-amber-400 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-800">
+          {routeId} • Role Required: {requiredRole}
+        </span>
+        <h2 className="text-2xl font-black text-white">Staff Authorization Required</h2>
+        <p className="text-xs md:text-sm text-gray-300 leading-relaxed">
+          Access to <span className="text-white font-semibold">{routeName}</span> is restricted to authorized platform administrators and senior tech leads.
+        </p>
+      </div>
+
+      <div className="p-4 rounded-xl bg-[#1f2937] border border-gray-800 text-left text-xs text-gray-400 space-y-1.5">
+        <div className="font-semibold text-white">Audit Boundary Notice:</div>
+        <div>In accordance with audit privacy boundaries, staff administration tools, bulk exports, and cohort management consoles are safely restricted. No elevated session exists in this local prototype.</div>
+      </div>
+
+      <div className="pt-2 flex justify-center gap-3">
+        <Link to="/interns-os/dashboard">
+          <Button variant="primary-orange" size="md" leftIcon={<ArrowLeft className="w-4 h-4" />}>
+            Back to Intern Workspace
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+};

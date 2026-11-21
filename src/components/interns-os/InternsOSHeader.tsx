@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Search, GraduationCap, ExternalLink, CheckCircle, User } from 'lucide-react';
+import { Bell, Search, GraduationCap, ExternalLink, CheckCircle, User, Moon, Sun } from 'lucide-react';
 import { mockAuthService } from '../../services/mockAuthService';
+import { useTheme } from '../../context/ThemeContext';
 
 export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern Workspace' }) => {
   const session = mockAuthService.getSession();
   const [showNotifications, setShowNotifications] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="h-[65px] bg-[#111827] border-b border-[#1f2937] px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 shadow-md">
@@ -48,6 +50,16 @@ export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern 
           <span className="hidden md:inline">Public Site</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
+
+        {/* Theme Toggle */}
+        <button
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? <Moon className="w-4 h-4 text-blue-400" /> : <Sun className="w-4 h-4 text-amber-400" />}
+        </button>
 
         {/* Notifications */}
         <div className="relative">

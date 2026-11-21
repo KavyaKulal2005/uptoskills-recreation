@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Mail, Phone, MapPin, Search } from 'lucide-react';
+import { GraduationCap, Mail, Phone, MapPin, Search, Moon, Sun } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 
 export const PublicFooter: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
   return (
     <footer className="bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a] border-t border-gray-800 text-gray-400 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -119,16 +121,35 @@ export const PublicFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom copyright */}
+        {/* Bottom copyright & Theme Control */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
           <div>
             © 2026 UptoSkills. All rights reserved. High-fidelity recreation workspace prototype.
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <Link to="/privacy-policy" className="hover:text-gray-300">Privacy</Link>
             <Link to="/terms" className="hover:text-gray-300">Terms</Link>
             <Link to="/help" className="hover:text-gray-300">Security</Link>
             <Link to="/interns-os/dashboard" className="text-orange-400 hover:text-orange-300 font-semibold">Interns OS Portal</Link>
+            
+            {/* Evidenced NAV-009 Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-gray-300 hover:text-white border border-gray-700/80 text-xs font-semibold transition-all shadow-sm"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Dark Mode</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Light Mode</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>

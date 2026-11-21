@@ -57,6 +57,12 @@ const TEST_ROUTES = [
   { path: '/interns-os/ratings', name: 'interns-ratings-desktop', vp: { width: 1440, height: 900 } },
   { path: '/interns-os/certificates', name: 'interns-certificates-desktop', vp: { width: 1440, height: 900 } },
   { path: '/interns-os/assistant', name: 'interns-assistant-desktop', vp: { width: 1440, height: 900 } },
+  { path: '/interns-os/meetings', name: 'interns-meetings-desktop', vp: { width: 1440, height: 900 } },
+  { path: '/interns-os/requests', name: 'interns-requests-desktop', vp: { width: 1440, height: 900 } },
+  { path: '/interns-os/social', name: 'interns-social-desktop', vp: { width: 1440, height: 900 } },
+  { path: '/interns-os/knowledge', name: 'interns-knowledge-desktop', vp: { width: 1440, height: 900 } },
+  { path: '/interns-os/intern-data', name: 'interns-staff-restricted-desktop', vp: { width: 1440, height: 900 } },
+  { path: '/interns-os/forgot-password', name: 'interns-forgot-password-desktop', vp: { width: 1440, height: 900 } },
 
   // 5. Auth & Fallbacks
   { path: '/login', name: 'login-desktop', vp: { width: 1440, height: 900 } },
