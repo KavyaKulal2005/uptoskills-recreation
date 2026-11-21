@@ -173,4 +173,82 @@ describe('PHASE 1 & 2 — AI ASSISTANT CONVERSATIONAL INTELLIGENCE & REALITY CHE
     expect(res.grounded).toBe(false);
     expect(res.answer).toContain("I don't currently have the official internal documentation covering this information");
   });
+
+  describe('FINAL VERIFICATION — 10-QUERY TEST MATRIX', () => {
+    it('Query 1: "Hi" responds naturally', () => {
+      const res = publicRagService.query('Hi');
+      expect(res.sourceType).toBe('conversational');
+      expect(res.answer).toBe('Hi! 👋 How can I help you today?');
+    });
+
+    it('Query 2: "How are you?" responds casually and pleasantly', () => {
+      const res = publicRagService.query('How are you?');
+      expect(res.sourceType).toBe('conversational');
+      expect(res.answer).toContain("I'm doing well, thank you!");
+    });
+
+    it('Query 3: "Explain machine learning." returns structured technical explanation', () => {
+      const res = publicRagService.query('Explain machine learning.');
+      expect(res.grounded).toBe(true);
+      expect(res.answer).toContain('Supervised Learning');
+      expect(res.answer).toContain('Unsupervised Learning');
+      expect(res.answer).toContain('scikit-learn');
+    });
+
+    it('Query 4: "What is Python?" explains language, ecosystem and industry use', () => {
+      const res = publicRagService.query('What is Python?');
+      expect(res.grounded).toBe(true);
+      expect(res.answer).toContain('Python');
+      expect(res.answer).toContain('Django');
+      expect(res.answer).toContain('NumPy');
+    });
+
+    it('Query 5: "Why is the sky blue?" explains Rayleigh scattering and wavelengths', () => {
+      const res = publicRagService.query('Why is the sky blue?');
+      expect(res.grounded).toBe(true);
+      expect(res.answer).toContain('Rayleigh scattering');
+      expect(res.answer).toContain('wavelengths');
+    });
+
+    it('Query 6: "Give me a web development roadmap." returns phased curriculum', () => {
+      const res = publicRagService.query('Give me a learning roadmap for web development');
+      expect(res.grounded).toBe(true);
+      expect(res.answer).toContain('Phase 1: Web Fundamentals');
+      expect(res.answer).toContain('React');
+      expect(res.answer).toContain('Node.js');
+    });
+
+    it('Query 7: "Tell me about UpToSkills internships." returns grounded official details', () => {
+      const res = publicRagService.query('Tell me about UpToSkills internships');
+      expect(res.grounded).toBe(true);
+      expect(res.sourceType).toBe('uptoskills-verified');
+      expect(res.citations.some(c => c.sourceUrl.includes('intern-with-uptoskills'))).toBe(true);
+    });
+
+    it('Query 8: "How do I apply for that?" resolves multi-turn context', () => {
+      const history = [
+        { role: 'user' as const, content: 'Tell me about UpToSkills internships' },
+        { role: 'assistant' as const, content: 'UpToSkills offers 3-6 month virtual internships...' }
+      ];
+      const res = publicRagService.query('How do I apply for that?', history);
+      expect(res.grounded).toBe(true);
+      expect(res.answer).toContain('To apply for UpToSkills internships');
+      expect(res.citations.some(c => c.sourceUrl.includes('intern-with-uptoskills'))).toBe(true);
+    });
+
+    it('Query 9: "Search the web for current opportunities." provides authentic search URLs', () => {
+      const res = publicRagService.query('Search the web for current opportunities.');
+      expect(res.grounded).toBe(true);
+      expect(res.citations.length).toBeGreaterThan(0);
+      expect(res.citations.some(c => c.sourceUrl.includes('duckduckgo.com') || c.sourceUrl.includes('uptoskills.com'))).toBe(true);
+    });
+
+    it('Query 10: "What is the internal leave approval policy?" retrieves Interns OS leave guidelines', () => {
+      const res = internsRagService.query('What is the internal leave approval policy?');
+      expect(res.grounded).toBe(true);
+      expect(res.sourceType).toBe('workflow-guide');
+      expect(res.answer).toContain('24 hours in advance');
+      expect(res.citations.some(c => c.sourceUrl.includes('attendance'))).toBe(true);
+    });
+  });
 });

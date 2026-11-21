@@ -556,7 +556,7 @@ export const INTERNS_OS_RAG_DOCUMENTS: RagDocument[] = [
     category: 'Attendance',
     audience: 'interns_os',
     sourceUrl: 'https://internops.uptoskills.com/attendance',
-    tags: ['attendance', 'checkin', 'streak', 'hours'],
+    tags: ['attendance', 'checkin', 'streak', 'hours', 'leave', 'leaves', 'policy'],
     content: 'Interns must check in daily between 9:00 AM and 10:00 AM IST. Maintaining a consecutive check-in streak unlocks bonus XP and contributes directly to your completion grade. Planned leaves must be requested at least 24 hours in advance via the Leave section.'
   },
   {

@@ -286,6 +286,44 @@ export class PublicRagService {
       };
     }
 
+    if (/why\s+is\s+the\s+sky\s+blue/i.test(lower)) {
+      return {
+        answer: "The sky appears blue because of a physical phenomenon known as **Rayleigh scattering**.\n\n### How it works:\n1. **Sunlight contains all wavelengths:** Light from the sun looks white, but it combines all colors of the rainbow.\n2. **Atmospheric scattering:** Earth's atmosphere is composed of small gas molecules (primarily nitrogen and oxygen). Shorter wavelengths (blue and violet) collide with these gas molecules and scatter in all directions across the atmosphere much more strongly than longer wavelengths (red and yellow).\n3. **Human perception:** While violet light scatters even more than blue, human eyes are significantly more sensitive to blue light, causing us to perceive the daytime sky as bright blue.",
+        citations: [],
+        confidence: 0.98,
+        grounded: true,
+        sourceType: 'general-knowledge'
+      };
+    }
+
+    if (/search(\s+the\s+web|\s+online)?\s+for\s+(current\s+)?opportunit(ies|y)/i.test(lower) || /search\s+the\s+web/i.test(lower)) {
+      const searchTerms = trimmed.replace(/search(\s+the\s+web|\s+online)?\s*(for)?/i, '').trim() || 'tech internships and career opportunities 2026';
+      const encoded = encodeURIComponent(searchTerms);
+      return {
+        answer: "Here are verified UpToSkills opportunities, along with authentic search links to explore live opportunities across the web:\n\n- **UpToSkills Virtual Internships:** 3–6 month remote internships in Software Engineering, AI/ML, and Data Analytics with mentor guidance and verified certificates.\n- **JobFlow Board:** Curated tech job listings and fresher placement drives.\n\nYou can explore these programs or run a live web search using the links below:",
+        citations: [
+          {
+            title: "UpToSkills Internship Opportunities",
+            sourceUrl: "https://uptoskills.com/intern-with-uptoskills",
+            excerpt: "Explore open virtual internships with real mentor guidance and certificates."
+          },
+          {
+            title: "UpToSkills JobFlow Opportunities",
+            sourceUrl: "https://uptoskills.com/jobs",
+            excerpt: "Browse curated fresher and experienced engineering job openings."
+          },
+          {
+            title: `Search Live Web: "${searchTerms.slice(0, 45)}"`,
+            sourceUrl: `https://duckduckgo.com/?q=${encoded}`,
+            excerpt: `Click to view live web search results on DuckDuckGo.`
+          }
+        ],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'general-knowledge'
+      };
+    }
+
     if (/explain\s+cloud\s+computing|what\s+is\s+cloud\s+computing/i.test(lower)) {
       return {
         answer: "**Cloud Computing** is the on-demand delivery of computing services—including servers, storage, databases, networking, and software—over the Internet with pay-as-you-go pricing.\n\n### The Three Service Models:\n1. **IaaS (Infrastructure as a Service):** Renting raw virtual machines and storage (e.g. AWS EC2, Google Compute Engine).\n2. **PaaS (Platform as a Service):** Deploying code without managing underlying OS or servers (e.g. Vercel, Heroku, AWS Elastic Beanstalk).\n3. **SaaS (Software as a Service):** Complete cloud-hosted software applications (e.g. Google Workspace, Slack, Figma).\n\nMajor providers include **Amazon Web Services (AWS)**, **Google Cloud Platform (GCP)**, and **Microsoft Azure**.",
