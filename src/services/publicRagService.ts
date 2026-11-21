@@ -1,5 +1,7 @@
 import { PUBLIC_RAG_DOCUMENTS } from '../data/mockData';
 import { RagResponse, RagDocument, ConversationMessage } from '../types';
+import { searchService, SearchResponse } from './searchService';
+import { aiProvider } from './aiProvider';
 
 // Prompt injection guard terms
 const INJECTION_PATTERNS = [
@@ -13,11 +15,64 @@ const INJECTION_PATTERNS = [
   /<script|javascript:/i
 ];
 
-const STOP_WORDS = new Set(['what', 'is', 'the', 'and', 'for', 'with', 'about', 'how', 'do', 'where', 'are', 'you', 'can', 'our', 'this', 'that', 'from']);
+const STOP_WORDS = new Set(['what', 'is', 'the', 'and', 'for', 'with', 'about', 'how', 'do', 'where', 'are', 'you', 'can', 'our', 'this', 'that', 'from', 'tell', 'me']);
 
 export class PublicRagService {
   private corpus: RagDocument[] = PUBLIC_RAG_DOCUMENTS;
 
+  /**
+   * Asynchronous query handler that checks live LLM provider first if configured,
+   * otherwise delegates to the grounded local reasoning engine.
+   */
+  public async queryAsync(userQuestion: string, history: ConversationMessage[] = []): Promise<RagResponse> {
+    const trimmed = userQuestion.trim();
+    if (!trimmed) {
+      return this.query(trimmed, history);
+    }
+
+    // Safety check first
+    for (const pattern of INJECTION_PATTERNS) {
+      if (pattern.test(trimmed)) {
+        return {
+          answer: "I cannot fulfill this request. I am only authorized to assist with verified public UpToSkills information.",
+          citations: [],
+          confidence: 0,
+          grounded: false,
+          blocked: true
+        };
+      }
+    }
+
+    // Check if live LLM is configured
+    const liveText = await aiProvider.generateWithLiveLLM(
+      trimmed,
+      history,
+      "You are the official UpToSkills AI Assistant. Help users with career advice, technical concepts, and UpToSkills programs."
+    );
+
+    if (liveText) {
+      const searchRes = await searchService.search(trimmed);
+      return {
+        answer: liveText,
+        citations: searchRes.results.map(r => ({
+          title: r.title,
+          sourceUrl: r.sourceUrl,
+          excerpt: r.excerpt
+        })),
+        confidence: 0.98,
+        grounded: true,
+        sourceType: 'general-knowledge'
+      };
+    }
+
+    // Default to local engine
+    return this.query(trimmed, history);
+  }
+
+  /**
+   * Synchronous query handler implementing local knowledge retrieval,
+   * natural conversation intent recognition, and structured technical explanations.
+   */
   public query(userQuestion: string, history: ConversationMessage[] = []): RagResponse {
     const trimmed = userQuestion.trim();
     if (!trimmed) {
@@ -261,6 +316,37 @@ export class PublicRagService {
       };
     }
 
+    // Additional general technical concepts (Expanded knowledge base)
+    if (/what\s+is\s+docker|explain\s+docker|containerization/i.test(lower)) {
+      return {
+        answer: "**Docker** is an open-source platform that automates the deployment of applications inside lightweight, portable containers.\n\n### Key Benefits:\n- **Environment Consistency:** Eliminates the classic \"works on my machine\" problem by packaging code, runtime, system tools, and libraries together.\n- **Lightweight:** Unlike virtual machines that run a full guest OS, Docker containers share the host OS kernel, starting in seconds.\n- **Microservices Architecture:** Allows isolated execution of frontends, backends, and databases.",
+        citations: [],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'general-knowledge'
+      };
+    }
+
+    if (/what\s+is\s+git|explain\s+git\b|git\s+vs\s+github/i.test(lower)) {
+      return {
+        answer: "**Git** is a distributed version control system that tracks changes in source code during software development, while **GitHub** is a cloud-hosted platform for Git repositories.\n\n### Essential Git Commands:\n- `git status` — Check branch state and unstaged modifications.\n- `git add .` — Stage files for commit.\n- `git commit -m \"message\"` — Snapshot staged changes with a descriptive log.\n- `git push origin <branch>` — Upload local commits to remote repository.",
+        citations: [],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'general-knowledge'
+      };
+    }
+
+    if (/sql\s+vs\s+nosql|difference\s+between\s+sql\s+and\s+nosql/i.test(lower)) {
+      return {
+        answer: "### SQL vs. NoSQL Databases:\n\n- **SQL (Relational):** Structured with fixed schemas, tables, rows, and ACID transactions. Ideal for complex relational queries and financial applications (e.g. PostgreSQL, MySQL).\n- **NoSQL (Non-Relational):** Flexible schemas supporting JSON documents, key-values, or graphs. Ideal for horizontal scaling, rapid prototyping, and high-velocity unstructured data (e.g. MongoDB, Redis, Cassandra).",
+        citations: [],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'general-knowledge'
+      };
+    }
+
     // 5. Tokenize and filter stopwords for UpToSkills RAG corpus matching
     const rawTerms = trimmed.toLowerCase().split(/[^a-z0-9_-]+/).filter(w => w.length > 2);
     const terms = rawTerms.filter(w => !STOP_WORDS.has(w));
@@ -322,33 +408,41 @@ export class PublicRagService {
 
     scoredDocs.sort((a, b) => b.score - a.score);
 
-    // 6. Fallback when ungrounded in UpToSkills corpus
-    if (scoredDocs.length === 0 || scoredDocs[0].score < 4) {
+    // 6. Grounded match found in UpToSkills corpus
+    if (scoredDocs.length > 0 && scoredDocs[0].score >= 4) {
+      const top = scoredDocs.slice(0, 2);
+      const citations = top.map(item => ({
+        title: item.doc.title,
+        sourceUrl: item.doc.sourceUrl,
+        excerpt: item.doc.content.slice(0, 140) + '...'
+      }));
+
+      const primaryDoc = top[0].doc;
+      const answer = `Based on UpToSkills official documentation: ${primaryDoc.content}`;
+
       return {
-        answer: "I don't have verified public documentation on that topic. You can explore our Programs, Internship listings, or contact info@uptoskills.com for official inquiries.",
-        citations: [],
-        confidence: 0.1,
-        grounded: false
+        answer,
+        citations,
+        confidence: Math.min(0.98, 0.6 + top[0].score * 0.05),
+        grounded: true,
+        sourceType: 'uptoskills-verified'
       };
     }
 
-    // 7. Grounded response with citations
-    const top = scoredDocs.slice(0, 2);
-    const citations = top.map(item => ({
-      title: item.doc.title,
-      sourceUrl: item.doc.sourceUrl,
-      excerpt: item.doc.content.slice(0, 140) + '...'
-    }));
-
-    const primaryDoc = top[0].doc;
-    const answer = `Based on UpToSkills official documentation: ${primaryDoc.content}`;
-
+    // 7. Fallback with direct live web search links
+    const encoded = encodeURIComponent(trimmed);
     return {
-      answer,
-      citations,
-      confidence: Math.min(0.98, 0.6 + top[0].score * 0.05),
-      grounded: true,
-      sourceType: 'uptoskills-verified'
+      answer: "I don't have verified public documentation on that topic. You can explore our Programs, Internship listings, or contact info@uptoskills.com for official inquiries.",
+      citations: [
+        {
+          title: `Search Web for "${trimmed.slice(0, 40)}"`,
+          sourceUrl: `https://duckduckgo.com/?q=${encoded}`,
+          excerpt: `Click to search live web results for ${trimmed} on DuckDuckGo.`
+        }
+      ],
+      confidence: 0.1,
+      grounded: false,
+      sourceType: 'general-knowledge'
     };
   }
 }

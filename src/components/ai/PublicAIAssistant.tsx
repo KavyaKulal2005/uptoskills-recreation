@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Sparkles, BookOpen, AlertCircle, ShieldCheck, RotateCcw, ExternalLink } from 'lucide-react';
+import { Bot, X, Send, Sparkles, BookOpen, AlertCircle, ShieldCheck, RotateCcw, ExternalLink, Search, Cpu } from 'lucide-react';
 import { publicRagService } from '../../services/publicRagService';
+import { aiProvider } from '../../services/aiProvider';
 import { RagResponse, ConversationMessage } from '../../types';
 
 interface Message {
@@ -18,12 +19,14 @@ export const PublicAIAssistant: React.FC = () => {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: "Hello! I am your UpToSkills AI Assistant. 👋\n\nI can help you with:\n- **Technical concepts:** Python, AI/ML, Cloud, Web Development\n- **Career preparation:** Interview tips, ATS resume guidance, emails\n- **UpToSkills programs:** Virtual internships, Skill Leagues, and AI career tools\n\nHow can I help you today?",
+      text: "Hello! I am your UpToSkills AI Assistant. 👋\n\nI can help you with:\n- **Technical concepts:** Python, AI/ML, Cloud, Web Development\n- **Career preparation:** Interview tips, ATS resume guidance, professional emails\n- **UpToSkills programs:** Virtual internships, Skill Leagues, and AI career tools\n\nHow can I help you today?",
       timestamp: 'Just now'
     }
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const providerStatus = aiProvider.getStatus();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -47,7 +50,7 @@ export const PublicAIAssistant: React.FC = () => {
     setInput('');
   };
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const query = input.trim();
     if (!query || isTyping) return;
@@ -68,8 +71,8 @@ export const PublicAIAssistant: React.FC = () => {
     setInput('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const ragResult = publicRagService.query(query, currentHistory);
+    try {
+      const ragResult = await publicRagService.queryAsync(query, currentHistory);
       const assistantMsg: Message = {
         id: String(Date.now() + 1),
         sender: 'assistant',
@@ -78,12 +81,22 @@ export const PublicAIAssistant: React.FC = () => {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, assistantMsg]);
+    } catch {
+      const fallbackResult = publicRagService.query(query, currentHistory);
+      const assistantMsg: Message = {
+        id: String(Date.now() + 1),
+        sender: 'assistant',
+        text: fallbackResult.answer,
+        responseMeta: fallbackResult,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      setMessages(prev => [...prev, assistantMsg]);
+    } finally {
       setIsTyping(false);
-    }, 350);
+    }
   };
 
   const renderFormattedText = (content: string) => {
-    // Process markdown-like formatting: bold, lists, and code
     const lines = content.split('\n');
     return lines.map((line, idx) => {
       if (line.startsWith('### ')) {
@@ -154,9 +167,16 @@ export const PublicAIAssistant: React.FC = () => {
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                   <span className="truncate">UpToSkills AI Guide</span>
-                  <span title="Grounded Public Knowledge" className="shrink-0"><ShieldCheck className="w-3.5 h-3.5 text-blue-400" /></span>
+                  <span title={providerStatus.mode === 'live-llm' ? 'Live Gemini AI' : 'Grounded Local Engine'} className="shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                  </span>
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-gray-400 truncate">Career, Learning & UpToSkills RAG</div>
+                <div className="flex items-center gap-1.5 text-[10px] text-gray-400">
+                  <Cpu className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <span className="truncate">
+                    {providerStatus.mode === 'live-llm' ? 'Live Gemini API Cloud' : 'Local Grounded Engine'}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -197,17 +217,17 @@ export const PublicAIAssistant: React.FC = () => {
                     {renderFormattedText(msg.text)}
                   </div>
 
-                  {/* Grounded source citations */}
+                  {/* Grounded source citations & verified search links */}
                   {msg.responseMeta && msg.responseMeta.citations.length > 0 && (
                     <div className="mt-2.5 pt-2 border-t border-gray-700/80 space-y-1.5">
                       <div className="text-[10px] font-bold text-blue-400 flex items-center gap-1 uppercase tracking-wider">
                         <BookOpen className="w-3 h-3" />
-                        <span>Verified Sources:</span>
+                        <span>Sources & Live Search:</span>
                       </div>
                       {msg.responseMeta.citations.map((c, i) => (
                         <div key={i} className="text-[11px] text-gray-400 bg-gray-900/80 p-2 rounded-lg border border-gray-800 space-y-0.5">
-                          <div className="flex items-center justify-between">
-                            <span className="font-semibold text-gray-200">{c.title}</span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-gray-200 truncate">{c.title}</span>
                             {c.sourceUrl && (
                               <a
                                 href={c.sourceUrl}
@@ -215,7 +235,7 @@ export const PublicAIAssistant: React.FC = () => {
                                 rel="noreferrer"
                                 className="text-blue-400 hover:underline flex items-center gap-0.5 shrink-0"
                               >
-                                <span>Link</span>
+                                <span>Verify</span>
                                 <ExternalLink className="w-2.5 h-2.5" />
                               </a>
                             )}

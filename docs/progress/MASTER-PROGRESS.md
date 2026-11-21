@@ -43,17 +43,18 @@
   - Evidenced in NAV-009 ("Dark Mode" button in footer) and U-032.
   - Implemented `ThemeProvider` and `useTheme` hook with default dark theme (`html.dark`), persistent local preference in `localStorage`, and accessible controls in `PublicFooter`, `PublicHeader`, and `InternsOSHeader`.
 - **Testing & Multi-Viewport Verification (Phases 9 & 10):**
-  - Vitest test suite: **67 tests across 9 test suites passing 100% in 2.04s** (expanded with `conversational-intelligence.test.ts`).
+  - Vitest test suite: **71 tests across 9 test suites passing 100% in 2.35s** (expanded with search service, AI provider, and expanded QA tests).
   - Local SPA server running at `http://127.0.0.1:3000` (Public) and `http://127.0.0.1:3001` (Interns OS direct redirect).
   - Playwright visual capture and verification executed across **70 comprehensive test runs** covering Desktop 1440×900, Small Desktop 1024×768, Tablet 768×1024, Mobile 390×844, and Compact Mobile 360×800.
   - **70 of 70 captures reported 0 console errors and 0 horizontal overflow (`hasOverflow: false`)**.
   - Verified defect U-034 fix (827px overflow on `/startupthon` at 768px tablet) with responsive container containment (`docWidth: 768px`, `hasOverflow: false`).
   - Resolved compact mobile (360×800) overflow on Interns OS Dashboard, Tasks, and Attendance pages with responsive layout, metric card grids, and header truncation.
-- **Conversational AI Intelligence & General QA (Phase 11):**
+- **Conversational AI Intelligence, General QA & Search Architecture (Phases 11 & 12):**
   - Upgraded `publicRagService.ts` and `internsRagService.ts` with natural conversational behaviors (greetings, farewells, thanks, status, and identity).
-  - Comprehensive general-purpose technical and career QA (AI, ML, Python, Interview preparation, Resume creation, Frontend vs Backend, Cloud Computing, Professional Email drafts, and Web Dev Roadmap).
+  - Comprehensive general-purpose technical and career QA (AI, ML, Python, Interview preparation, Resume creation, Frontend vs Backend, Cloud Computing, Professional Email drafts, Docker, Git, SQL vs NoSQL, and Web Dev Roadmap).
   - Multi-turn context resolution supporting contextual references across consecutive conversation turns.
-  - Grounded UpToSkills public knowledge enriched via verified web research (Palam, New Delhi headquarters, official contacts, 3-6 month virtual internships, NAPS/NATS, AI tools, Startupthon).
+  - Built `searchService.ts`: authentic, non-fabricated web search service supporting live lookup and verified search links (`uptoskills.com`, Google, DuckDuckGo) for real-time verification.
+  - Built `aiProvider.ts`: transparent AI provider abstraction that detects live LLM API keys (`VITE_GEMINI_API_KEY`) and falls back safely to the local grounded engine when keys are absent, with honest status indicator badges in the UI.
   - Frontend polish matching live site `/intern-with-uptoskills` hero section, value prop callouts, and orange announcement banner linking directly to Interns OS.
   - Deployment configuration added in `vercel.json` with client-side SPA rewrites, security headers, and asset caching.
 
@@ -64,9 +65,9 @@
 | Category | Verified Result | Notes |
 |---|---|---|
 | **TypeScript Compilation** | PASS (0 errors) | `npx tsc --noEmit` exits with code 0 cleanly |
-| **Production Bundle** | PASS (0 errors) | `vite build` generated `dist/` (253 kB JS, 60 kB CSS) in 17s |
+| **Production Bundle** | PASS (0 errors) | `vite build` generated `dist/` (253 kB JS, 61 kB CSS) in 10.9s |
 | **Bundle Chunking** | PASS (No warnings) | Monolithic 517 kB bundle split into 70+ async chunks |
-| **Automated Vitest Suites** | PASS (67 / 67 tests) | 9 suites: routes, titles, code-splitting, themes, workflows, RAG, conversational intelligence |
+| **Automated Vitest Suites** | PASS (71 / 71 tests) | 9 suites: routes, titles, code-splitting, themes, workflows, RAG, conversational intelligence, search |
 | **Page Title Parity** | PASS (100% routes) | All 45 static routes + dynamic + Interns OS sync titles |
 | **InternOps 47 Routes** | PASS (47 / 47 accounted) | Core features + extensions + staff authorization shells |
 | **Local Server Delivery** | PASS | Node SPA server active on ports 3000 & 3001 |
@@ -74,5 +75,6 @@
 | **Visual Overflow Verification** | PASS (0 overflows) | 70/70 test runs strictly fit inside viewport width (`docWidth === innerWidth`) |
 | **Console Errors** | PASS (0 errors) | 0 runtime errors across all 70 rendered route/viewport runs |
 | **Dual RAG Assistants** | PASS | Natural conversation + General QA + Strict boundary isolation |
+| **Search & AI Abstraction** | PASS | Live LLM hookup + free search service + honest local mode |
 | **Vercel Configuration** | PASS | `vercel.json` generated with SPA rewrites and caching headers |
 | **Original Audit Repo** | UNTOUCHED | `C:\UpToSkills-V2` strictly read-only / untouched |

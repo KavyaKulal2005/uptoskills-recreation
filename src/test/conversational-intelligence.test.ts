@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { publicRagService } from '../services/publicRagService';
 import { internsRagService } from '../services/internsRagService';
+import { searchService } from '../services/searchService';
+import { aiProvider } from '../services/aiProvider';
 
-describe('PHASE 1 & 2 — AI ASSISTANT CONVERSATIONAL INTELLIGENCE & GENERAL QA', () => {
+describe('PHASE 1 & 2 — AI ASSISTANT CONVERSATIONAL INTELLIGENCE & REALITY CHECKS', () => {
   it('Public Assistant responds naturally to greetings without dumping generic walls of text', () => {
     const resHi = publicRagService.query('Hi');
     expect(resHi.answer).toBe('Hi! 👋 How can I help you today?');
@@ -87,6 +89,14 @@ describe('PHASE 1 & 2 — AI ASSISTANT CONVERSATIONAL INTELLIGENCE & GENERAL QA'
     expect(res.answer).toContain('SaaS');
   });
 
+  it('Answers expanded technical concepts: Docker & Git', () => {
+    const resDocker = publicRagService.query('What is Docker?');
+    expect(resDocker.answer).toContain('container');
+
+    const resGit = publicRagService.query('What is Git?');
+    expect(resGit.answer).toContain('version control');
+  });
+
   it('Generates professional email drafts: Follow-up email', () => {
     const res = publicRagService.query('Help me write an email to follow up on a job application');
     expect(res.grounded).toBe(true);
@@ -122,6 +132,26 @@ describe('PHASE 1 & 2 — AI ASSISTANT CONVERSATIONAL INTELLIGENCE & GENERAL QA'
     expect(res.answer).toContain('Palam, New Delhi');
     expect(res.answer).toContain('support@uptoskills.in');
     expect(res.citations.some(c => c.sourceUrl.includes('support'))).toBe(true);
+  });
+
+  it('Search service provides authentic non-fabricated URLs and search fallbacks', async () => {
+    const searchRes = await searchService.search('UpToSkills Software Engineering internships');
+    expect(searchRes.searchEngineUrl).toContain('duckduckgo.com');
+    expect(searchRes.searchLinkFallback).toContain('google.com/search');
+    expect(searchRes.results.some(r => r.sourceUrl.includes('uptoskills.com'))).toBe(true);
+  });
+
+  it('AI Provider transparently reports provider status and does not fake cloud LLM when key is absent', () => {
+    const status = aiProvider.getStatus();
+    expect(status.hasApiKey).toBe(false);
+    expect(status.mode).toBe('local-verified');
+    expect(status.providerName).toBe('Local Grounded Engine');
+  });
+
+  it('Asynchronous queryAsync works seamlessly and defaults safely to local engine without API key', async () => {
+    const res = await publicRagService.queryAsync('What is Python?');
+    expect(res.grounded).toBe(true);
+    expect(res.answer).toContain('Python');
   });
 
   it('Interns OS Assistant supports natural greetings and leave context follow-ups', () => {
