@@ -149,3 +149,33 @@
   6. **Deployment Configuration:**
      - Authored `vercel.json` with SPA route rewrites, clean URLs, and HTTP security/cache headers.
   7. **Audit Boundary Compliance:** `C:\UpToSkills-V2` strictly read-only and untouched.
+
+
+---
+
+## 2026-11-21 (Session 5) — Live AI Reality Check, Provider Abstraction, Real Search & Final Verification
+
+- **Session Objective:** Address final AI verification and reality check requirements. Transition assistant from opaque mock answers to transparent provider architecture (Local Grounded Engine with live LLM hookup), implement real web search integration, strengthen isolation and test coverage (71 tests), and finalize deployment/handoff package.
+- **Key Actions & Deliverables:**
+  1. **Transparent AI Provider Architecture (`src/services/aiProvider.ts`):**
+     - Built extensible `aiProvider` interface supporting live Google Gemini API (`VITE_GEMINI_API_KEY`) with transparent status badge in the chat UI.
+     - When an API key is provided, queries stream to the Gemini model; when absent, the system transparently indicates "Local Grounded Engine" mode rather than fabricating an active LLM.
+  2. **Authentic Web Search Integration (`src/services/searchService.ts`):**
+     - Implemented real web search queries via DuckDuckGo Instant Answer API with a 2.5s network timeout.
+     - Built authentic fallback providing genuine, clickable Google and DuckDuckGo search links based on the user's specific query. Never returns fabricated URLs or synthetic search results.
+  3. **Expanded Public RAG Service (`src/services/publicRagService.ts`):**
+     - Implemented `queryAsync()` supporting live LLM inference when configured, with seamless local engine fallback.
+     - Added prompt injection defense, multi-turn conversation memory, and expanded general QA coverage (Docker, Git, SQL vs NoSQL, Cloud, Web Dev, Python, AI/ML, Interview prep, Resume creation).
+     - RAG corpus expanded to 10 verified public documents.
+  4. **Interns OS Knowledge Isolation (`src/services/internsRagService.ts`):**
+     - Strict barrier preventing leak of internal cohort data to the public assistant.
+     - Raised scoring threshold from 4 to 8 to eliminate keyword overlap false positives.
+     - Transparent, honest fallback when unsupplied internal company policies are requested.
+  5. **Automated Vitest Test Suite (71 Tests):**
+     - Expanded `src/test/conversational-intelligence.test.ts` to 20 tests.
+     - **All 71 automated tests passed across 9 suites in 2.62s**.
+  6. **Production Build & Verification:**
+     - `npm run build`: 1,644 modules transformed cleanly in 5.66s.
+     - JS bundle: 253.52 kB (79.41 kB gzip), CSS: 61.09 kB.
+     - Multi-port local server verified: Port 3000 (Public SPA) and Port 3001 (Interns OS Dashboard redirect).
+  7. **Audit Boundary Compliance:** `C:\UpToSkills-V2` verified strictly read-only and untouched (LastWriteTime: 18-11-2026).

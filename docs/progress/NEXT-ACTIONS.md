@@ -29,7 +29,7 @@
    - Zero console errors: **70 / 70 passed**.
 
 5. **Automated Testing:**
-   - Vitest: **67 / 67 tests passed** across 9 test suites in 2.04s.
+   - Vitest: **71 / 71 tests passed** across 9 test suites in 2.62s.
    - Visual Fidelity Audit: **15 / 15** reference-vs-recreation targets matched OK.
 
 6. **Prototype Safety:**
