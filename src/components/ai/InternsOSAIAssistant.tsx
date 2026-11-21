@@ -71,7 +71,7 @@ export const InternsOSAIAssistant: React.FC = () => {
 
       {/* Assistant Window */}
       {isOpen && (
-        <div className="w-[360px] sm:w-[420px] h-[520px] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div className="w-[calc(100vw-2rem)] sm:w-[420px] max-w-[420px] h-[520px] max-h-[calc(100vh-6rem)] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
           <div className="bg-gradient-to-r from-orange-950 via-gray-900 to-[#1f2937] p-4 border-b border-gray-700 flex items-center justify-between">
             <div className="flex items-center gap-2.5">

@@ -32,8 +32,8 @@ export const InternsTasksPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <CheckSquare className="w-6 h-6 text-orange-400" />
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <CheckSquare className="w-6 h-6 text-orange-400 shrink-0" />
             <span>Assigned Tasks & Deliverables</span>
           </h2>
           <p className="text-xs text-gray-400 mt-1">
@@ -42,7 +42,7 @@ export const InternsTasksPage: React.FC = () => {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 max-w-full">
           {['All', 'In Progress', 'Pending', 'Under Review', 'Completed'].map(st => (
             <button
               key={st}

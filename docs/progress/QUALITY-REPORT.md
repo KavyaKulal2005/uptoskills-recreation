@@ -1,7 +1,7 @@
 # Quality Report — UPToSkills Platform & Interns OS Recreation
 
 **As of:** 21 November 2026 (Asia/Kolkata)  
-**Scope:** Full QA, Visual Fidelity Audit, Completeness & Defect Repair, Automated Testing, Code Splitting, Page Title Synchronization, and Multi-Viewport Playwright Verification.
+**Scope:** Full QA, Visual Fidelity Audit, Completeness & Defect Repair, Automated Testing, Code Splitting, Page Title Synchronization, and Multi-Viewport Playwright Verification (70 Runs).
 
 ---
 
@@ -17,25 +17,32 @@
 | **AI Assistant Isolation & Defenses** | `src/test/rag-separation.test.ts` | 6 | PASS (6/6) | Verifies Assistant A & B separation, RAG retrieval, citations, injection blocking, and fallback |
 | **Data Models & Auth Prototype** | `src/test/app-data.test.ts` | 7 | PASS (7/7) | Verifies job data, competitions, leagues, arena logic, and mock role transitions |
 | **Design Tokens & Responsive Flow** | `src/test/navigation-and-flow.test.ts` | 3 | PASS (3/3) | Verifies tokens, breakpoints, and Arena algorithmic sequence logic |
-| **Total Automated Tests** | - | **51** | **PASS (51/51)** | Run via Vitest in 1.59s across 8 test suites |
+| **Total Automated Tests** | - | **51** | **PASS (51/51)** | Run via Vitest in 5.72s across 8 test suites |
 
 ---
 
 ## 2. Production Build & Bundle Metrics
 
-| Metric | Baseline (`7af2c87`) | Current Post Code-Splitting | Delta | Notes |
+| Metric | Baseline (`7af2c87`) | Final Verified State | Delta | Notes |
 |---|---|---|---|---|
-| **Main JS Bundle** | `517.25 kB` (gzip: `130.51 kB`) | `245.41 kB` (gzip: `76.86 kB`) | **-271.84 kB (-52.6%)** | Vite `> 500 kB` chunk warning **eliminated** |
-| **CSS Bundle** | `56.32 kB` (gzip: `9.65 kB`) | `57.66 kB` (gzip: `9.91 kB`) | +1.34 kB | Clean token-based styling + theme transitions |
+| **Main JS Bundle** | `517.25 kB` (gzip: `130.51 kB`) | `245.67 kB` (gzip: `76.95 kB`) | **-271.58 kB (-52.5%)** | Vite `> 500 kB` chunk warning **eliminated** |
+| **CSS Bundle** | `56.32 kB` (gzip: `9.65 kB`) | `58.05 kB` (gzip: `9.98 kB`) | +1.73 kB | Clean token-based styling + theme transitions |
 | **Chunks Generated** | 1 monolithic bundle | 70+ on-demand chunks | +69 chunks | Pages load asynchronously via Suspense fallback |
-| **Build Time** | 5.09s | 5.47s | +0.38s | 1,642 modules transformed |
+| **Build Time** | 5.09s | 1m 8s | +1m 3s | 1,642 modules transformed |
 | **TypeScript Errors** | 0 errors | 0 errors | 0 | `npx tsc --noEmit` exits cleanly |
 
 ---
 
-## 3. Playwright Route Verification & Screenshot Auditing
+## 3. Playwright Multi-Viewport Route Verification (70 Runs)
 
-All **47 target route-viewport tests** were executed against the running local SPA server (`http://127.0.0.1:3000`):
+All **70 target route-viewport tests** were executed against the running local SPA server (`http://127.0.0.1:3000`) across Desktop ($1440\times900$), Small Desktop ($1024\times768$), Tablet ($768\times1024$), Mobile ($390\times844$), and Compact Mobile ($360\times800$):
+
+- **Captures Completed:** 70 / 70 (100%)
+- **Zero Horizontal Overflow Verified:** 70 / 70 (100% — `hasOverflow: false` on all tested viewports including $360\times800$)
+- **Zero Console Errors Verified:** 70 / 70 (100% — 0 runtime errors)
+- **Title Synchronization Verified:** 70 / 70 dynamically updated correctly
+
+Detailed records saved in `reference/recreation_captures/verification-summary.json`.
 
 | Capture Target | Route | Viewport | Document Size | Title Verification | Console Errors | Overflow | Status |
 |---|---|---|---|---|---|---|---|

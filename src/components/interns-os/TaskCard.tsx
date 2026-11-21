@@ -53,7 +53,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onSubmitProof }) => {
         )}
       </div>
 
-      <div className="mt-5 pt-3 border-t border-gray-800 flex items-center justify-between">
+      <div className="mt-5 pt-3 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs text-gray-400">
           <Calendar className="w-3.5 h-3.5 text-gray-500" />
           <span>Due: {task.deadline}</span>

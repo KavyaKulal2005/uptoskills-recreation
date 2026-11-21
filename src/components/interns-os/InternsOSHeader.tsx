@@ -10,27 +10,27 @@ export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern 
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="h-[65px] bg-[#111827] border-b border-[#1f2937] px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <header className="h-[65px] bg-[#111827] border-b border-[#1f2937] px-3 sm:px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 shadow-md">
       {/* Left Title / Breadcrumb */}
-      <div className="flex items-center gap-3">
-        <Link to="/" className="lg:hidden flex items-center gap-2">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <Link to="/" className="lg:hidden flex items-center gap-2 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-white">
             <GraduationCap className="w-4 h-4" />
           </div>
         </Link>
-        <div>
-          <h1 className="text-base md:text-lg font-bold text-white flex items-center gap-2">
-            <span>{title}</span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-base md:text-lg font-bold text-white flex items-center gap-2 truncate">
+            <span className="truncate">{title}</span>
+            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 shrink-0">
               Active Cohort 2026
             </span>
           </h1>
-          <div className="text-[11px] text-gray-400">UpToSkills Interns OS Platform</div>
+          <div className="text-[10px] sm:text-[11px] text-gray-400 truncate">UpToSkills Interns OS</div>
         </div>
       </div>
 
       {/* Right User & Tools */}
-      <div className="flex items-center gap-3 md:gap-4">
+      <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 shrink-0">
         {/* Search bar */}
         <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-700/80 text-xs text-gray-400 w-48 md:w-64">
           <Search className="w-3.5 h-3.5 text-gray-500" />

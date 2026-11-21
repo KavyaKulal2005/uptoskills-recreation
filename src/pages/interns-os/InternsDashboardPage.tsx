@@ -48,14 +48,14 @@ export const InternsDashboardPage: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-orange-950/70 via-gray-900 to-[#1f2937] border border-orange-500/30 p-6 md:p-8 shadow-xl">
+      <div className="rounded-2xl bg-gradient-to-r from-orange-950/70 via-gray-900 to-[#1f2937] border border-orange-500/30 p-4 sm:p-6 md:p-8 shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>COHORT 2026 · DATA ENGINEERING SPRINT</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white">
               Welcome back, <span className="text-orange-400">Dev Intern</span>!
             </h2>
             <p className="text-xs md:text-sm text-gray-300 max-w-xl">
@@ -74,7 +74,7 @@ export const InternsDashboardPage: React.FC = () => {
       </div>
 
       {/* Quick Metrics Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
         <Card className="p-5 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
             <Flame className="w-6 h-6" />

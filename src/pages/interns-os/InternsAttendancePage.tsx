@@ -30,8 +30,8 @@ export const InternsAttendancePage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <CalendarCheck className="w-6 h-6 text-teal-400" />
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <CalendarCheck className="w-6 h-6 text-teal-400 shrink-0" />
             <span>Attendance & Daily Logs</span>
           </h2>
           <p className="text-xs text-gray-400 mt-1">
@@ -39,7 +39,7 @@ export const InternsAttendancePage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
           <Button variant="dark" size="sm" onClick={() => setLeaveModalOpen(true)}>
             Request Leave
           </Button>
@@ -49,7 +49,7 @@ export const InternsAttendancePage: React.FC = () => {
             onClick={handleCheckIn}
             disabled={checkedInToday}
           >
-            {checkedInToday ? 'Checked in Today (09:30 AM)' : 'Check In Now'}
+            {checkedInToday ? 'Checked in (09:30 AM)' : 'Check In Now'}
           </Button>
         </div>
       </div>
