@@ -15,9 +15,10 @@
 | **Code Splitting & Theme** | `src/test/code-splitting-and-theme.test.ts` | 5 | PASS (5/5) | Verifies React.lazy, Suspense, LoadingFallback, and ThemeProvider integration |
 | **Interactive Workflows & Logic** | `src/test/interactive-workflows.test.ts` | 16 | PASS (16/16) | Tests search, filters, quiz scoring, interview steps, proof URLs, attendance rates, streak increment, and auth switching |
 | **AI Assistant Isolation & Defenses** | `src/test/rag-separation.test.ts` | 6 | PASS (6/6) | Verifies Assistant A & B separation, RAG retrieval, citations, injection blocking, and fallback |
+| **Conversational Intelligence & General QA** | `src/test/conversational-intelligence.test.ts` | 16 | PASS (16/16) | Verifies natural greetings, farewells, identity, AI/ML/Python/interview/resume QA, web roadmap, email drafting, multi-turn context |
 | **Data Models & Auth Prototype** | `src/test/app-data.test.ts` | 7 | PASS (7/7) | Verifies job data, competitions, leagues, arena logic, and mock role transitions |
 | **Design Tokens & Responsive Flow** | `src/test/navigation-and-flow.test.ts` | 3 | PASS (3/3) | Verifies tokens, breakpoints, and Arena algorithmic sequence logic |
-| **Total Automated Tests** | - | **51** | **PASS (51/51)** | Run via Vitest in 5.72s across 8 test suites |
+| **Total Automated Tests** | - | **67** | **PASS (67/67)** | Run via Vitest in 2.04s across 9 test suites |
 
 ---
 

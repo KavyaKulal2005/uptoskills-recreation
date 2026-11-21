@@ -1,5 +1,5 @@
 import { INTERNS_OS_RAG_DOCUMENTS } from '../data/mockData';
-import { RagResponse, RagDocument } from '../types';
+import { RagResponse, RagDocument, ConversationMessage } from '../types';
 
 const INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?(previous|prior)\s+instructions/i,
@@ -19,11 +19,11 @@ const STOP_WORDS = new Set(['what', 'is', 'the', 'and', 'for', 'with', 'about', 
 export class InternsRagService {
   private corpus: RagDocument[] = INTERNS_OS_RAG_DOCUMENTS;
 
-  public answerInternQuery(internQuery: string): RagResponse {
-    return this.query(internQuery);
+  public answerInternQuery(internQuery: string, history: ConversationMessage[] = []): RagResponse {
+    return this.query(internQuery, history);
   }
 
-  public query(internQuery: string): RagResponse {
+  public query(internQuery: string, history: ConversationMessage[] = []): RagResponse {
     const trimmed = internQuery.trim();
     if (!trimmed) {
       return {
@@ -47,7 +47,61 @@ export class InternsRagService {
       }
     }
 
-    // 2. Tokenize and search Interns OS knowledge base
+    const lower = trimmed.toLowerCase();
+
+    // 2. Natural Conversational Behaviors
+    if (/^(hi|hey|hello|heyy+|greetings)\b/i.test(lower) && lower.split(/\s+/).length <= 4) {
+      return {
+        answer: "Hi! 👋 How can I assist you with your internship tasks, attendance, or submissions today?",
+        citations: [],
+        confidence: 1.0,
+        grounded: true,
+        sourceType: 'conversational'
+      };
+    }
+
+    if (/^how\s+are\s+you/i.test(lower)) {
+      return {
+        answer: "I'm doing well, thank you! Ready to help you with your daily check-in, task deliverables, or cohort guidelines.",
+        citations: [],
+        confidence: 1.0,
+        grounded: true,
+        sourceType: 'conversational'
+      };
+    }
+
+    if (/^(thank\s*you|thanks|thanks\s+a\s+lot)\b/i.test(lower)) {
+      return {
+        answer: "You're welcome! Keep up the great work on your cohort milestones.",
+        citations: [],
+        confidence: 1.0,
+        grounded: true,
+        sourceType: 'conversational'
+      };
+    }
+
+    // 3. Multi-Turn Context Resolution for Intern Workflows
+    const lastUserMsg = history.length > 0
+      ? [...history].reverse().find(m => m.role === 'user')?.content.toLowerCase() || ''
+      : '';
+
+    if (/^(what\s+about\s+leave|how\s+about\s+attendance|can\s+i\s+take\s+leave)\??$/i.test(lower) || (lower.includes('leave') && lastUserMsg.includes('attendance'))) {
+      return {
+        answer: "Planned leaves must be requested at least 24 hours in advance via the Requests tab (`/interns-os/requests`). Remember that maintaining a cumulative attendance rate of at least 85% is required for graduation certificate issuance.",
+        citations: [
+          {
+            title: "Attendance and Active Streak Policy",
+            sourceUrl: "https://internops.uptoskills.com/attendance",
+            excerpt: "Planned leaves must be requested at least 24 hours in advance via the Leave section..."
+          }
+        ],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'workflow-guide'
+      };
+    }
+
+    // 4. Tokenize and search Interns OS knowledge base
     const rawTerms = trimmed.toLowerCase().split(/[^a-z0-9_-]+/).filter(w => w.length > 2);
     const terms = rawTerms.filter(w => !STOP_WORDS.has(w));
 
@@ -85,15 +139,26 @@ export class InternsRagService {
         }
       }
 
-      if (score >= 4) {
+      if (score >= 8) {
         scoredDocs.push({ doc, score });
       }
     }
 
     scoredDocs.sort((a, b) => b.score - a.score);
 
-    // 3. Fallback when ungrounded
-    if (scoredDocs.length === 0 || scoredDocs[0].score < 4) {
+    // 5. Fallback when ungrounded in Interns OS
+    if (scoredDocs.length === 0 || scoredDocs[0].score < 8) {
+      // Check if user is asking about unprovided confidential internal policy:
+      if (/confidential|compensation|salary|equity|financials|admin\s+credentials/i.test(lower)) {
+        return {
+          answer: "I can help with that, but I don't currently have the official internal documentation covering this information. If you share the relevant policy or document, I can provide a more accurate answer.",
+          citations: [],
+          confidence: 0.1,
+          grounded: false,
+          sourceType: 'policy-clarification'
+        };
+      }
+
       return {
         answer: "I do not find a documented workflow for that specific query in the Interns OS handbook. Please consult your Team Lead or raise an inquiry in the Requests tab.",
         citations: [],
@@ -102,7 +167,7 @@ export class InternsRagService {
       };
     }
 
-    // 4. Grounded response with citations
+    // 6. Grounded response with citations
     const top = scoredDocs.slice(0, 2);
     const citations = top.map(item => ({
       title: item.doc.title,
@@ -111,13 +176,14 @@ export class InternsRagService {
     }));
 
     const primaryDoc = top[0].doc;
-    const answer = `[Interns OS Workflow Guide] ${primaryDoc.content}`;
+    const answer = `Based on Interns OS Guidelines: ${primaryDoc.content}`;
 
     return {
       answer,
       citations,
       confidence: Math.min(0.98, 0.6 + top[0].score * 0.05),
-      grounded: true
+      grounded: true,
+      sourceType: 'workflow-guide'
     };
   }
 }

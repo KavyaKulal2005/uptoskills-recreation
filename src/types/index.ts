@@ -130,10 +130,17 @@ export interface RagDocument {
   tags: string[];
 }
 
+export interface ConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface RagResponse {
   answer: string;
   citations: Array<{ title: string; sourceUrl: string; excerpt: string }>;
   confidence: number;
   grounded: boolean;
   blocked?: boolean;
+  sourceType?: 'conversational' | 'general-knowledge' | 'uptoskills-verified' | 'workflow-guide' | 'policy-clarification';
+  suggestedFollowUps?: string[];
 }

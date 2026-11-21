@@ -4,6 +4,7 @@ const path = require('path');
 
 const DIST = path.resolve(__dirname, '../dist');
 const PORT = process.env.PORT || 3000;
+const DEFAULT_ROUTE = process.env.DEFAULT_ROUTE || null;
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -18,6 +19,12 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   let reqPath = req.url.split('?')[0];
+
+  if (DEFAULT_ROUTE && (reqPath === '/' || reqPath === '')) {
+    res.writeHead(302, { Location: DEFAULT_ROUTE });
+    return res.end();
+  }
+
   if (reqPath === '/') reqPath = '/index.html';
 
   let filePath = path.join(DIST, reqPath);

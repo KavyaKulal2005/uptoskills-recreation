@@ -52,7 +52,8 @@ export const InternsAssistantPage: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = internsRagService.query(query);
+      const history = messages.map(m => ({ role: m.sender, content: m.text }));
+      const response = internsRagService.query(query, history);
       const assistantMsg: ChatMessage = {
         id: `msg-${Date.now() + 1}`,
         sender: 'assistant',

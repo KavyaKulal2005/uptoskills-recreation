@@ -501,6 +501,42 @@ export const PUBLIC_RAG_DOCUMENTS: RagDocument[] = [
     sourceUrl: 'https://uptoskills.com/forcollege',
     tags: ['colleges', 'campus', 'ambassador', 'partnership'],
     content: 'We collaborate with over 8,000 colleges across India to provide standardized coding assessments, placement training infrastructure, and campus recruitment drives.'
+  },
+  {
+    id: 'PUB-KB-07',
+    title: 'UpToSkills Headquarters, Support & Contact',
+    category: 'Contact',
+    audience: 'public',
+    sourceUrl: 'https://uptoskills.com/support',
+    tags: ['contact', 'email', 'phone', 'headquarters', 'support', 'office'],
+    content: 'UpToSkills is headquartered in Palam, New Delhi, India. You can reach the official support team via email at support@uptoskills.in or info@uptoskills.com, and by phone at +91-9319772294. Verified digital certificates can be validated anytime at https://uptoskills.com/verify.'
+  },
+  {
+    id: 'PUB-KB-08',
+    title: 'Virtual Internship Application & Cohort Eligibility',
+    category: 'Careers',
+    audience: 'public',
+    sourceUrl: 'https://uptoskills.com/intern-with-uptoskills',
+    tags: ['internship', 'apply', 'eligibility', 'duration', 'remote', 'work-from-home'],
+    content: 'UpToSkills virtual internships are 3 to 6 months in duration, conducted 100% work-from-home (remote). Eligible applicants include college students, fresh graduates, and career transitioners. Interns work on live product milestones under dedicated mentor guidance and graduate with an industry-recognized verified certificate.'
+  },
+  {
+    id: 'PUB-KB-09',
+    title: 'AI Resume Builder & ATS Optimization',
+    category: 'AI Tools',
+    audience: 'public',
+    sourceUrl: 'https://uptoskills.com/ai-resume-builder',
+    tags: ['resume', 'cv', 'builder', 'ats', 'templates'],
+    content: 'The UpToSkills AI Resume Builder is a free ATS-friendly tool providing tailored resume templates for freshers and software engineers. It scores your resume against target job descriptions, suggests missing technical keywords, and exports recruiter-ready PDFs.'
+  },
+  {
+    id: 'PUB-KB-10',
+    title: 'Startupthon & National Hackathons',
+    category: 'Competitions',
+    audience: 'public',
+    sourceUrl: 'https://uptoskills.com/startupthon',
+    tags: ['startupthon', 'hackathon', 'competition', 'prizes'],
+    content: 'Startupthon is UpToSkills premier national hackathon uniting student founders, developers, and designers to build transformative MVP products. Participants compete for cash rewards, incubation support, and direct mentorship from experienced tech entrepreneurs.'
   }
 ];
 
@@ -549,5 +585,23 @@ export const INTERNS_OS_RAG_DOCUMENTS: RagDocument[] = [
     sourceUrl: 'https://internops.uptoskills.com/policy',
     tags: ['privacy', 'synthetic', 'security', 'pii'],
     content: 'In accordance with privacy and security mandates, this recreation workspace strictly operates on synthetic test datasets. No real intern personal data, credentials, or proprietary company files are stored or accessed.'
+  },
+  {
+    id: 'IOS-KB-06',
+    title: 'Cohort Standups & Meeting Guidelines',
+    category: 'Meetings',
+    audience: 'interns_os',
+    sourceUrl: 'https://internops.uptoskills.com/meetings',
+    tags: ['meetings', 'standup', 'sync', 'google-meet'],
+    content: 'Cohort daily standups take place Monday through Friday at 10:00 AM IST on Google Meet. Standups focus on unblocking PRs, sprint reviews, and technical demos. Attendance is recorded via the Interns OS check-in ledger.'
+  },
+  {
+    id: 'IOS-KB-07',
+    title: 'Hardware & Support Ticket Workflow',
+    category: 'Requests',
+    audience: 'interns_os',
+    sourceUrl: 'https://internops.uptoskills.com/requests',
+    tags: ['requests', 'tickets', 'leave', 'hardware', 'help'],
+    content: 'Interns can submit official requests for academic leave, mentor 1:1 sessions, hardware requirements, or letter of recommendation verification under the Requests tab. Tickets are triaged by the Operations desk within 24 hours.'
   }
 ];

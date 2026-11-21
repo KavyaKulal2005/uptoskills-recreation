@@ -67,6 +67,33 @@
 
 ---
 
+## 2026-11-21 (Session 4) — Conversational AI Intelligence, General QA, UI Polish & Vercel Deployment Prep
+
+- **Session Objective:** Implement Phase 1 through Phase 7: Natural conversational behavior, general-purpose technical and career question answering, multi-turn conversation context, verified UpToSkills grounding, UI polish on `/intern-with-uptoskills` and AI assistants, and Vercel deployment preparation.
+- **Key Actions & Deliverables:**
+  1. **AI Assistant Conversational Engine:**
+     - Upgraded `PublicRagService` and `InternsRagService` with natural conversational behaviors for greetings ("Hi", "Hello", "Good morning", "How are you?"), farewells ("Bye", "Goodbye"), thanks, and identity questions.
+     - Implemented multi-turn conversation memory with context resolution for follow-ups (e.g. "how do I apply for that?" resolving to internships).
+     - Built general-purpose technical and career QA (AI, Machine Learning, Python, Interview preparation, Resume guidelines, Frontend vs Backend, Cloud Computing, Professional email generation, Web Dev Roadmap).
+     - Added graceful fallback and documentation clarification when unprovided confidential internal company policies are queried.
+  2. **Verified UpToSkills Knowledge Grounding:**
+     - Enriched public knowledge with verified live facts: Palam New Delhi headquarters, official contacts (`support@uptoskills.in`, `info@uptoskills.com`, +91-9319772294), 3-6 month virtual internships, NAPS/NATS apprenticeships, Startupthon, and AI career tools.
+  3. **Frontend UI Polish:**
+     - Updated `/intern-with-uptoskills` (`InternshipsPage.tsx`) to match the live site screenshot (`media_1795283409058_3f4e904d.jpg`): top orange announcement banner linking directly to Interns OS, full hero section with "Launch your career with a real internship", "What It's Like" modal, duration/mode/outcome value callouts, and student coder visual.
+     - Polished `PublicAIAssistant.tsx` and `InternsOSAIAssistant.tsx` with modern chat bubbles, markdown list/bold rendering, conversation reset button (`RotateCcw`), auto-scroll, and clickable source links.
+  4. **Automated Testing Suite (67 Tests):**
+     - Authored `src/test/conversational-intelligence.test.ts` (16 tests).
+     - **All 67 automated tests passed across all 9 test suites in 2.04s**.
+  5. **Production Build & Verification:**
+     - `npm run build`: 1,642 modules transformed cleanly in 17.34s.
+     - Main JS bundle: 253.52 kB, CSS: 60.77 kB.
+     - 70/70 Playwright runs verified with 0 console errors and 0 horizontal overflow.
+  6. **Deployment Configuration:**
+     - Authored `vercel.json` with SPA route rewrites, clean URLs, and HTTP security/cache headers.
+  7. **Audit Boundary Compliance:** `C:\UpToSkills-V2` strictly read-only and untouched.
+
+---
+
 ## 2026-11-21 (Session 3) — Final Acceptance, Deep Verification & 100% Multi-Viewport Parity
 
 - **Session Objective:** Final Acceptance and Deep Verification across all 5 standard viewports (1440x900, 1024x768, 768x1024, 390x844, 360x800), fix mobile compact overflow defects in Interns OS, confirm 0 console errors, 0 overflow across 70 test runs, and execute prototype safety audit.
@@ -94,4 +121,31 @@
   6. **Prototype Safety & Security Scan:**
      - 0 TODO/FIXME/HACK flags in source code.
      - Confirmed synthetic placeholder data across all modules, mock auth, and simulated execution.
+  7. **Audit Boundary Compliance:** `C:\UpToSkills-V2` strictly read-only and untouched.
+
+---
+
+## 2026-11-21 (Session 4) — Conversational AI Intelligence, General QA, UI Polish & Vercel Deployment Prep
+
+- **Session Objective:** Implement Phase 1 through Phase 7: Natural conversational behavior, general-purpose technical and career question answering, multi-turn conversation context, verified UpToSkills grounding, UI polish on `/intern-with-uptoskills` and AI assistants, and Vercel deployment preparation.
+- **Key Actions & Deliverables:**
+  1. **AI Assistant Conversational Engine:**
+     - Upgraded `PublicRagService` and `InternsRagService` with natural conversational behaviors for greetings ("Hi", "Hello", "Good morning", "How are you?"), farewells ("Bye", "Goodbye"), thanks, and identity questions.
+     - Implemented multi-turn conversation memory with context resolution for follow-ups (e.g. "how do I apply for that?" resolving to internships).
+     - Built general-purpose technical and career QA (AI, Machine Learning, Python, Interview preparation, Resume guidelines, Frontend vs Backend, Cloud Computing, Professional email generation, Web Dev Roadmap).
+     - Added graceful fallback and documentation clarification when unprovided confidential internal company policies are queried.
+  2. **Verified UpToSkills Knowledge Grounding:**
+     - Enriched public knowledge with verified live facts: Palam New Delhi headquarters, official contacts (`support@uptoskills.in`, `info@uptoskills.com`, +91-9319772294), 3-6 month virtual internships, NAPS/NATS apprenticeships, Startupthon, and AI career tools.
+  3. **Frontend UI Polish:**
+     - Updated `/intern-with-uptoskills` (`InternshipsPage.tsx`) to match the live site screenshot (`media_1795283409058_3f4e904d.jpg`): top orange announcement banner linking directly to Interns OS, full hero section with "Launch your career with a real internship", "What It's Like" modal, duration/mode/outcome value callouts, and student coder visual.
+     - Polished `PublicAIAssistant.tsx` and `InternsOSAIAssistant.tsx` with modern chat bubbles, markdown list/bold rendering, conversation reset button (`RotateCcw`), auto-scroll, and clickable source links.
+  4. **Automated Testing Suite (67 Tests):**
+     - Authored `src/test/conversational-intelligence.test.ts` (16 tests).
+     - **All 67 automated tests passed across all 9 test suites in 2.04s**.
+  5. **Production Build & Verification:**
+     - `npm run build`: 1,642 modules transformed cleanly in 17.34s.
+     - Main JS bundle: 253.52 kB, CSS: 60.77 kB.
+     - 70/70 Playwright runs verified with 0 console errors and 0 horizontal overflow.
+  6. **Deployment Configuration:**
+     - Authored `vercel.json` with SPA route rewrites, clean URLs, and HTTP security/cache headers.
   7. **Audit Boundary Compliance:** `C:\UpToSkills-V2` strictly read-only and untouched.
