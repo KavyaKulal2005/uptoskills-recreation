@@ -7,11 +7,26 @@ import { InternshipsPage } from './pages/public/InternshipsPage';
 import { JobDetailPage } from './pages/public/JobDetailPage';
 import { HomeJobsPage } from './pages/public/HomeJobsPage';
 import { JobFlowPage } from './pages/public/JobFlowPage';
+import { JobFairsPage } from './pages/public/JobFairsPage';
 import { AIInterviewPage } from './pages/public/AIInterviewPage';
 import { AIAssessmentPage } from './pages/public/AIAssessmentPage';
 import { AIResumeBuilderPage } from './pages/public/AIResumeBuilderPage';
 import { LeaguesPage } from './pages/public/LeaguesPage';
+import {
+  LeaguesAllPage,
+  LeaguesHallOfFamePage,
+  LeaguesHowItWorksPage,
+  LeaguesClaimPage,
+  LeaguesProRewardsPage,
+  LeaguesCommunityPage,
+  LeagueDetailViewPage
+} from './pages/public/LeaguesSubPages';
 import { ArenaPage } from './pages/public/ArenaPage';
+import {
+  ArenaTopicsPage,
+  ArenaLeetCodeAlternativePage,
+  ArenaProblemWorkspacePage
+} from './pages/public/ArenaSubPages';
 import { StartupthonPage } from './pages/public/StartupthonPage';
 import {
   ForCollegePage,
@@ -29,6 +44,10 @@ import {
   ThrillPage
 } from './pages/public/CorporateCollegePages';
 import {
+  EventCommunityPage,
+  EventDetailPage
+} from './pages/public/EventSubPages';
+import {
   BlogPage,
   BlogPostPage,
   BlogShortsPage,
@@ -36,6 +55,13 @@ import {
   SupportPage,
   LegalPage
 } from './pages/public/ContentPages';
+import {
+  HelpSearchPage,
+  HelpGuidesPage,
+  HelpFaqsPage
+} from './pages/public/HelpSubPages';
+import { RssFeedsPage } from './pages/public/RssFeedsPage';
+import { CertificateVerifyPage } from './pages/public/CertificateVerifyPage';
 import { LoginPage, RegisterPage } from './pages/public/AuthPages';
 import { NotFoundPage } from './pages/public/NotFoundPage';
 
@@ -49,46 +75,91 @@ import { InternsCertificatesPage } from './pages/interns-os/InternsCertificatesP
 import { InternsTeamPage } from './pages/interns-os/InternsTeamPage';
 import { InternsNoticesPage } from './pages/interns-os/InternsNoticesPage';
 import { InternsProfilePage } from './pages/interns-os/InternsProfilePage';
+import { InternsAssistantPage } from './pages/interns-os/InternsAssistantPage';
 
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Website Routes */}
+        {/* Public Website Routes (Core 45 Static Routes) */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/intern-with-uptoskills" element={<InternshipsPage />} />
+        <Route path="/forcorporate" element={<ForCorporatePage />} />
+        <Route path="/forcollege" element={<ForCollegePage />} />
         <Route path="/homejobs" element={<HomeJobsPage />} />
         <Route path="/jobflow" element={<JobFlowPage />} />
-        <Route path="/jobdetail/:jobId" element={<JobDetailPage />} />
+        <Route path="/intern-with-uptoskills" element={<InternshipsPage />} />
+        <Route path="/job-fairs" element={<JobFairsPage />} />
+        <Route path="/partner-with-us" element={<PartnerWithUsPage />} />
+        <Route path="/refer-and-earn" element={<ReferAndEarnPage />} />
+        <Route path="/campus-ambassador" element={<CampusAmbassadorPage />} />
+        
+        {/* Leagues Ecosystem */}
+        <Route path="/leagues" element={<LeaguesPage />} />
+        <Route path="/leagues/all" element={<LeaguesAllPage />} />
+        <Route path="/leagues/hall-of-fame" element={<LeaguesHallOfFamePage />} />
+        <Route path="/leagues/how-it-works" element={<LeaguesHowItWorksPage />} />
+        <Route path="/leagues/claim" element={<LeaguesClaimPage />} />
+        <Route path="/leagues/pro-rewards" element={<LeaguesProRewardsPage />} />
+        <Route path="/leagues/community" element={<LeaguesCommunityPage />} />
+        <Route path="/leagues/:leagueId/view" element={<LeagueDetailViewPage />} />
+        <Route path="/leagues/:leagueId" element={<LeagueDetailViewPage />} />
+
+        {/* Subscription & Arena */}
+        <Route path="/subscription" element={<SubscriptionPage />} />
+        <Route path="/arena" element={<ArenaPage />} />
+        <Route path="/arena/topics" element={<ArenaTopicsPage />} />
+        <Route path="/arena/topics/:slug" element={<ArenaTopicsPage />} />
+        <Route path="/arena/leetcode-alternative" element={<ArenaLeetCodeAlternativePage />} />
+        <Route path="/arena/:slug" element={<ArenaProblemWorkspacePage />} />
+        <Route path="/arena/problem/:slug" element={<ArenaProblemWorkspacePage />} />
+
+        {/* Events & Competitions */}
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/community" element={<EventCommunityPage />} />
+        <Route path="/events/:id" element={<EventDetailPage />} />
+        <Route path="/hackathons" element={<HackathonsPage />} />
+        <Route path="/startupthon" element={<StartupthonPage />} />
+        <Route path="/thrill" element={<ThrillPage />} />
+
+        {/* AI Solutions */}
         <Route path="/ai-interview" element={<AIInterviewPage />} />
         <Route path="/ai-assessment" element={<AIAssessmentPage />} />
         <Route path="/ai-resume-builder" element={<AIResumeBuilderPage />} />
-        <Route path="/leagues" element={<LeaguesPage />} />
-        <Route path="/arena" element={<ArenaPage />} />
-        <Route path="/startupthon" element={<StartupthonPage />} />
-        <Route path="/forcollege" element={<ForCollegePage />} />
-        <Route path="/forcorporate" element={<ForCorporatePage />} />
-        <Route path="/hire-better" element={<HireBetterPage />} />
+
+        {/* Corporate & Campus Solutions */}
         <Route path="/campus-collaboration" element={<CampusCollaborationPage />} />
+        <Route path="/hire-better" element={<HireBetterPage />} />
         <Route path="/college-services" element={<CollegeServicesPage />} />
-        <Route path="/partner-with-us" element={<PartnerWithUsPage />} />
-        <Route path="/campus-ambassador" element={<CampusAmbassadorPage />} />
-        <Route path="/refer-and-earn" element={<ReferAndEarnPage />} />
-        <Route path="/subscription" element={<SubscriptionPage />} />
-        <Route path="/events" element={<EventsPage />} />
-        <Route path="/hackathons" element={<HackathonsPage />} />
         <Route path="/awards" element={<AwardsPage />} />
-        <Route path="/thrill" element={<ThrillPage />} />
+
+        {/* Help & Support */}
+        <Route path="/help" element={<HelpCenterPage />} />
+        <Route path="/help/search" element={<HelpSearchPage />} />
+        <Route path="/help/guides" element={<HelpGuidesPage />} />
+        <Route path="/help/faqs" element={<HelpFaqsPage />} />
+        <Route path="/help/category/:id" element={<HelpCenterPage />} />
+        <Route path="/support" element={<SupportPage />} />
+
+        {/* Editorial & Feeds */}
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/blog-shorts" element={<BlogShortsPage />} />
-        <Route path="/help" element={<HelpCenterPage />} />
-        <Route path="/help/category/:id" element={<HelpCenterPage />} />
-        <Route path="/support" element={<SupportPage />} />
-        <Route path="/terms" element={<LegalPage policyType="terms" />} />
+        <Route path="/blog-shorts/:id" element={<BlogShortsPage />} />
+        <Route path="/rss" element={<RssFeedsPage />} />
+
+        {/* Legal Policies */}
         <Route path="/privacy-policy" element={<LegalPage policyType="privacy" />} />
+        <Route path="/terms" element={<LegalPage policyType="terms" />} />
         <Route path="/shipping-policy" element={<LegalPage policyType="shipping" />} />
         <Route path="/cancellation-refunds" element={<LegalPage policyType="cancellation" />} />
+
+        {/* Verification & Dynamic Profile */}
+        <Route path="/verify" element={<CertificateVerifyPage />} />
+        <Route path="/verify/certificate/:token" element={<CertificateVerifyPage />} />
+        <Route path="/jobdetail/:jobId" element={<JobDetailPage />} />
+        <Route path="/profile/:slug" element={<NotFoundPage isUnknownProtected />} />
+
+        {/* Authentication Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
@@ -103,6 +174,7 @@ export const App: React.FC = () => {
           <Route path="team" element={<InternsTeamPage />} />
           <Route path="notices" element={<InternsNoticesPage />} />
           <Route path="profile" element={<InternsProfilePage />} />
+          <Route path="assistant" element={<InternsAssistantPage />} />
         </Route>
 
         {/* Authenticated / Protected Route Fallbacks */}
@@ -111,7 +183,8 @@ export const App: React.FC = () => {
         <Route path="/profile" element={<Navigate to="/interns-os/profile" replace />} />
         <Route path="/admin" element={<NotFoundPage isUnknownProtected />} />
         <Route path="/recruiter" element={<NotFoundPage isUnknownProtected />} />
-        <Route path="/verify" element={<NotFoundPage isUnknownProtected />} />
+        <Route path="/messages" element={<NotFoundPage isUnknownProtected />} />
+        <Route path="/linkedin-callback" element={<NotFoundPage isUnknownProtected />} />
 
         {/* Global 404 Catch-All */}
         <Route path="*" element={<NotFoundPage />} />
@@ -119,5 +192,4 @@ export const App: React.FC = () => {
     </BrowserRouter>
   );
 };
-
 export default App;

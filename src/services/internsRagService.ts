@@ -19,6 +19,10 @@ const STOP_WORDS = new Set(['what', 'is', 'the', 'and', 'for', 'with', 'about', 
 export class InternsRagService {
   private corpus: RagDocument[] = INTERNS_OS_RAG_DOCUMENTS;
 
+  public answerInternQuery(internQuery: string): RagResponse {
+    return this.query(internQuery);
+  }
+
   public query(internQuery: string): RagResponse {
     const trimmed = internQuery.trim();
     if (!trimmed) {

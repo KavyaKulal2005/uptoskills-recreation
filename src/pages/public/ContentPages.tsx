@@ -132,51 +132,115 @@ export const BlogPostPage: React.FC = () => {
 };
 
 export const BlogShortsPage: React.FC = () => {
-  const [likes, setLikes] = useState(142);
+  const { id } = useParams<{ id?: string }>();
+  const SHORTS_DATA = [
+    {
+      id: '1794458447648657',
+      title: 'Automation can’t replace reinvention.',
+      date: '19/12/2025',
+      author: 'UptoSkills',
+      description: 'Worried about automation? Don’t be. The real job security isn’t your role—it’s your ability to reinvent yourself. Stay change-ready, and the future has to keep up with you.',
+      views: '12.4K',
+      likes: 842
+    },
+    {
+      id: '1794458447648658',
+      title: 'Internships aren’t “someday” anymore—they’re one scan away. 🚀',
+      date: '19/12/2025',
+      author: 'UptoSkills',
+      description: 'Sit with your friends today, land offers tomorrow. Get ready to turn college chit-chat into career moves.',
+      views: '18.9K',
+      likes: 1240
+    },
+    {
+      id: '1794458447648659',
+      title: 'Learn. Grow. Upskill. Repeat. 🌱📚',
+      date: '19/12/2025',
+      author: 'UptoSkills',
+      description: 'Turn curiosity into career upgrades—one skill at a time. Ready to level up with UptoSkills, or still stuck on “maybe later”?',
+      views: '15.2K',
+      likes: 954
+    }
+  ];
+
+  const currentIndex = Math.max(0, SHORTS_DATA.findIndex(s => s.id === id));
+  const [index, setIndex] = useState(currentIndex >= 0 ? currentIndex : 0);
+  const currentShort = SHORTS_DATA[index] || SHORTS_DATA[0];
+
+  const [likes, setLikes] = useState(currentShort.likes);
   const [hasLiked, setHasLiked] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const toggleLike = () => {
     setLikes(prev => hasLiked ? prev - 1 : prev + 1);
     setHasLiked(!hasLiked);
   };
 
+  const handleNext = () => {
+    if (index < SHORTS_DATA.length - 1) {
+      setIndex(index + 1);
+      setLikes(SHORTS_DATA[index + 1].likes);
+      setHasLiked(false);
+    }
+  };
+
+  const handlePrev = () => {
+    if (index > 0) {
+      setIndex(index - 1);
+      setLikes(SHORTS_DATA[index - 1].likes);
+      setHasLiked(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
+    <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col font-sans">
       <PublicHeader />
       <main className="flex-1 pt-[65px] pb-16 flex items-center justify-center p-4">
         {/* Vertical short video player card */}
-        <div className="w-full max-w-sm rounded-3xl bg-gray-900 border border-gray-700/80 overflow-hidden shadow-2xl relative">
-          <div className="h-[480px] bg-gradient-to-b from-blue-950 via-gray-900 to-black flex flex-col justify-between p-6 relative">
+        <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700/80 overflow-hidden shadow-2xl relative">
+          <div className="h-[520px] bg-gradient-to-b from-blue-950 via-slate-900 to-black flex flex-col justify-between p-6 relative">
             {/* Top label */}
             <div className="flex items-center justify-between text-xs text-gray-300 z-10">
-              <span className="bg-orange-500/90 text-white font-bold px-2 py-0.5 rounded-full text-[10px]">
+              <span className="bg-orange-500/90 text-white font-bold px-2.5 py-0.5 rounded-full text-[10px]">
                 SHORTS
               </span>
-              <span>1 min concept</span>
+              <span className="text-slate-400 font-mono text-[11px]">{index + 1} of {SHORTS_DATA.length}</span>
             </div>
 
             {/* Video mockup visual center */}
-            <div className="text-center space-y-3 z-10">
-              <div className="w-16 h-16 rounded-full bg-orange-500/20 border border-orange-400 flex items-center justify-center text-orange-400 mx-auto shadow-lg shadow-orange-500/20 cursor-pointer hover:scale-110 transition-transform">
+            <div className="text-center space-y-3 z-10 my-auto">
+              <div
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="w-16 h-16 rounded-full bg-orange-500/20 border border-orange-400 flex items-center justify-center text-orange-400 mx-auto shadow-lg shadow-orange-500/20 cursor-pointer hover:scale-110 transition-transform"
+              >
                 <Play className="w-8 h-8 fill-current ml-1" />
               </div>
-              <h3 className="text-lg font-bold text-white">
-                How BigQuery Partitioning Cuts Query Costs by 90%
+              <h3 className="text-base font-bold text-white px-2 leading-snug">
+                {currentShort.title}
               </h3>
-              <p className="text-xs text-gray-300">
-                Tap to play video snippet or review key code snippet below.
+              <p className="text-xs text-slate-300 px-3 line-clamp-3 leading-relaxed">
+                {currentShort.description}
               </p>
+              <div className="text-[11px] text-amber-400 font-mono">
+                {isPlaying ? '▶ Playing Short Video...' : 'Tap to Play Snippet'}
+              </div>
             </div>
 
             {/* Action sidebar on right */}
-            <div className="absolute right-4 bottom-20 flex flex-col items-center gap-4 z-20">
+            <div className="absolute right-4 bottom-24 flex flex-col items-center gap-4 z-20">
               <button onClick={toggleLike} className="flex flex-col items-center text-xs text-gray-300 hover:text-white">
                 <div className={`p-2.5 rounded-full ${hasLiked ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-300'}`}>
                   <Heart className={`w-5 h-5 ${hasLiked ? 'fill-current' : ''}`} />
                 </div>
                 <span className="text-[10px] mt-1 font-semibold">{likes}</span>
               </button>
-              <button className="flex flex-col items-center text-xs text-gray-300 hover:text-white">
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  alert('Short link copied to clipboard!');
+                }}
+                className="flex flex-col items-center text-xs text-gray-300 hover:text-white"
+              >
                 <div className="p-2.5 rounded-full bg-gray-800 text-gray-300">
                   <Share2 className="w-5 h-5" />
                 </div>
@@ -184,10 +248,33 @@ export const BlogShortsPage: React.FC = () => {
               </button>
             </div>
 
+            {/* Navigation Buttons */}
+            <div className="flex items-center justify-between z-10 py-2 border-t border-slate-800">
+              <button
+                onClick={handlePrev}
+                disabled={index === 0}
+                className="text-xs text-slate-400 hover:text-white disabled:opacity-30 font-semibold"
+              >
+                ← Previous
+              </button>
+              <button
+                onClick={handleNext}
+                disabled={index === SHORTS_DATA.length - 1}
+                className="text-xs text-blue-400 hover:text-blue-300 disabled:opacity-30 font-semibold"
+              >
+                Next Short →
+              </button>
+            </div>
+
             {/* Bottom info */}
-            <div className="z-10 pt-4 border-t border-gray-800 text-xs text-gray-300">
-              <div className="font-bold text-white">@UptoSkillsTech</div>
-              <div className="text-[11px] text-gray-400 mt-0.5">Quick engineering fundamentals for freshers.</div>
+            <div className="z-10 pt-2 border-t border-slate-800 text-xs text-gray-300 flex items-center justify-between">
+              <div>
+                <div className="font-bold text-white text-xs">{currentShort.author}</div>
+                <div className="text-[10px] text-gray-400">{currentShort.date} · {currentShort.views} views</div>
+              </div>
+              <Link to="/intern-with-uptoskills" className="text-[11px] text-orange-400 hover:underline font-semibold">
+                Apply Internships →
+              </Link>
             </div>
           </div>
         </div>
