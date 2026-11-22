@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Bell, Search, GraduationCap, ExternalLink, CheckCircle, User, Moon, Sun } from 'lucide-react';
-import { mockAuthService } from '../../services/mockAuthService';
+import { Link, useNavigate } from 'react-router-dom';
+import { Bell, Search, GraduationCap, ExternalLink, CheckCircle, User, Moon, Sun, LogOut } from 'lucide-react';
+import { authSessionService } from '../../services/authSessionService';
 import { useTheme } from '../../context/ThemeContext';
+import { apiClient } from '../../services/apiClient';
 
 export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern Workspace' }) => {
-  const session = mockAuthService.getSession();
+  const session = authSessionService.getSession();
+  const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const handleLogout = async () => {
+    await apiClient.logout();
+    navigate('/', { replace: true });
+  };
 
   return (
     <header className="h-[65px] bg-[#111827] border-b border-[#1f2937] px-3 sm:px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 shadow-md">
@@ -97,13 +103,14 @@ export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern 
 
         {/* Intern Avatar & Info */}
         <div className="flex items-center gap-2 pl-2 border-l border-gray-800">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white font-bold text-xs shadow-md">
-            DI
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white font-bold text-xs shadow-md">
+            {session.name.charAt(0).toUpperCase()}
           </div>
           <div className="hidden lg:block text-left">
             <div className="text-xs font-bold text-white">{session.name}</div>
-            <div className="text-[10px] text-gray-400">{session.internId || 'INT-2026-904'}</div>
+            <div className="text-[10px] text-gray-400">{session.internId || 'Intern ID pending'}</div>
           </div>
+          <button onClick={handleLogout} title="Log out" aria-label="Log out" className="p-2 rounded-lg text-gray-400 hover:text-red-300 hover:bg-gray-800"><LogOut className="w-4 h-4" /></button>
         </div>
       </div>
     </header>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { GraduationCap, Lock, Mail, User, AlertCircle, CheckCircle, Shield } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
@@ -7,15 +7,18 @@ import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { apiClient } from '../../services/apiClient';
 import { UserRole } from '../../services/databaseService';
+import { getPostLoginDestination } from '../../services/authRouting';
 
 export const LoginPage: React.FC = () => {
-  const [role, setRole] = useState<UserRole>('candidate');
-  const [email, setEmail] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as { from?: { pathname?: string; search?: string; hash?: string }; registeredEmail?: string } | null;
+  const [email, setEmail] = useState(locationState?.registeredEmail ?? '');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const navigate = useNavigate();
+  const from = locationState?.from;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,23 +34,7 @@ export const LoginPage: React.FC = () => {
     }
 
     setSuccess(true);
-    setTimeout(() => {
-      const userRole = result.session?.role;
-      if (userRole === 'admin') {
-        navigate('/admin/knowledge-base');
-      } else if (userRole === 'intern') {
-        navigate('/interns-os/dashboard');
-      } else {
-        navigate('/dashboard');
-      }
-    }, 500);
-  };
-
-  const handleQuickFill = (demoEmail: string, demoPass: string, demoRole: UserRole) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setRole(demoRole);
-    setErrorMessage('');
+    navigate(getPostLoginDestination(result.session?.role, from), { replace: true });
   };
 
   return (
@@ -62,37 +49,6 @@ export const LoginPage: React.FC = () => {
               </div>
               <h2 className="text-2xl font-bold text-white">Sign In to Continue</h2>
               <p className="text-xs text-gray-400 mt-1">Access your UpToSkills assessments and career portal</p>
-            </div>
-
-            {/* Role Switcher Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-gray-950 border border-gray-800 mb-6 text-center text-xs">
-              <button
-                type="button"
-                onClick={() => setRole('candidate')}
-                className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'candidate' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                Candidate
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('intern')}
-                className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'intern' ? 'bg-orange-600 text-white shadow' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                Intern
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('admin')}
-                className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'admin' ? 'bg-purple-600 text-white shadow' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                Admin
-              </button>
             </div>
 
             {/* Error Message */}
@@ -119,7 +75,7 @@ export const LoginPage: React.FC = () => {
                   <input
                     type="email"
                     required
-                    placeholder="name@college.edu or bhimchandrabiswas26@gmail.com"
+                    placeholder="name@college.edu"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
@@ -150,36 +106,10 @@ export const LoginPage: React.FC = () => {
               </Button>
             </form>
 
-            {/* Fast-track Demo fill buttons */}
-            <div className="mt-6 pt-5 border-t border-gray-800 space-y-2 text-xs">
-              <div className="text-[11px] text-gray-400 font-semibold mb-1.5">Quick Demo Accounts:</div>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('bhimchandrabiswas26@gmail.com', 'password123', 'intern')}
-                  className="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-gray-200 border border-gray-700 transition-colors"
-                >
-                  Kapil Deb Biswas (Intern)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('admin@uptoskills.com', 'admin123', 'admin')}
-                  className="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-gray-200 border border-gray-700 transition-colors"
-                >
-                  Admin Portal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('student@example.com', 'student123', 'candidate')}
-                  className="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-gray-200 border border-gray-700 transition-colors"
-                >
-                  Student Candidate
-                </button>
-              </div>
-
-              <div className="pt-2 text-center text-xs text-gray-400">
+            <div className="mt-6 pt-5 border-t border-gray-800 text-xs">
+              <div className="text-center text-xs text-gray-400">
                 Don't have an account?{' '}
-                <Link to="/register" className="text-orange-400 font-bold hover:underline">
+                <Link to="/register" state={from ? { from } : undefined} className="text-orange-400 font-bold hover:underline">
                   Register here
                 </Link>
               </div>
@@ -201,6 +131,8 @@ export const RegisterPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,13 +148,10 @@ export const RegisterPage: React.FC = () => {
     }
 
     setSuccess(true);
-    setTimeout(() => {
-      if (role === 'intern') {
-        navigate('/interns-os/dashboard');
-      } else {
-        navigate('/dashboard');
-      }
-    }, 600);
+    navigate('/login', {
+      replace: true,
+      state: { registeredEmail: email.trim(), ...(from ? { from } : {}) }
+    });
   };
 
   return (

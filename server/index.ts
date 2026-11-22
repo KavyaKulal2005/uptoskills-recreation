@@ -35,32 +35,6 @@ const state: ServerState = {
   documents: new Map()
 };
 
-// Seed initial state
-state.users.set('usr-kapil-01', {
-  id: 'usr-kapil-01',
-  name: 'Kapil Deb Biswas ⭐',
-  email: 'bhimchandrabiswas26@gmail.com',
-  passwordHash: 'hash_59b3922e',
-  role: 'intern',
-  coins: 80,
-  xp: 1450,
-  profileProgress: 28,
-  internId: 'INT-2026-904',
-  createdAt: new Date().toISOString()
-});
-
-state.users.set('usr-admin-01', {
-  id: 'usr-admin-01',
-  name: 'UpToSkills Administrator',
-  email: 'admin@uptoskills.com',
-  passwordHash: 'hash_89849fa',
-  role: 'admin',
-  coins: 500,
-  xp: 5000,
-  profileProgress: 100,
-  createdAt: new Date().toISOString()
-});
-
 function hashPassword(raw: string): string {
   let hash = 0;
   const str = `upto_salt_${raw}`;
@@ -94,6 +68,20 @@ function sendJson(res: http.ServerResponse, statusCode: number, data: any) {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With'
   });
   res.end(JSON.stringify(data));
+}
+
+async function resolveSession(token: string): Promise<any | null> {
+  let session = state.sessions.get(token);
+  if (!session) {
+    const rows = await postgresService.query('SELECT * FROM sessions WHERE token = $1 AND expires_at > NOW()', [token]);
+    if (rows?.length) session = rows[0];
+  }
+  const expiry = session?.expiresAt ?? session?.expires_at;
+  if (!session || !Number.isFinite(Date.parse(expiry)) || Date.parse(expiry) <= Date.now()) {
+    state.sessions.delete(token);
+    return null;
+  }
+  return session;
 }
 
 export function createServer(): http.Server {
@@ -138,7 +126,8 @@ export function createServer(): http.Server {
     // 2. Auth: Register
     if (pathname === '/api/auth/register' && method === 'POST') {
       const body = await parseJsonBody(req);
-      const { name, email, password, role = 'candidate' } = body;
+      const { name, email, password } = body;
+      const requestedRole = body.role ?? 'candidate';
 
       if (!name || !email || !password) {
         return sendJson(res, 400, { success: false, error: 'Name, email, and password are required.' });
@@ -146,6 +135,10 @@ export function createServer(): http.Server {
 
       if (password.length < 6) {
         return sendJson(res, 400, { success: false, error: 'Password must be at least 6 characters long.' });
+      }
+
+      if (requestedRole !== 'candidate' && requestedRole !== 'intern') {
+        return sendJson(res, 400, { success: false, error: 'This account type cannot be created through public registration.' });
       }
 
       const cleanEmail = String(email).trim().toLowerCase();
@@ -157,16 +150,17 @@ export function createServer(): http.Server {
         }
       }
 
+      const userId = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       const newUser = {
-        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: userId,
         name: String(name).trim(),
         email: cleanEmail,
         passwordHash: hashPassword(password),
-        role,
-        coins: role === 'intern' ? 80 : 20,
-        xp: 100,
-        profileProgress: role === 'intern' ? 28 : 15,
-        internId: role === 'intern' ? `INT-2026-${Math.floor(100 + Math.random() * 900)}` : undefined,
+        role: requestedRole,
+        coins: 0,
+        xp: 0,
+        profileProgress: 15,
+        internId: requestedRole === 'intern' ? `INT-${userId.slice(4).toUpperCase()}` : undefined,
         createdAt: new Date().toISOString()
       };
 
@@ -178,7 +172,8 @@ export function createServer(): http.Server {
         [newUser.id, newUser.name, newUser.email, newUser.passwordHash, newUser.role, newUser.coins, newUser.xp, newUser.profileProgress, newUser.internId]
       );
 
-      return sendJson(res, 201, { success: true, user: newUser });
+      const { passwordHash: _passwordHash, ...publicUser } = newUser;
+      return sendJson(res, 201, { success: true, user: publicUser });
     }
 
     // 3. Auth: Login
@@ -226,6 +221,9 @@ export function createServer(): http.Server {
         email: foundUser.email,
         avatar: foundUser.avatar,
         internId: foundUser.intern_id || foundUser.internId,
+        coins: Number(foundUser.coins ?? 0),
+        xp: Number(foundUser.xp ?? 0),
+        profileProgress: Number(foundUser.profile_progress ?? foundUser.profileProgress ?? 0),
         createdAt: new Date().toISOString(),
         expiresAt
       };
@@ -250,14 +248,7 @@ export function createServer(): http.Server {
         return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
       }
 
-      let session = state.sessions.get(token);
-      if (!session) {
-        const pgSession = await postgresService.query('SELECT * FROM sessions WHERE token = $1 AND expires_at > NOW()', [token]);
-        if (pgSession && pgSession.length > 0) {
-          session = pgSession[0];
-        }
-      }
-
+      const session = await resolveSession(token);
       if (!session) {
         return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
       }
@@ -280,8 +271,61 @@ export function createServer(): http.Server {
 
     // 6. Tasks
     if (pathname === '/api/tasks' && method === 'GET') {
-      const tasks = Array.from(state.tasks.values());
+      const token = req.headers.authorization?.replace(/^Bearer\s+/i, '');
+      if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
+      const session = await resolveSession(token);
+      if (!session) {
+        return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+      }
+      const sessionInternId = session.internId ?? session.intern_id;
+      const storedTasks = session.role === 'admin'
+        ? await postgresService.query('SELECT * FROM tasks')
+        : sessionInternId
+          ? await postgresService.query('SELECT * FROM tasks WHERE intern_id = $1', [sessionInternId])
+          : [];
+      const memoryTasks = session.role === 'admin'
+        ? Array.from(state.tasks.values())
+        : sessionInternId
+          ? Array.from(state.tasks.values()).filter(task => task.internId === sessionInternId)
+          : [];
+      const tasks = [...(storedTasks ?? []), ...memoryTasks];
       return sendJson(res, 200, { success: true, tasks });
+    }
+
+    const proofRoute = pathname.match(/^\/api\/tasks\/([^/]+)\/proof$/);
+    if (proofRoute && method === 'POST') {
+      const token = req.headers.authorization?.replace(/^Bearer\s+/i, '');
+      if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
+      const session = await resolveSession(token);
+      if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+
+      const taskId = decodeURIComponent(proofRoute[1]);
+      const body = await parseJsonBody(req);
+      const proofUrl = typeof body.proofUrl === 'string' ? body.proofUrl.trim() : '';
+      const proofNotes = typeof body.notes === 'string' ? body.notes.trim() : '';
+      if (!proofUrl) return sendJson(res, 400, { success: false, error: 'Proof URL is required.' });
+
+      const taskRows = await postgresService.query('SELECT * FROM tasks WHERE id = $1', [taskId]);
+      let task: any = state.tasks.get(taskId) ?? taskRows?.[0];
+      if (!task) return sendJson(res, 404, { success: false, error: 'Task not found.' });
+      const ownerInternId = task.internId ?? task.intern_id;
+      const sessionInternId = session.internId ?? session.intern_id;
+      if (session.role !== 'admin' && (!sessionInternId || ownerInternId !== sessionInternId)) {
+        return sendJson(res, 404, { success: false, error: 'Task not found.' });
+      }
+
+      const submittedAt = new Date().toISOString();
+      if (state.tasks.has(taskId)) {
+        task = { ...task, status: 'submitted', proofUrl, proofNotes, submittedAt };
+        state.tasks.set(taskId, task);
+      } else {
+        const updated = await postgresService.query(
+          'UPDATE tasks SET status = $1, proof_url = $2, proof_notes = $3, submitted_at = $4, updated_at = NOW() WHERE id = $5 RETURNING *',
+          ['submitted', proofUrl, proofNotes, submittedAt, taskId]
+        );
+        task = updated?.[0] ?? { ...task, status: 'submitted', proof_url: proofUrl, proof_notes: proofNotes, submitted_at: submittedAt };
+      }
+      return sendJson(res, 200, { success: true, task });
     }
 
     // 7. Fallback 404

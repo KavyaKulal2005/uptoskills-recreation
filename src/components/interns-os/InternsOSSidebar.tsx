@@ -84,17 +84,8 @@ export const InternsOSSidebar: React.FC = () => {
       {/* Bottom Profile Summary & Public Site Link */}
       <div className="p-4 border-t border-[#1f2937] space-y-2">
         <div className="p-3 rounded-xl bg-gray-900/60 border border-gray-800/80">
-          <div className="text-[11px] font-bold text-white flex items-center justify-between">
-            <span>Streak: 7 Days</span>
-            <span className="text-orange-400 font-extrabold">🔥 Active</span>
-          </div>
-          <div className="w-full bg-gray-800 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div className="bg-orange-500 h-full w-[85%]"></div>
-          </div>
-          <div className="text-[10px] text-gray-400 mt-1 flex justify-between">
-            <span>Overall Attendance</span>
-            <span className="text-white font-semibold">94%</span>
-          </div>
+          <div className="text-[11px] font-bold text-white">Your intern workspace</div>
+          <p className="text-[10px] text-gray-400 mt-1">Account activity and progress are shown when recorded.</p>
         </div>
 
         <Link

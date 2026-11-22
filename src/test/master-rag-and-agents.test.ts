@@ -151,33 +151,51 @@ describe('MASTER PROMPT — AI, RAG & MULTI-AGENT COMPREHENSIVE VERIFICATION', (
     const successAuth = db.authenticate(email, 'securepass123');
     expect(successAuth.success).toBe(true);
     expect(successAuth.session?.token).toBeDefined();
+    const internId = successAuth.session?.internId;
+    expect(internId).toBeDefined();
+    db.assignTask({
+      id: 'TEST-TASK-OWNER',
+      internId: internId!,
+      title: 'Test assigned task',
+      description: 'Task isolation test fixture',
+      domain: 'Testing',
+      status: 'pending',
+      deadline: '2026-12-31'
+    });
 
     // 5. Submit task proof
-    const proofRes = db.submitTaskProof('TASK-102', 'https://github.com/my-pr/42', 'Tested with 81 passing tests.');
+    const proofRes = db.submitTaskProof('TEST-TASK-OWNER', 'https://github.com/my-pr/42', 'Tested with passing checks.', internId);
     expect(proofRes.success).toBe(true);
     expect(proofRes.task?.status).toBe('submitted');
 
     // 6. Create leave request
-    const req = db.createRequest('INT-2026-904', 'Kapil Deb Biswas', 'leave', 'Medical appointment', '2026-11-23', '2026-11-24');
+    const req = db.createRequest(internId!, 'Alex Candidate', 'leave', 'Medical appointment', '2026-11-23', '2026-11-24');
     expect(req.id).toBeDefined();
     expect(req.status).toBe('pending');
   });
 
-  it('15. Verifies User Dashboard state and database records for Kapil Deb Biswas (Screenshot 4 match)', () => {
-    const session = db.getActiveSession();
-    expect(session).toBeDefined();
-    expect(session?.name).toContain('Kapil Deb Biswas');
-    expect(session?.email).toBe('bhimchandrabiswas26@gmail.com');
+  it('15. Verifies User Dashboard state: authenticated session resolves to registered user', () => {
+    // Register and log in a fresh user to verify dynamic session data
+    const reg = db.registerUser('Jordan Smith', 'jordan@test.com', 'pass123', 'candidate');
+    expect(reg.success).toBe(true);
+    const auth = db.authenticate('jordan@test.com', 'pass123');
+    expect(auth.success).toBe(true);
+    expect(auth.session?.name).toBe('Jordan Smith');
+    expect(auth.session?.email).toBe('jordan@test.com');
 
     const users = db.getAllUsers();
-    const kapil = users.find(u => u.email === 'bhimchandrabiswas26@gmail.com');
-    expect(kapil).toBeDefined();
-    expect(kapil?.profileProgress).toBe(28);
-    expect(kapil?.coins).toBe(80);
+    const jordan = users.find(u => u.email === 'jordan@test.com');
+    expect(jordan).toBeDefined();
+    expect(typeof jordan?.profileProgress).toBe('number');
+    expect(typeof jordan?.coins).toBe('number');
 
     const comps = db.getCompetitions();
     expect(comps.length).toBeGreaterThan(0);
     expect(comps.some(c => c.title.includes('Evil Trust CTF'))).toBe(true);
+
+    // Cleanup
+    db.logout();
+    db.logout();
   });
 
   it('16. Verifies Admin Knowledge Base Ingestion via ragEngine.ingestDocument()', () => {

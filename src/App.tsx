@@ -1,9 +1,10 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { RouteTitleSync } from './hooks/usePageTitle';
 import { LoadingFallback } from './components/common/LoadingFallback';
 import { InternsOSLayout } from './components/interns-os/InternsOSLayout';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
 
 // Helper for code-splitting named exports
 function lazyNamed<T extends Record<string, any>>(
@@ -12,6 +13,14 @@ function lazyNamed<T extends Record<string, any>>(
 ) {
   return React.lazy(() => factory().then((mod) => ({ default: mod[name] })));
 }
+
+const InternsOSAccessRoute: React.FC = () => {
+  const location = useLocation();
+  const publicAuthPaths = ['/interns-os/forgot-password', '/interns-os/reset-password', '/interns-os/verify-email'];
+  const isPublicAuthPath = publicAuthPaths.includes(location.pathname);
+  const layout = <InternsOSLayout />;
+  return isPublicAuthPath ? layout : <ProtectedRoute requiredRole="intern">{layout}</ProtectedRoute>;
+};
 
 // ============================================================================
 // Lazy-Loaded Page Components (Code-Splitting)
@@ -211,7 +220,7 @@ export const App: React.FC = () => {
             {/* ============================================================= */}
             {/* 2. UpToSkills Interns OS Platform (All 47 IOS Routes Mapped)  */}
             {/* ============================================================= */}
-            <Route path="/interns-os" element={<InternsOSLayout />}>
+            <Route path="/interns-os" element={<InternsOSAccessRoute />}>
               <Route index element={<Navigate to="/interns-os/dashboard" replace />} />
 
               {/* Core Intern Workspace (IOS-20, 23, 28, 29, 27, 31, 24, 32, 39) */}
@@ -362,11 +371,11 @@ export const App: React.FC = () => {
               />
             </Route>
 
-            {/* User Dashboard & Admin Knowledge Base */}
-            <Route path="/dashboard" element={<UserDashboardPage />} />
-            <Route path="/my-competitions" element={<UserDashboardPage />} />
-            <Route path="/competitions" element={<UserDashboardPage />} />
-            <Route path="/admin/knowledge-base" element={<AdminKnowledgeBasePage />} />
+            {/* User Dashboard & Admin Knowledge Base — Auth Required */}
+            <Route path="/dashboard" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />
+            <Route path="/my-competitions" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />
+            <Route path="/competitions" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />
+            <Route path="/admin/knowledge-base" element={<ProtectedRoute requiredRole="admin"><AdminKnowledgeBasePage /></ProtectedRoute>} />
             <Route path="/my-internships" element={<Navigate to="/interns-os/tasks" replace />} />
             <Route path="/profile" element={<Navigate to="/interns-os/profile" replace />} />
             <Route path="/meetings" element={<Navigate to="/interns-os/meetings" replace />} />

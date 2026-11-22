@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SAMPLE_JOBS, SAMPLE_LEAGUES, SYNTHETIC_INTERN_TASKS } from '../data/mockData';
-import { mockAuthService } from '../services/mockAuthService';
+import { authSessionService } from '../services/authSessionService';
+import { db } from '../services/databaseService';
 import { publicRagService } from '../services/publicRagService';
 import { internsRagService } from '../services/internsRagService';
 
 describe('INTERACTIVE WORKFLOWS & DOMAIN LOGIC AUDIT', () => {
   beforeEach(() => {
-    mockAuthService.logout();
+    authSessionService.logout();
   });
 
   // ==========================================================================
@@ -210,27 +211,33 @@ describe('INTERACTIVE WORKFLOWS & DOMAIN LOGIC AUDIT', () => {
   });
 
   // ==========================================================================
-  // 7. Mock Authentication Session Switching
+  // 7. Authenticated Account Session Behavior
   // ==========================================================================
-  describe('Mock Auth Service Prototype Roles', () => {
+  describe('Auth Session Adapter', () => {
     it('Starts as guest visitor by default', () => {
-      const session = mockAuthService.getSession();
+      const session = authSessionService.getSession();
       expect(session.isAuthenticated).toBe(false);
       expect(session.role).toBe('guest');
     });
 
-    it('Switches to authenticated intern session with assigned synthetic ID', () => {
-      const session = mockAuthService.loginAs('intern', 'Aarav Sharma');
+    it('Resolves the authenticated intern account and assigned ID from storage', () => {
+      const email = `intern-${Date.now()}@test.example`;
+      const registration = db.registerUser('Aarav Sharma', email, 'securepass123', 'intern');
+      expect(registration.success).toBe(true);
+      db.authenticate(email, 'securepass123');
+      const session = authSessionService.getSession();
       expect(session.isAuthenticated).toBe(true);
       expect(session.role).toBe('intern');
-      expect(session.internId).toBe('INT-2026-904');
+      expect(session.internId).toBe(registration.user?.internId);
       expect(session.name).toBe('Aarav Sharma');
     });
 
     it('Logs out and clears authenticated session back to guest', () => {
-      mockAuthService.loginAs('intern');
-      mockAuthService.logout();
-      const session = mockAuthService.getSession();
+      const email = `logout-${Date.now()}@test.example`;
+      db.registerUser('Logout User', email, 'securepass123', 'intern');
+      db.authenticate(email, 'securepass123');
+      authSessionService.logout();
+      const session = authSessionService.getSession();
       expect(session.isAuthenticated).toBe(false);
       expect(session.role).toBe('guest');
     });

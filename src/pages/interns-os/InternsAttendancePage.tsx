@@ -1,24 +1,28 @@
 import React, { useState } from 'react';
-import { CalendarCheck, Clock, CheckCircle2, AlertCircle, Plus } from 'lucide-react';
+import { CalendarCheck, CheckCircle2 } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
-import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
-import { SYNTHETIC_ATTENDANCE } from '../../data/mockData';
+import { authSessionService } from '../../services/authSessionService';
+import { apiClient } from '../../services/apiClient';
 
 export const InternsAttendancePage: React.FC = () => {
-  const [records, setRecords] = useState(SYNTHETIC_ATTENDANCE);
-  const [checkedInToday, setCheckedInToday] = useState(true);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [leaveReason, setLeaveReason] = useState('');
+  const [leaveDate, setLeaveDate] = useState('');
   const [leaveSuccess, setLeaveSuccess] = useState(false);
-
-  const handleCheckIn = () => {
-    setCheckedInToday(true);
-  };
+  const [requestError, setRequestError] = useState('');
 
   const handleLeaveSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const session = authSessionService.getSession();
+    const request = session.internId
+      ? apiClient.createRequest(session.internId, session.name, 'leave', leaveReason, leaveDate, leaveDate)
+      : null;
+    if (!request) {
+      setRequestError('Unable to submit this request for your account. Please try again or contact support.');
+      return;
+    }
     setLeaveSuccess(true);
     setTimeout(() => {
       setLeaveSuccess(false);
@@ -43,14 +47,6 @@ export const InternsAttendancePage: React.FC = () => {
           <Button variant="dark" size="sm" onClick={() => setLeaveModalOpen(true)}>
             Request Leave
           </Button>
-          <Button
-            variant={checkedInToday ? 'outline-teal' : 'primary-orange'}
-            size="sm"
-            onClick={handleCheckIn}
-            disabled={checkedInToday}
-          >
-            {checkedInToday ? 'Checked in (09:30 AM)' : 'Check In Now'}
-          </Button>
         </div>
       </div>
 
@@ -58,18 +54,18 @@ export const InternsAttendancePage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-4">
           <div className="text-xs text-gray-400">Monthly Attendance Rate</div>
-          <div className="text-2xl font-extrabold text-teal-400 mt-1">94%</div>
-          <div className="text-[11px] text-gray-400 mt-0.5">Eligible for certification grade A+</div>
+          <div className="text-2xl font-extrabold text-teal-400 mt-1">—</div>
+          <div className="text-[11px] text-gray-400 mt-0.5">No attendance records yet</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-gray-400">Consecutive Streak</div>
-          <div className="text-2xl font-extrabold text-orange-400 mt-1">7 Days 🔥</div>
-          <div className="text-[11px] text-gray-400 mt-0.5">Active streak bonus applied</div>
+          <div className="text-2xl font-extrabold text-orange-400 mt-1">—</div>
+          <div className="text-[11px] text-gray-400 mt-0.5">No streak data yet</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-gray-400">Total Hours Logged</div>
-          <div className="text-2xl font-extrabold text-blue-400 mt-1">45.05 hrs</div>
-          <div className="text-[11px] text-gray-400 mt-0.5">Average: 9.0 hrs / working day</div>
+          <div className="text-2xl font-extrabold text-blue-400 mt-1">—</div>
+          <div className="text-[11px] text-gray-400 mt-0.5">No hours logged yet</div>
         </Card>
       </div>
 
@@ -90,19 +86,7 @@ export const InternsAttendancePage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-800/80">
-              {records.map((r, i) => (
-                <tr key={i} className="hover:bg-gray-800/30">
-                  <td className="py-3 px-4 font-semibold text-white">{r.date}</td>
-                  <td className="py-3 px-4 font-mono">{r.checkInTime}</td>
-                  <td className="py-3 px-4 font-mono">{r.checkOutTime || '-'}</td>
-                  <td className="py-3 px-4">{r.durationHours > 0 ? `${r.durationHours} hrs` : '-'}</td>
-                  <td className="py-3 px-4">
-                    <Badge variant={r.status === 'Present' ? 'green' : r.status === 'Holiday' ? 'gray' : 'orange'}>
-                      {r.status}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
+              <tr><td colSpan={5} className="py-8 px-4 text-center text-gray-400">No attendance has been recorded for your account.</td></tr>
             </tbody>
           </table>
         </div>
@@ -120,8 +104,9 @@ export const InternsAttendancePage: React.FC = () => {
           <form onSubmit={handleLeaveSubmit} className="space-y-4 text-xs">
             <div>
               <label className="block text-gray-300 font-semibold mb-1">Leave Date</label>
-              <input type="date" required className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none" />
+              <input type="date" required value={leaveDate} onChange={e => setLeaveDate(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none" />
             </div>
+            {requestError && <p role="alert" className="text-red-300">{requestError}</p>}
             <div>
               <label className="block text-gray-300 font-semibold mb-1">Reason for Leave</label>
               <textarea

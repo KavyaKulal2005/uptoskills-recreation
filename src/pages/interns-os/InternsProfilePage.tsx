@@ -1,18 +1,24 @@
 import React, { useState } from 'react';
-import { User, ShieldCheck, Mail, Save, Check } from 'lucide-react';
+import { User, ShieldCheck, Save, Check, AlertCircle } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
-import { mockAuthService } from '../../services/mockAuthService';
+import { authSessionService } from '../../services/authSessionService';
+import { db } from '../../services/databaseService';
 
 export const InternsProfilePage: React.FC = () => {
-  const session = mockAuthService.getSession();
+  const session = authSessionService.getSession();
   const [name, setName] = useState(session.name);
   const [email, setEmail] = useState(session.email);
-  const [github, setGithub] = useState('https://github.com/uptoskills-intern-demo');
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    if (!session.userId || !db.updateUserProfile(session.userId, { name, email })) {
+      setError('Your profile could not be saved. Please check the details or contact support.');
+      return;
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -33,11 +39,11 @@ export const InternsProfilePage: React.FC = () => {
         <form onSubmit={handleSave} className="space-y-5">
           <div className="flex items-center gap-4 pb-6 border-b border-gray-800">
             <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white text-xl font-bold">
-              DI
+              {name.trim().charAt(0).toUpperCase() || 'U'}
             </div>
             <div>
               <h3 className="text-lg font-bold text-white">{name}</h3>
-              <p className="text-xs text-orange-400 font-semibold">{session.internId || 'INT-2026-904'} · Data Engineering Track</p>
+              <p className="text-xs text-orange-400 font-semibold">{session.internId || 'Intern ID pending'}</p>
               <p className="text-xs text-gray-400">Active Cohort Member</p>
             </div>
           </div>
@@ -63,20 +69,13 @@ export const InternsProfilePage: React.FC = () => {
               />
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block text-gray-300 font-semibold mb-1">GitHub Profile / Deliverables Root</label>
-              <input
-                type="url"
-                value={github}
-                onChange={e => setGithub(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-orange-500"
-              />
-            </div>
           </div>
+
+          {error && <div role="alert" className="p-3 rounded-xl bg-red-950/50 border border-red-800 text-xs text-red-300 flex gap-2"><AlertCircle className="w-4 h-4 shrink-0" />{error}</div>}
 
           <div className="p-3 bg-blue-950/40 border border-blue-800/40 rounded-xl text-xs text-blue-300 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-blue-400 shrink-0" />
-            <span>Synthetic profile isolation: Changes persist solely in your local browser storage.</span>
+            <span>Profile information is loaded from your signed-in account.</span>
           </div>
 
           <div className="pt-2 flex justify-end">

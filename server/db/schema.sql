@@ -113,20 +113,19 @@ CREATE TABLE IF NOT EXISTS knowledge_documents (
 CREATE INDEX IF NOT EXISTS idx_knowledge_audience ON knowledge_documents(audience);
 CREATE INDEX IF NOT EXISTS idx_knowledge_category ON knowledge_documents(category);
 
--- Initial Master Seed Records (Idempotent INSERT ON CONFLICT DO NOTHING)
-INSERT INTO users (id, name, email, password_hash, role, coins, xp, profile_progress, intern_id)
-VALUES 
-    ('usr-kapil-01', 'Kapil Deb Biswas ⭐', 'bhimchandrabiswas26@gmail.com', 'hash_59b3922e', 'intern', 80, 1450, 28, 'INT-2026-904'),
-    ('usr-admin-01', 'UpToSkills Administrator', 'admin@uptoskills.com', 'hash_89849fa', 'admin', 500, 5000, 100, NULL),
-    ('usr-candidate-01', 'Demo Student', 'student@example.com', 'hash_3697e884', 'candidate', 40, 320, 45, NULL)
-ON CONFLICT (email) DO NOTHING;
-
-INSERT INTO tasks (id, intern_id, title, description, domain, status, deadline, proof_url, proof_notes, rating, feedback)
-VALUES
-    ('TASK-101', 'INT-2026-904', 'Build Responsive Navigation & Mobile Menu Bar', 'Implement desktop navigation and accessible drawer menu using TailwindCSS.', 'Frontend Engineering', 'approved', '2026-11-20', 'https://github.com/kapildebbiswas97-creator/uptoskills-recreation/pull/1', 'All 5 viewports verified with 0 overflow.', 9.5, 'Excellent attention to responsive token sizing and zero-layout shift.'),
-    ('TASK-102', 'INT-2026-904', 'Integrate Hybrid RAG Engine and Dual Assistant Models', 'Build BM25 and vector semantic search pipeline for both Public and Interns OS assistants.', 'AI / Full Stack', 'in_progress', '2026-11-25', NULL, NULL, NULL, NULL),
-    ('TASK-103', 'INT-2026-904', 'Implement User Dashboard and Quick Actions Grid', 'Build the 3-column dashboard matching Screenshot 4 with Registered Competitions and Quick Actions.', 'UI/UX & Frontend', 'pending', '2026-11-28', NULL, NULL, NULL, NULL)
-ON CONFLICT (id) DO NOTHING;
+-- Purge screenshot/demo account records created by earlier prototype migrations.
+DELETE FROM sessions WHERE user_id IN (
+    SELECT id FROM users WHERE email IN (
+        'bhimchandrabiswas26@gmail.com', 'intern@uptoskills.com',
+        'admin@uptoskills.com', 'student@example.com'
+    )
+);
+DELETE FROM tasks WHERE intern_id IN ('INT-2026-904', 'INT-2026-001');
+DELETE FROM requests WHERE intern_id IN ('INT-2026-904', 'INT-2026-001');
+DELETE FROM users WHERE email IN (
+    'bhimchandrabiswas26@gmail.com', 'intern@uptoskills.com',
+    'admin@uptoskills.com', 'student@example.com'
+);
 
 INSERT INTO competitions (id, title, type, mode, date, registered)
 VALUES

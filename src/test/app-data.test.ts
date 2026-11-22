@@ -11,7 +11,8 @@ import {
   SYNTHETIC_RATINGS,
   SYNTHETIC_CERTIFICATES
 } from '../data/mockData';
-import { mockAuthService } from '../services/mockAuthService';
+import { authSessionService } from '../services/authSessionService';
+import { db } from '../services/databaseService';
 
 describe('PHASE 3 & 4 — DATA MODELS & AUTH PROTOTYPE', () => {
   it('Sample jobs contain verified captured companies and roles', () => {
@@ -52,19 +53,24 @@ describe('PHASE 3 & 4 — DATA MODELS & AUTH PROTOTYPE', () => {
     expect(LEADERBOARD_USERS[1].name).toBe('Sakshi raghav');
   });
 
-  it('Mock auth service supports role transitions safely', () => {
-    const internSession = mockAuthService.loginAs('intern', 'Test Intern');
+  it('Auth adapter reflects a registered account session and clears it on logout', () => {
+    const email = `intern-${Date.now()}@test.example`;
+    const registration = db.registerUser('Test Intern', email, 'securepass123', 'intern');
+    expect(registration.success).toBe(true);
+    const auth = db.authenticate(email, 'securepass123');
+    expect(auth.success).toBe(true);
+    const internSession = authSessionService.getSession();
     expect(internSession.isAuthenticated).toBe(true);
     expect(internSession.role).toBe('intern');
-    expect(internSession.internId).toBe('INT-2026-904');
+    expect(internSession.internId).toBe(registration.user?.internId);
 
-    mockAuthService.logout();
-    const guestSession = mockAuthService.getSession();
+    authSessionService.logout();
+    const guestSession = authSessionService.getSession();
     expect(guestSession.isAuthenticated).toBe(false);
     expect(guestSession.role).toBe('guest');
   });
 
-  it('Synthetic Interns OS data maintains privacy and validity', () => {
+  it('Public data fixtures remain separate from account session state', () => {
     expect(SYNTHETIC_INTERN_TASKS.length).toBeGreaterThanOrEqual(4);
     expect(SYNTHETIC_CERTIFICATES[0].verificationToken).toBe('v-tok-8921-de-upto');
     expect(SYNTHETIC_RATINGS.length).toBe(4);

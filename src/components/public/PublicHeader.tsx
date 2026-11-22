@@ -24,6 +24,7 @@ import {
 import { Button } from '../common/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { db } from '../../services/databaseService';
+import { apiClient } from '../../services/apiClient';
 
 export const PublicHeader: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -53,8 +54,8 @@ export const PublicHeader: React.FC = () => {
     }
   };
 
-  const handleLogout = () => {
-    db.logout();
+  const handleLogout = async () => {
+    await apiClient.logout();
     setUser(null);
     closeDropdowns();
     navigate('/');
@@ -257,11 +258,13 @@ export const PublicHeader: React.FC = () => {
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="flex items-center gap-1.5 p-1 rounded-full hover:ring-2 hover:ring-blue-500 transition-all"
                 >
-                  <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
-                    alt="Kapil Deb Biswas"
-                    className="w-8 h-8 rounded-full border border-blue-500 object-cover"
-                  />
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full border border-blue-500 object-cover" />
+                  ) : (
+                    <span className="w-8 h-8 rounded-full border border-blue-500 bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white text-xs font-bold">
+                      {user.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </button>
                 {userDropdownOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 rounded-xl bg-[#1f2937] border border-gray-700 shadow-2xl p-2 z-50">

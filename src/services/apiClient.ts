@@ -111,8 +111,8 @@ class ApiClient {
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.session) {
-          // Sync with local client database session
-          db.authenticate(email, passwordRaw);
+          // Persist the backend-issued session so route guards and refreshes use it.
+          db.setActiveSession(data.session as SessionRecord);
           return { success: true, session: data.session };
         }
       } else {
@@ -129,6 +129,7 @@ class ApiClient {
 
   public async logout() {
     const session = db.getActiveSession();
+    db.logout();
     if (session?.token) {
       try {
         await fetch(`${this.baseUrl}/api/auth/logout`, {
@@ -139,7 +140,6 @@ class ApiClient {
         // Ignore
       }
     }
-    db.logout();
     return { success: true };
   }
 
@@ -150,23 +150,109 @@ class ApiClient {
   // ================= TASKS =================
 
   public getTasks(internId?: string): TaskRecord[] {
-    if (internId) return db.getTasksByIntern(internId);
-    return db.getAllTasks();
+    const session = db.getActiveSession();
+    if (!session) return [];
+    if (session.role === 'admin') return internId ? db.getTasksByIntern(internId) : db.getAllTasks();
+    if (!session.internId || (internId && internId !== session.internId)) return [];
+    return db.getTasksByIntern(session.internId);
+  }
+
+  public async getTasksForCurrentUser(): Promise<TaskRecord[]> {
+    const session = db.getActiveSession();
+    if (!session) return [];
+
+    try {
+      const res = await fetch(`${this.baseUrl}/api/tasks`, {
+        headers: { Authorization: `Bearer ${session.token}`, Accept: 'application/json' }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.tasks)) {
+          return data.tasks
+            .map((task: Record<string, unknown>): TaskRecord => ({
+              id: String(task.id ?? ''),
+              internId: String(task.internId ?? task.intern_id ?? ''),
+              title: String(task.title ?? ''),
+              description: String(task.description ?? ''),
+              domain: String(task.domain ?? task.category ?? ''),
+              status: task.status === 'approved' || task.status === 'submitted' || task.status === 'in_progress' ? task.status : 'pending',
+              deadline: String(task.deadline ?? ''),
+              proofUrl: (task.proofUrl ?? task.proof_url) as string | undefined,
+              proofNotes: (task.proofNotes ?? task.proof_notes) as string | undefined,
+              submittedAt: (task.submittedAt ?? task.submitted_at) as string | undefined,
+              rating: typeof task.rating === 'number' ? task.rating : undefined,
+              feedback: task.feedback as string | undefined
+            }))
+            .filter((task: TaskRecord) => session.role === 'admin' || task.internId === session.internId);
+        }
+      }
+    } catch {
+      // The API is optional for static/offline builds; use account-scoped local storage.
+    }
+
+    return this.getTasks();
   }
 
   public submitTaskProof(taskId: string, proofUrl: string, notes: string) {
-    return db.submitTaskProof(taskId, proofUrl, notes);
+    const session = db.getActiveSession();
+    if (!session) return { success: false, error: 'Authentication required.' };
+    return db.submitTaskProof(taskId, proofUrl, notes, session.role === 'admin' ? undefined : session.internId);
+  }
+
+  public async submitTaskProofForCurrentUser(taskId: string, proofUrl: string, notes: string) {
+    const session = db.getActiveSession();
+    if (!session) return { success: false, error: 'Authentication required.' };
+
+    try {
+      const res = await fetch(`${this.baseUrl}/api/tasks/${encodeURIComponent(taskId)}/proof`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${session.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ proofUrl, notes })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const rawTask = data.task as Record<string, unknown>;
+        const task: TaskRecord = {
+          id: String(rawTask.id ?? taskId),
+          internId: String(rawTask.internId ?? rawTask.intern_id ?? session.internId ?? ''),
+          title: String(rawTask.title ?? ''),
+          description: String(rawTask.description ?? ''),
+          domain: String(rawTask.domain ?? ''),
+          status: 'submitted',
+          deadline: String(rawTask.deadline ?? ''),
+          proofUrl: String(rawTask.proofUrl ?? rawTask.proof_url ?? proofUrl),
+          proofNotes: String(rawTask.proofNotes ?? rawTask.proof_notes ?? notes),
+          submittedAt: String(rawTask.submittedAt ?? rawTask.submitted_at ?? new Date().toISOString()),
+          rating: typeof rawTask.rating === 'number' ? rawTask.rating : undefined,
+          feedback: rawTask.feedback as string | undefined
+        };
+        db.assignTask(task);
+        return { success: true, task };
+      }
+    } catch {
+      // Local task storage remains available for static/offline builds.
+    }
+
+    return this.submitTaskProof(taskId, proofUrl, notes);
   }
 
   // ================= REQUESTS =================
 
   public getRequests(internId?: string): InternRequestRecord[] {
-    if (internId) return db.getRequestsByIntern(internId);
-    return db.getAllRequests();
+    const session = db.getActiveSession();
+    if (!session) return [];
+    if (session.role === 'admin') return internId ? db.getRequestsByIntern(internId) : db.getAllRequests();
+    if (!session.internId || (internId && internId !== session.internId)) return [];
+    return db.getRequestsByIntern(session.internId);
   }
 
   public createRequest(internId: string, internName: string, type: any, reason: string, startDate?: string, endDate?: string) {
-    return db.createRequest(internId, internName, type, reason, startDate, endDate);
+    const session = db.getActiveSession();
+    if (!session?.internId || session.internId !== internId || session.role !== 'intern') return null;
+    return db.createRequest(session.internId, session.name, type, reason, startDate, endDate);
   }
 
   // ================= COMPETITIONS =================
@@ -176,7 +262,8 @@ class ApiClient {
   }
 
   public toggleCompetition(id: string): boolean {
-    return db.toggleCompetitionRegistration(id);
+    const session = db.getActiveSession();
+    return session ? db.toggleCompetitionRegistration(id, session.userId) : false;
   }
 }
 

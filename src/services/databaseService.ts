@@ -35,6 +35,9 @@ export interface SessionRecord {
   email: string;
   avatar?: string;
   internId?: string;
+  coins?: number;
+  xp?: number;
+  profileProgress?: number;
   createdAt: string;
   expiresAt: string;
 }
@@ -73,6 +76,7 @@ export interface CompetitionRecord {
   mode: 'Online' | 'Offline' | 'Hybrid';
   date: string;
   registered: boolean;
+  registeredUserIds?: string[];
   bannerUrl?: string;
 }
 
@@ -163,8 +167,15 @@ class DatabaseService {
       const storedSession = localStorage.getItem('uptoskills_db_active_session');
       if (storedSession) {
         const session: SessionRecord = JSON.parse(storedSession);
-        this.sessions.set(session.token, session);
+        if (this.isValidSession(session)) {
+          this.sessions.set(session.token, session);
+        } else {
+          localStorage.removeItem('uptoskills_db_active_session');
+        }
       }
+
+      // Remove credentials and profile data left by earlier screenshot/demo builds.
+      this.removeLegacyDemoData();
     } catch (e) {
       console.warn('Could not read from localStorage, using memory storage:', e);
       this.seedInitialUsers();
@@ -172,6 +183,52 @@ class DatabaseService {
       this.seedInitialRequests();
       this.seedInitialCompetitions();
     }
+  }
+
+  private removeLegacyDemoData() {
+    const legacyIds = new Set(['usr-kapil-01', 'usr-demo-intern-01', 'usr-admin-01', 'usr-candidate-01']);
+    const legacyEmails = new Set([
+      'bhimchandrabiswas26@gmail.com',
+      'intern@uptoskills.com',
+      'admin@uptoskills.com',
+      'student@example.com'
+    ]);
+    const removedInternIds = new Set<string>(['INT-2026-904', 'INT-2026-001']);
+
+    const removedUserIds = new Set<string>();
+    for (const [id, user] of this.users) {
+      if (legacyIds.has(id) || legacyEmails.has(user.email.toLowerCase())) {
+        removedUserIds.add(id);
+        if (user.internId) removedInternIds.add(user.internId);
+        this.users.delete(id);
+      }
+    }
+
+    if (removedInternIds.size) {
+      for (const [id, task] of this.tasks) {
+        if (removedInternIds.has(task.internId)) this.tasks.delete(id);
+      }
+      for (const [id, request] of this.requests) {
+        if (removedInternIds.has(request.internId)) this.requests.delete(id);
+      }
+    }
+
+    try {
+      localStorage.removeItem('uptoskills_proto_session');
+      const savedSession = localStorage.getItem('uptoskills_db_active_session');
+      if (savedSession) {
+        const session = JSON.parse(savedSession) as SessionRecord;
+        if (removedUserIds.has(session.userId) || legacyIds.has(session.userId) || legacyEmails.has(String(session.email ?? '').toLowerCase()) || !this.isValidSession(session)) {
+          localStorage.removeItem('uptoskills_db_active_session');
+        }
+      }
+    } catch {
+      // Storage may be unavailable in private or server contexts.
+    }
+    for (const [token, session] of this.sessions) {
+      if (removedUserIds.has(session.userId) || legacyIds.has(session.userId) || legacyEmails.has(String(session.email ?? '').toLowerCase())) this.sessions.delete(token);
+    }
+    this.saveToStorage();
   }
 
   private saveToStorage() {
@@ -188,107 +245,14 @@ class DatabaseService {
   }
 
   private seedInitialUsers() {
-    // 1. Kapil Deb Biswas (From screenshot)
-    const kapil: UserRecord = {
-      id: 'usr-kapil-01',
-      name: 'Kapil Deb Biswas ⭐',
-      email: 'bhimchandrabiswas26@gmail.com',
-      passwordHash: this.hashPassword('password123'),
-      role: 'intern',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-      coins: 80,
-      xp: 1450,
-      profileProgress: 28,
-      internId: 'INT-2026-904',
-      createdAt: new Date().toISOString()
-    };
-    this.users.set(kapil.id, kapil);
-
-    // 2. Admin User
-    const admin: UserRecord = {
-      id: 'usr-admin-01',
-      name: 'UpToSkills Administrator',
-      email: 'admin@uptoskills.com',
-      passwordHash: this.hashPassword('admin123'),
-      role: 'admin',
-      coins: 500,
-      xp: 5000,
-      profileProgress: 100,
-      createdAt: new Date().toISOString()
-    };
-    this.users.set(admin.id, admin);
-
-    // 3. Demo Candidate
-    const candidate: UserRecord = {
-      id: 'usr-candidate-01',
-      name: 'Demo Student',
-      email: 'student@example.com',
-      passwordHash: this.hashPassword('student123'),
-      role: 'candidate',
-      coins: 40,
-      xp: 320,
-      profileProgress: 45,
-      createdAt: new Date().toISOString()
-    };
-    this.users.set(candidate.id, candidate);
-
     this.saveToStorage();
   }
 
   private seedInitialTasks() {
-    const initialTasks: TaskRecord[] = [
-      {
-        id: 'TASK-101',
-        internId: 'INT-2026-904',
-        title: 'Build Responsive Navigation & Mobile Menu Bar',
-        description: 'Implement desktop navigation and accessible drawer menu using TailwindCSS.',
-        domain: 'Frontend Engineering',
-        status: 'approved',
-        deadline: '2026-11-20',
-        proofUrl: 'https://github.com/kapildebbiswas97-creator/uptoskills-recreation/pull/1',
-        proofNotes: 'All 5 viewports verified with 0 overflow.',
-        rating: 9.5,
-        feedback: 'Excellent attention to responsive token sizing and zero-layout shift.'
-      },
-      {
-        id: 'TASK-102',
-        internId: 'INT-2026-904',
-        title: 'Integrate Hybrid RAG Engine and Dual Assistant Models',
-        description: 'Build BM25 and vector semantic search pipeline for both Public and Interns OS assistants.',
-        domain: 'AI / Full Stack',
-        status: 'in_progress',
-        deadline: '2026-11-25'
-      },
-      {
-        id: 'TASK-103',
-        internId: 'INT-2026-904',
-        title: 'Implement User Dashboard and Quick Actions Grid',
-        description: 'Build the 3-column dashboard matching Screenshot 4 with Registered Competitions and Quick Actions.',
-        domain: 'UI/UX & Frontend',
-        status: 'pending',
-        deadline: '2026-11-28'
-      }
-    ];
-
-    initialTasks.forEach(t => this.tasks.set(t.id, t));
     this.saveToStorage();
   }
 
   private seedInitialRequests() {
-    const initialReqs: InternRequestRecord[] = [
-      {
-        id: 'REQ-501',
-        internId: 'INT-2026-904',
-        internName: 'Kapil Deb Biswas',
-        type: 'leave',
-        reason: 'University semester final laboratory examination.',
-        status: 'approved',
-        startDate: '2026-11-15',
-        endDate: '2026-11-16',
-        submittedAt: '2026-11-13T10:00:00Z'
-      }
-    ];
-    initialReqs.forEach(r => this.requests.set(r.id, r));
     this.saveToStorage();
   }
 
@@ -354,6 +318,10 @@ class DatabaseService {
       return { success: false, error: 'Password must be at least 6 characters long.' };
     }
 
+    if (role !== 'candidate' && role !== 'intern') {
+      return { success: false, error: 'This account type cannot be created through public registration.' };
+    }
+
     // Check duplicate
     for (const u of this.users.values()) {
       if (u.email.toLowerCase() === cleanEmail) {
@@ -361,16 +329,17 @@ class DatabaseService {
       }
     }
 
+    const id = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const newUser: UserRecord = {
-      id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id,
       name: cleanName,
       email: cleanEmail,
       passwordHash: this.hashPassword(passwordRaw),
       role,
-      coins: role === 'intern' ? 80 : 20,
-      xp: 100,
-      profileProgress: role === 'intern' ? 28 : 15,
-      internId: role === 'intern' ? `INT-2026-${Math.floor(100 + Math.random() * 900)}` : undefined,
+      coins: 0,
+      xp: 0,
+      profileProgress: 15,
+      internId: role === 'intern' ? `INT-${id.slice(4).toUpperCase()}` : undefined,
       createdAt: new Date().toISOString()
     };
 
@@ -411,10 +380,14 @@ class DatabaseService {
       email: foundUser.email,
       avatar: foundUser.avatar,
       internId: foundUser.internId,
+      coins: foundUser.coins,
+      xp: foundUser.xp,
+      profileProgress: foundUser.profileProgress,
       createdAt: new Date().toISOString(),
       expiresAt
     };
 
+    this.sessions.clear();
     this.sessions.set(token, session);
     try {
       if (typeof localStorage !== 'undefined') {
@@ -443,7 +416,7 @@ class DatabaseService {
         const stored = localStorage.getItem('uptoskills_db_active_session');
         if (stored) {
           const parsed = JSON.parse(stored);
-          if (parsed && new Date(parsed.expiresAt).getTime() > Date.now()) {
+          if (this.isValidSession(parsed)) {
             return parsed;
           }
           localStorage.removeItem('uptoskills_db_active_session');
@@ -453,25 +426,33 @@ class DatabaseService {
       // Fallback
     }
 
-    // Default to Kapil Deb Biswas for prototype demonstration if none set and not logged out
-    return {
-      token: 'proto_tok_kapil',
-      userId: 'usr-kapil-01',
-      role: 'intern',
-      name: 'Kapil Deb Biswas ⭐',
-      email: 'bhimchandrabiswas26@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-      internId: 'INT-2026-904',
-      createdAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + 86400000).toISOString()
-    };
+    const inMemorySession = Array.from(this.sessions.values()).find(session => this.isValidSession(session));
+    return inMemorySession ?? null;
+  }
+
+  private isValidSession(session: SessionRecord): boolean {
+    return Boolean(
+      session && typeof session.token === 'string' && typeof session.userId === 'string' &&
+      Number.isFinite(Date.parse(session.expiresAt)) && Date.parse(session.expiresAt) > Date.now()
+    );
+  }
+
+  public setActiveSession(session: SessionRecord): void {
+    this.isLoggedOut = false;
+    this.sessions.clear();
+    this.sessions.set(session.token, session);
+    try {
+      localStorage.removeItem('uptoskills_logged_out');
+      localStorage.setItem('uptoskills_db_active_session', JSON.stringify(session));
+    } catch {
+      // Keep an in-memory session when browser storage is unavailable.
+    }
   }
 
   public logout(token?: string): void {
     this.isLoggedOut = true;
-    if (token) {
-      this.sessions.delete(token);
-    }
+    if (token) this.sessions.delete(token);
+    else this.sessions.clear();
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.removeItem('uptoskills_db_active_session');
@@ -484,6 +465,25 @@ class DatabaseService {
 
   public getUserById(id: string): UserRecord | undefined {
     return this.users.get(id);
+  }
+
+  public updateUserProfile(id: string, updates: Pick<UserRecord, 'name' | 'email'>): boolean {
+    const user = this.users.get(id);
+    if (!user) return false;
+    const name = updates.name.trim();
+    const email = updates.email.trim().toLowerCase();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+    if (Array.from(this.users.values()).some(other => other.id !== id && other.email.toLowerCase() === email)) return false;
+    user.name = name;
+    user.email = email;
+    this.users.set(id, user);
+    for (const [token, session] of this.sessions) {
+      if (session.userId === id) this.sessions.set(token, { ...session, name, email });
+    }
+    const active = this.getActiveSession();
+    if (active?.userId === id) this.setActiveSession({ ...active, name, email });
+    this.saveToStorage();
+    return true;
   }
 
   public getAllUsers(): UserRecord[] {
@@ -500,9 +500,15 @@ class DatabaseService {
     return Array.from(this.tasks.values());
   }
 
-  public submitTaskProof(taskId: string, proofUrl: string, notes: string): { success: boolean; task?: TaskRecord; error?: string } {
+  public assignTask(task: TaskRecord): void {
+    this.tasks.set(task.id, { ...task });
+    this.saveToStorage();
+  }
+
+  public submitTaskProof(taskId: string, proofUrl: string, notes: string, internId?: string): { success: boolean; task?: TaskRecord; error?: string } {
     const task = this.tasks.get(taskId);
     if (!task) return { success: false, error: 'Task not found.' };
+    if (internId && task.internId !== internId) return { success: false, error: 'Task not found.' };
 
     task.status = 'submitted';
     task.proofUrl = proofUrl.trim();
@@ -547,13 +553,21 @@ class DatabaseService {
     return Array.from(this.competitions.values());
   }
 
-  public toggleCompetitionRegistration(compId: string): boolean {
+  public getRegisteredCompetitions(userId: string): CompetitionRecord[] {
+    return Array.from(this.competitions.values()).filter(c => c.registeredUserIds?.includes(userId));
+  }
+
+  public toggleCompetitionRegistration(compId: string, userId: string): boolean {
     const comp = this.competitions.get(compId);
     if (!comp) return false;
-    comp.registered = !comp.registered;
+    const userIds = new Set(comp.registeredUserIds ?? []);
+    if (userIds.has(userId)) userIds.delete(userId);
+    else userIds.add(userId);
+    comp.registeredUserIds = Array.from(userIds);
+    comp.registered = comp.registeredUserIds.length > 0;
     this.competitions.set(compId, comp);
     this.saveToStorage();
-    return comp.registered;
+    return userIds.has(userId);
   }
 
   // ================= KNOWLEDGE BASE (RAG INGESTION) =================

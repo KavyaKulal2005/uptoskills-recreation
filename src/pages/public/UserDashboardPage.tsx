@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Trophy,
   Briefcase,
@@ -22,23 +22,53 @@ import {
   Coins,
   FileText,
   HelpCircle,
-  QrCode
+  QrCode,
+  LogOut
 } from 'lucide-react';
-import { db, UserRecord, CompetitionRecord } from '../../services/databaseService';
+import { db } from '../../services/databaseService';
 import { useTheme } from '../../context/ThemeContext';
+import { apiClient } from '../../services/apiClient';
+import { SAMPLE_JOBS } from '../../data/mockData';
 
 export const UserDashboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'competitions' | 'jobs' | 'internships' | 'arena' | 'leagues'>('competitions');
   const [searchQuery, setSearchQuery] = useState('');
   const [eventType, setEventType] = useState('All Types');
   const [eventMode, setEventMode] = useState('All Modes');
+  const [registrationRefresh, setRegistrationRefresh] = useState(0);
   const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
 
-  const user = db.getActiveSession() || {
-    name: 'Kapil Deb Biswas ⭐',
-    email: 'bhimchandrabiswas26@gmail.com',
-    role: 'intern',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+  const session = db.getActiveSession();
+  // ProtectedRoute ensures session is not null by the time this renders,
+  // but we keep a safe fallback shape for type-safety
+  const user = session ?? {
+    name: 'User',
+    email: '',
+    role: 'candidate' as const,
+    avatar: undefined
+  };
+
+  // Derive dynamic profile stats from the authenticated user
+  const userRecord = session ? db.getUserById(session.userId) : undefined;
+  const profileProgress = userRecord?.profileProgress ?? session?.profileProgress ?? 0;
+  const userCoins = userRecord?.coins ?? session?.coins ?? 0;
+  const registeredCompetitions = useMemo(
+    () => session ? db.getRegisteredCompetitions(session.userId) : [],
+    [session?.userId, registrationRefresh]
+  );
+  const visibleCompetitions = registeredCompetitions.filter(competition => {
+    const matchesQuery = competition.title.toLowerCase().includes(searchQuery.trim().toLowerCase());
+    const matchesType = eventType === 'All Types' || competition.type === eventType;
+    const matchesMode = eventMode === 'All Modes' || competition.mode === eventMode.replace(' / In-Person', '');
+    return matchesQuery && matchesType && matchesMode;
+  });
+  const upcomingCompetition = db.getCompetitions().find(competition => Date.parse(competition.date) > Date.now());
+  const featuredJob = SAMPLE_JOBS[0];
+
+  const handleLogout = async () => {
+    await apiClient.logout();
+    navigate('/', { replace: true });
   };
 
   const navItems = [
@@ -102,7 +132,7 @@ export const UserDashboardPage: React.FC = () => {
           {/* Coins Widget */}
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-xs">
             <Coins className="w-3.5 h-3.5 text-amber-400" />
-            <span>80</span>
+            <span>{userCoins}</span>
           </div>
 
           {/* Theme Toggle */}
@@ -121,13 +151,22 @@ export const UserDashboardPage: React.FC = () => {
             <MessageSquare className="w-4 h-4" />
           </button>
 
-          {/* Profile Dropdown */}
+          {/* Profile Avatar */}
           <div className="flex items-center gap-2 pl-2 border-l border-gray-800">
-            <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
-              alt="Kapil Deb Biswas"
-              className="w-8 h-8 rounded-full border border-blue-500 object-cover"
-            />
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                className="w-8 h-8 rounded-full border border-blue-500 object-cover"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full border border-blue-500 bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white font-bold text-sm">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <button onClick={handleLogout} className="p-2 rounded-lg text-gray-400 hover:text-red-300 hover:bg-gray-800" title="Log out" aria-label="Log out">
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </header>
@@ -140,28 +179,36 @@ export const UserDashboardPage: React.FC = () => {
             {/* User Profile Card */}
             <div className="p-3 rounded-2xl bg-gray-900/90 border border-gray-800/80">
               <div className="flex items-center gap-3">
-                <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
-                  alt="Avatar"
-                  className="w-10 h-10 rounded-full border border-blue-500/80 object-cover"
-                />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate flex items-center gap-1">
-                    <span>Kapil Deb Biswas</span>
-                    <span className="text-amber-400 text-[10px]">⭐</span>
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt="Avatar"
+                    className="w-10 h-10 rounded-full border border-blue-500/80 object-cover"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full border border-blue-500/80 bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white font-bold text-sm">
+                    {user.name.charAt(0).toUpperCase()}
                   </div>
-                  <div className="text-[10px] text-gray-400 truncate">bhimchandrabiswas26@...</div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white truncate">
+                    <span>{user.name}</span>
+                  </div>
+                  <div className="text-[10px] text-gray-400 truncate">{user.email}</div>
                 </div>
               </div>
 
-              {/* Progress bar (28%) */}
+              {/* Dynamic Progress bar */}
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[10px] font-semibold text-gray-400 mb-1">
                   <span>Profile Completion</span>
-                  <span className="text-cyan-400">28%</span>
+                  <span className="text-cyan-400">{profileProgress}%</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-gray-800 overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 w-[28%]"></div>
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400"
+                    style={{ width: `${profileProgress}%` }}
+                  ></div>
                 </div>
               </div>
             </div>
@@ -283,7 +330,28 @@ export const UserDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Empty State Illustration (Matching Screenshot 4) */}
+          {visibleCompetitions.length > 0 ? (
+            <div className="grid gap-3">
+              {visibleCompetitions.map(competition => (
+                <article key={competition.id} className="p-4 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{competition.title}</h3>
+                    <p className="text-xs text-gray-400 mt-1">{competition.type} · {competition.mode} · {competition.date}</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      apiClient.toggleCompetition(competition.id);
+                      setRegistrationRefresh(value => value + 1);
+                    }}
+                    className="px-3 py-2 rounded-lg border border-gray-700 text-xs text-gray-300 hover:bg-gray-800"
+                  >
+                    Cancel registration
+                  </button>
+                </article>
+              ))}
+            </div>
+          ) : (
+          /* Empty State Illustration (Matching Screenshot 4) */
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
             {/* Running Student Illustration SVG */}
             <div className="w-72 h-64 relative mb-4">
@@ -333,6 +401,7 @@ export const UserDashboardPage: React.FC = () => {
               Browse Open Hackathons
             </Link>
           </div>
+          )}
         </main>
 
         {/* ================= COLUMN 3: RIGHT SIDEBAR ================= */}
@@ -389,7 +458,7 @@ export const UserDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. Opportunities (Dell Software Developer) */}
+          {/* 2. Public job feed */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
@@ -402,12 +471,12 @@ export const UserDashboardPage: React.FC = () => {
 
             <div className="p-3.5 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-950 border border-blue-800 flex items-center justify-center font-bold text-blue-400 text-xs">
-                  DELL
+                  <div className="w-10 h-10 rounded-xl bg-blue-950 border border-blue-800 flex items-center justify-center font-bold text-blue-400 text-xs">
+                  {featuredJob.company.slice(0, 4).toUpperCase()}
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white">DELL</div>
-                  <div className="text-[11px] text-gray-400">software developer</div>
+                  <div className="text-xs font-bold text-white">{featuredJob.company}</div>
+                  <div className="text-[11px] text-gray-400">{featuredJob.title}</div>
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold">
@@ -416,7 +485,7 @@ export const UserDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 3. Competitions (Evil Trust CTF) */}
+          {/* 3. Upcoming public competition */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
@@ -427,18 +496,16 @@ export const UserDashboardPage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-purple-950 via-gray-900 to-black p-3.5">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] text-gray-400">Oct 24</span>
-                <span className="px-2 py-0.5 rounded text-[9px] font-extrabold bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                  CTF
-                </span>
+            {upcomingCompetition ? (
+              <div className="rounded-2xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-purple-950 via-gray-900 to-black p-3.5">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] text-gray-400">{upcomingCompetition.date}</span>
+                  <span className="px-2 py-0.5 rounded text-[9px] font-extrabold bg-purple-500/20 text-purple-300 border border-purple-500/40">{upcomingCompetition.type}</span>
+                </div>
+                <h5 className="text-sm font-extrabold text-white tracking-wider mb-1">{upcomingCompetition.title}</h5>
+                <div className="text-[10px] text-gray-400">{upcomingCompetition.mode}</div>
               </div>
-              <h5 className="text-sm font-extrabold text-white tracking-wider mb-1">
-                EVIL TRUST
-              </h5>
-              <div className="text-[10px] text-gray-400">Cybersecurity CTF Sprint</div>
-            </div>
+            ) : <p className="text-xs text-gray-500">No upcoming competitions.</p>}
           </div>
 
           {/* 4. Mobile App QR Widget */}

@@ -10,6 +10,7 @@ import { postgresService } from '../../server/db/postgres';
 describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
   beforeEach(() => {
     // Reset logout state before each test
+    db.logout();
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('uptoskills_logged_out');
     }
@@ -77,7 +78,7 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
       expect(res.user?.email).toBe(uniqueEmail);
       expect(res.user?.role).toBe('intern');
       expect(res.user?.internId).toBeDefined();
-      expect(res.user?.internId).toContain('INT-2026-');
+      expect(res.user?.internId).toMatch(/^INT-/);
     });
 
     it('Prevents duplicate registration with the same email', async () => {
@@ -89,7 +90,9 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
     });
 
     it('Rejects login with invalid password', async () => {
-      const res = await apiClient.login('admin@uptoskills.com', 'completely_wrong_pass');
+      const email = `wrong-pass-${Date.now()}@test.example`;
+      await apiClient.register('Temporary User', email, 'correct-password', 'candidate');
+      const res = await apiClient.login(email, 'completely_wrong_pass');
       expect(res.success).toBe(false);
       expect(res.error).toContain('Incorrect password');
     });
@@ -101,17 +104,22 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
     });
 
     it('Authenticates valid user and issues active session with bearer token', async () => {
-      const res = await apiClient.login('bhimchandrabiswas26@gmail.com', 'password123');
+      const email = `intern-login-${Date.now()}@test.example`;
+      await apiClient.register('Registered Intern', email, 'intern-pass-123', 'intern');
+      const res = await apiClient.login(email, 'intern-pass-123');
       expect(res.success).toBe(true);
       expect(res.session?.token).toBeDefined();
       expect(res.session?.role).toBe('intern');
-      expect(res.session?.name).toContain('Kapil Deb Biswas');
+      expect(res.session?.name).toBe('Registered Intern');
     });
 
     it('True Logout Audit: Logging out completely clears active session with no phantom fallback', async () => {
-      // 1. Ensure user is logged in
-      await apiClient.login('bhimchandrabiswas26@gmail.com', 'password123');
-      expect(db.getActiveSession()).not.toBeNull();
+      // Login to a genuinely registered account; logout must have no fallback.
+      const email = `logout-audit-${Date.now()}@test.example`;
+      db.registerUser('Logout Audit User', email, 'intern-pass-123', 'intern');
+      const authResult = db.authenticate(email, 'intern-pass-123');
+      expect(authResult.success).toBe(true);
+      expect(authResult.session?.token).toBeDefined();
 
       // 2. Perform logout
       await apiClient.logout();
@@ -122,13 +130,15 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
     });
 
     it('Role separation: Intern session carries internId; Admin carries admin role', async () => {
-      const internAuth = db.authenticate('bhimchandrabiswas26@gmail.com', 'password123');
+      const email = `role-check-${Date.now()}@test.example`;
+      const registration = db.registerUser('Role Check Intern', email, 'intern-pass-123', 'intern');
+      const internAuth = db.authenticate(email, 'intern-pass-123');
       expect(internAuth.session?.role).toBe('intern');
-      expect(internAuth.session?.internId).toBe('INT-2026-904');
+      expect(internAuth.session?.internId).toBe(registration.user?.internId);
 
-      const adminAuth = db.authenticate('admin@uptoskills.com', 'admin123');
-      expect(adminAuth.session?.role).toBe('admin');
-      expect(adminAuth.session?.email).toBe('admin@uptoskills.com');
+      const adminRegistration = db.registerUser('Attempted Admin', `admin-${Date.now()}@test.example`, 'securepass123', 'admin');
+      expect(adminRegistration.success).toBe(false);
+      expect(db.authenticate('admin@uptoskills.com', 'admin123').success).toBe(false);
     });
   });
 
@@ -314,23 +324,52 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
       const candidateLogin = await apiClient.login(newEmail, 'mypassword123');
       expect(candidateLogin.success).toBe(true);
 
-      // Step 4: Login as Intern (Kapil)
-      const internLogin = await apiClient.login('bhimchandrabiswas26@gmail.com', 'password123');
+      // Step 4: Register and login as a distinct intern account
+      const internEmail = `user.journey.intern.${Date.now()}@college.edu`;
+      const internRegistration = await apiClient.register('Journey Intern', internEmail, 'internpass123', 'intern');
+      expect(internRegistration.success).toBe(true);
+      const internLogin = db.authenticate(internEmail, 'internpass123');
       expect(internLogin.success).toBe(true);
-      expect(apiClient.getActiveSession()?.role).toBe('intern');
+      expect(internLogin.session?.role).toBe('intern');
 
       // Step 5: Dashboard data access
+      const internId = internLogin.session?.internId;
+      expect(internId).toBeDefined();
+      db.assignTask({
+        id: `TASK-${Date.now()}`,
+        internId: internId!,
+        title: 'Journey task',
+        description: 'Task for the journey account',
+        domain: 'Testing',
+        status: 'in_progress',
+        deadline: '2026-12-31'
+      });
+      const otherIntern = db.registerUser('Other Journey Intern', `other.${Date.now()}@college.edu`, 'internpass123', 'intern');
+      expect(otherIntern.user?.internId).toBeDefined();
+      const otherTaskId = `TASK-OTHER-${Date.now()}`;
+      db.assignTask({
+        id: otherTaskId,
+        internId: otherIntern.user!.internId!,
+        title: 'Another intern task',
+        description: 'This task belongs to another account',
+        domain: 'Testing',
+        status: 'pending',
+        deadline: '2026-12-31'
+      });
       const tasks = apiClient.getTasks();
-      expect(tasks.length).toBeGreaterThan(0);
+      expect(tasks).toHaveLength(1);
+      expect(apiClient.getTasks(otherIntern.user!.internId)).toHaveLength(0);
+      expect(apiClient.submitTaskProof(otherTaskId, 'https://github.com/other/pr/1', 'Spoofed')).toMatchObject({ success: false });
 
       // Step 6: Submit task proof
-      const proofResult = apiClient.submitTaskProof('TASK-102', 'https://github.com/kapil/pr/5', 'Verified on 5 viewports.');
+      const proofResult = apiClient.submitTaskProof(tasks[0].id, 'https://github.com/journey/pr/5', 'Verified on 5 viewports.');
       expect(proofResult.success).toBe(true);
       expect(proofResult.task?.status).toBe('submitted');
 
       // Step 7: Submit leave request
-      const req = apiClient.createRequest('INT-2026-904', 'Kapil Deb Biswas', 'leave', 'College Exam Dispensation', '2026-12-01', '2026-12-02');
-      expect(req.id).toBeDefined();
+      const req = apiClient.createRequest(internId!, 'Ignored Caller Name', 'leave', 'College Exam Dispensation', '2026-12-01', '2026-12-02');
+      expect(req?.internName).toBe('Journey Intern');
+      expect(apiClient.createRequest(otherIntern.user!.internId!, 'Spoofed Name', 'leave', 'Spoofed request')).toBeNull();
 
       // Step 8: Ask "About UpToSkills"
       const aboutRes = kdOrchestrator.querySync('About UpToSkills', [], 'public');

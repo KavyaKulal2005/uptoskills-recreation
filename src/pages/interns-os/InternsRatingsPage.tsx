@@ -1,12 +1,15 @@
 import React from 'react';
 import { Star, Award, TrendingUp, CheckCircle } from 'lucide-react';
 import { Card } from '../../components/common/Card';
-import { SYNTHETIC_RATINGS } from '../../data/mockData';
+import { db } from '../../services/databaseService';
+import { authSessionService } from '../../services/authSessionService';
 
 export const InternsRatingsPage: React.FC = () => {
-  const aggregateScore = (
-    SYNTHETIC_RATINGS.reduce((acc, curr) => acc + curr.score, 0) / SYNTHETIC_RATINGS.length
-  ).toFixed(2);
+  const session = authSessionService.getSession();
+  const ratings = session.internId ? db.getTasksByIntern(session.internId).filter(task => typeof task.rating === 'number') : [];
+  const aggregateScore = ratings.length
+    ? (ratings.reduce((total, task) => total + (task.rating ?? 0), 0) / ratings.length).toFixed(2)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -25,32 +28,32 @@ export const InternsRatingsPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="text-xs uppercase font-bold text-purple-400 tracking-wider">
-              Overall Cohort Rating
+              Your Average Rating
             </div>
             <div className="text-3xl md:text-5xl font-black text-white flex items-baseline gap-2">
-              <span>{aggregateScore}</span>
+              <span>{aggregateScore ?? '—'}</span>
               <span className="text-sm md:text-base font-normal text-gray-400">/ 10.0</span>
             </div>
             <p className="text-xs text-emerald-400 font-semibold pt-1">
-              ★ Standing: Outstanding (Top 5% in Cohort)
+              {ratings.length ? `${ratings.length} task rating${ratings.length === 1 ? '' : 's'} recorded` : 'No ratings recorded for your account'}
             </p>
           </div>
 
           <div className="text-xs text-gray-300 max-w-sm bg-gray-900/60 p-4 rounded-xl border border-gray-800">
             <span className="font-bold text-white block mb-1">Mentor Summary:</span>
-            Demonstrates solid architectural maturity, prompt adherence to task requirements, and proactive standup participation.
+            {ratings.length ? 'Feedback below is taken from your rated tasks.' : 'Mentor feedback will appear here when it is added to your tasks.'}
           </div>
         </div>
       </Card>
 
       {/* Rubric Breakdown Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {SYNTHETIC_RATINGS.map((r, i) => (
-          <Card key={i} className="p-5 space-y-3">
+        {ratings.map(task => (
+          <Card key={task.id} className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-white">{r.criterion}</h4>
+              <h4 className="text-sm font-bold text-white">{task.title}</h4>
               <span className="text-sm font-extrabold text-purple-400 bg-purple-950/60 px-2.5 py-0.5 rounded border border-purple-800/50">
-                {r.score} / {r.maxScore}
+                {task.rating} / 10
               </span>
             </div>
 
@@ -58,13 +61,14 @@ export const InternsRatingsPage: React.FC = () => {
             <div className="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
               <div
                 className="bg-gradient-to-r from-purple-500 to-blue-500 h-full"
-                style={{ width: `${(r.score / r.maxScore) * 100}%` }}
+                style={{ width: `${Math.min(100, ((task.rating ?? 0) / 10) * 100)}%` }}
               ></div>
             </div>
 
-            <p className="text-xs text-gray-400 leading-relaxed">{r.notes}</p>
+            <p className="text-xs text-gray-400 leading-relaxed">{task.feedback || 'No written feedback was provided.'}</p>
           </Card>
         ))}
+        {!ratings.length && <Card className="md:col-span-2 p-8 text-center text-sm text-gray-400">No mentor evaluations have been recorded for your account.</Card>}
       </div>
     </div>
   );

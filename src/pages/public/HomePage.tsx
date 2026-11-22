@@ -157,7 +157,7 @@ export const HomePage: React.FC = () => {
                       </Button>
                     </Link>
                   ) : (
-                    <Link to="/intern-with-uptoskills">
+                    <Link to="/register">
                       <Button variant="primary-blue" size="lg" isPill className="px-6 py-3 font-bold shadow-lg shadow-blue-900/40">
                         Start My Journey
                       </Button>

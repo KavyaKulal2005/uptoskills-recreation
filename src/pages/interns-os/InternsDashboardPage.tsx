@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Flame,
@@ -20,29 +20,53 @@ import { Badge } from '../../components/common/Badge';
 import { TaskCard } from '../../components/interns-os/TaskCard';
 import { ProofSubmissionModal } from '../../components/interns-os/ProofSubmissionModal';
 import {
-  SYNTHETIC_INTERN_TASKS,
-  SYNTHETIC_ATTENDANCE,
-  SYNTHETIC_RATINGS,
   SYNTHETIC_NOTICES
 } from '../../data/mockData';
 import { InternTask } from '../../types';
+import { db } from '../../services/databaseService';
+import { authSessionService } from '../../services/authSessionService';
+import { apiClient } from '../../services/apiClient';
+
+const loadUserTasks = (): InternTask[] => {
+  const session = authSessionService.getSession();
+  if (!session.internId) return [];
+  return db.getTasksByIntern(session.internId).map(task => ({
+    id: task.id,
+    title: task.title,
+    description: task.description,
+    category: task.domain,
+    deadline: task.deadline,
+    status: task.status === 'approved' ? 'Completed' : task.status === 'submitted' ? 'Under Review' : task.status === 'in_progress' ? 'In Progress' : 'Pending',
+    xp: 0,
+    proofUrl: task.proofUrl,
+    proofNotes: task.proofNotes,
+    submittedAt: task.submittedAt,
+    feedback: task.feedback,
+    score: task.rating
+  }));
+};
 
 export const InternsDashboardPage: React.FC = () => {
-  const [tasks, setTasks] = useState<InternTask[]>(SYNTHETIC_INTERN_TASKS);
+  const session = authSessionService.getSession();
+  const account = session.userId ? db.getUserById(session.userId) : undefined;
+  const [tasks, setTasks] = useState<InternTask[]>(loadUserTasks);
   const [selectedTask, setSelectedTask] = useState<InternTask | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [checkedInToday, setCheckedInToday] = useState(true);
 
+  useEffect(() => {
+    let current = true;
+    apiClient.getTasksForCurrentUser().then(userTasks => {
+      if (!current) return;
+      userTasks.forEach(task => db.assignTask(task));
+      setTasks(loadUserTasks());
+    });
+    return () => { current = false; };
+  }, []);
   const activeTasks = tasks.filter(t => t.status === 'In Progress' || t.status === 'Pending');
 
-  const handleSubmitProof = (taskId: string, proofUrl: string, notes: string) => {
-    setTasks(prev =>
-      prev.map(t =>
-        t.id === taskId
-          ? { ...t, status: 'Under Review', proofUrl, proofNotes: notes }
-          : t
-      )
-    );
+  const handleSubmitProof = async (taskId: string, proofUrl: string, notes: string) => {
+    const result = await apiClient.submitTaskProofForCurrentUser(taskId, proofUrl, notes);
+    if (result.success) setTasks(loadUserTasks());
   };
 
   return (
@@ -53,13 +77,13 @@ export const InternsDashboardPage: React.FC = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>COHORT 2026 · DATA ENGINEERING SPRINT</span>
+              <span>INTERN WORKSPACE</span>
             </div>
             <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white">
-              Welcome back, <span className="text-orange-400">Dev Intern</span>!
+              Welcome back, <span className="text-orange-400">{session.name}</span>!
             </h2>
             <p className="text-xs md:text-sm text-gray-300 max-w-xl">
-              You are currently on track for an <strong className="text-white">A+ Grade</strong>. You have 2 active tasks due this week.
+              Your workspace shows tasks, account details, and updates associated with your account.
             </p>
           </div>
 
@@ -81,8 +105,8 @@ export const InternsDashboardPage: React.FC = () => {
           </div>
           <div>
             <div className="text-xs text-gray-400 font-medium">Daily Streak</div>
-            <div className="text-xl md:text-2xl font-extrabold text-white">7 Days 🔥</div>
-            <div className="text-[10px] text-emerald-400 font-semibold">+15 bonus XP</div>
+            <div className="text-xl md:text-2xl font-extrabold text-white">—</div>
+            <div className="text-[10px] text-emerald-400 font-semibold">No check-in history</div>
           </div>
         </Card>
 
@@ -92,8 +116,8 @@ export const InternsDashboardPage: React.FC = () => {
           </div>
           <div>
             <div className="text-xs text-gray-400 font-medium">Earned XP</div>
-            <div className="text-xl md:text-2xl font-extrabold text-white">1,450 XP</div>
-            <div className="text-[10px] text-blue-400 font-semibold">Cohort Rank #4</div>
+            <div className="text-xl md:text-2xl font-extrabold text-white">{account?.xp ?? session.xp ?? 0} XP</div>
+            <div className="text-[10px] text-blue-400 font-semibold">Earned on your account</div>
           </div>
         </Card>
 
@@ -103,8 +127,8 @@ export const InternsDashboardPage: React.FC = () => {
           </div>
           <div>
             <div className="text-xs text-gray-400 font-medium">Attendance</div>
-            <div className="text-xl md:text-2xl font-extrabold text-white">94%</div>
-            <div className="text-[10px] text-teal-400 font-semibold">Requirement met (85%+)</div>
+            <div className="text-xl md:text-2xl font-extrabold text-white">—</div>
+            <div className="text-[10px] text-teal-400 font-semibold">No attendance records</div>
           </div>
         </Card>
 
@@ -114,8 +138,8 @@ export const InternsDashboardPage: React.FC = () => {
           </div>
           <div>
             <div className="text-xs text-gray-400 font-medium">Mentor Rating</div>
-            <div className="text-xl md:text-2xl font-extrabold text-white">9.35 / 10</div>
-            <div className="text-[10px] text-purple-400 font-semibold">High Performer</div>
+            <div className="text-xl md:text-2xl font-extrabold text-white">—</div>
+            <div className="text-[10px] text-purple-400 font-semibold">No mentor ratings</div>
           </div>
         </Card>
       </div>
@@ -145,6 +169,12 @@ export const InternsDashboardPage: React.FC = () => {
                 }}
               />
             ))}
+            {activeTasks.length === 0 && (
+              <Card className="md:col-span-2 p-6 text-center">
+                <p className="text-sm font-semibold text-white">No active tasks</p>
+                <p className="mt-1 text-xs text-gray-400">New assignments for your account will appear here.</p>
+              </Card>
+            )}
           </div>
 
           {/* Attendance Check-in Status Card */}
@@ -154,8 +184,8 @@ export const InternsDashboardPage: React.FC = () => {
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">Today's Check-in: Complete</h4>
-                <p className="text-xs text-gray-400">Logged at 09:30 AM IST · 9 hours recorded</p>
+                <h4 className="text-sm font-bold text-white">Attendance</h4>
+                <p className="text-xs text-gray-400">Your attendance records will appear here when available.</p>
               </div>
             </div>
             <Link to="/interns-os/attendance">
@@ -198,13 +228,9 @@ export const InternsDashboardPage: React.FC = () => {
             <h4 className="text-sm font-bold text-white uppercase tracking-wider border-b border-gray-800 pb-3">
               Latest Feedback
             </h4>
-            <div className="text-xs text-gray-300 italic">
-              "{SYNTHETIC_INTERN_TASKS[2].feedback}"
-            </div>
-            <div className="flex justify-between items-center text-[11px] text-gray-400 pt-1">
-              <span>Task 103 BigQuery</span>
-              <span className="text-emerald-400 font-bold">98/100 (A+)</span>
-            </div>
+            {tasks.find(task => task.feedback) ? (
+              <div className="text-xs text-gray-300 italic">"{tasks.find(task => task.feedback)?.feedback}"</div>
+            ) : <p className="text-xs text-gray-400">No feedback has been recorded for your tasks.</p>}
           </div>
         </div>
       </div>
