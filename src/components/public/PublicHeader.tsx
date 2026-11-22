@@ -34,7 +34,12 @@ export const PublicHeader: React.FC = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
 
-  const user = db.getActiveSession();
+  const [user, setUser] = useState(() => db.getActiveSession());
+
+  // Keep session state in sync with location updates
+  React.useEffect(() => {
+    setUser(db.getActiveSession());
+  }, [location.pathname]);
 
   const closeDropdowns = () => {
     setActiveDropdown(null);
@@ -50,6 +55,8 @@ export const PublicHeader: React.FC = () => {
 
   const handleLogout = () => {
     db.logout();
+    setUser(null);
+    closeDropdowns();
     navigate('/');
   };
 

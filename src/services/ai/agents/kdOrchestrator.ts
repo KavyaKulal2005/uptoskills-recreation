@@ -200,9 +200,15 @@ export class KDOrchestrator {
     const matches = ragEngine.hybridSearch(trimmed, targetAudience, 2);
 
     if (matches.length > 0 && matches[0].combinedScore > 10) {
-      const top = matches[0].chunk;
+      let synthesizedAnswer = `Based on official documentation:\n\n${matches[0].chunk.content}`;
+
+      // If multiple relevant documents retrieved, synthesize together
+      if (matches.length > 1 && matches[1].combinedScore > 12 && matches[1].chunk.title !== matches[0].chunk.title) {
+        synthesizedAnswer += `\n\n### Additional Official Context: ${matches[1].chunk.title}\n${matches[1].chunk.content}`;
+      }
+
       const rawRes: RagResponse = {
-        answer: `Based on official documentation:\n\n${top.content}`,
+        answer: synthesizedAnswer,
         citations: matches.map(m => ({
           title: m.chunk.title,
           sourceUrl: m.chunk.sourceUrl,
@@ -210,7 +216,7 @@ export class KDOrchestrator {
         })),
         confidence: Math.min(0.98, 0.7 + matches[0].combinedScore * 0.02),
         grounded: true,
-        sourceType: top.audience === 'interns_os' ? 'workflow-guide' : 'uptoskills-verified'
+        sourceType: matches[0].chunk.audience === 'interns_os' ? 'workflow-guide' : 'uptoskills-verified'
       };
       return responseQualityAgent.postProcess(rawRes);
     }

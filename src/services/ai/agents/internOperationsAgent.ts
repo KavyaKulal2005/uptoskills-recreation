@@ -26,11 +26,11 @@ export class InternOperationsAgent {
     const lower = query.toLowerCase();
 
     // 1. How to complete and submit assigned tasks
-    if (/how\s+do\s+i\s+complete\s+assigned\s+tasks|how\s+do\s+i\s+submit\s+(task\s+)?proof|task\s+submission/i.test(lower)) {
+    if (/how\s+do\s+i\s+complete\s+assigned\s+tasks|how\s+(do\s+i\s+)?(to\s+)?subm[ti]+\s+(task\s+)?proof|task\s+submission/i.test(lower)) {
       return {
         answer: `### Step-by-Step Guide to Completing & Submitting Assigned Tasks:
 
-Navigate to the Tasks tab, select your assigned task, and click "Submit Proof". Enter your GitHub repository link or deploy URL, along with concise verification notes. Submissions are reviewed by your designated Team Lead (TL) within 48 business hours.`,
+Navigate to the Tasks tab, select your assigned task, and click "Submit Proof". Enter your GitHub PR or public repository link, along with concise verification notes. Submissions are reviewed by your designated Team Lead (TL) within 48 business hours.`,
         citations: [
           {
             title: "Interns OS Task Submission Workflow",
@@ -66,7 +66,7 @@ Navigate to the Tasks tab, select your assigned task, and click "Submit Proof". 
     }
 
     // 3. How to submit a request / leave policy
-    if (/how\s+do\s+i\s+submit\s+a\s+request|leave\s+(approval|policy)|exam\s+dispensation/i.test(lower)) {
+    if (/how\s+do\s+i\s+submit\s+(a\s+)?(leave\s+)?request|leave\s+(approval|policy|request)|leev\s+requset|exam\s+dispensation/i.test(lower)) {
       return {
         answer: `### Submitting Leaves & Formal Requests:
 
@@ -156,7 +156,7 @@ Intern deliverables are evaluated weekly on a 10-point scale across four key pil
     }
 
     // 6. What can interns do on this platform
-    if (/what\s+can\s+interns\s+do|available\s+workflows/i.test(lower)) {
+    if (/what\s+can\s+interns\s+do|(available|main|key)\s+workflows/i.test(lower)) {
       return {
         answer: `### Available Workflows on Interns OS:
 

@@ -1,35 +1,53 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, Briefcase, Building, Lock, Mail, User, ShieldCheck } from 'lucide-react';
+import { GraduationCap, Lock, Mail, User, AlertCircle, CheckCircle, Shield } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
-import { mockAuthService, UserRole } from '../../services/mockAuthService';
+import { apiClient } from '../../services/apiClient';
+import { UserRole } from '../../services/databaseService';
 
 export const LoginPage: React.FC = () => {
   const [role, setRole] = useState<UserRole>('candidate');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    mockAuthService.loginAs(role);
+    setErrorMessage('');
+    setLoading(true);
+
+    const result = await apiClient.login(email, password);
+    setLoading(false);
+
+    if (!result.success) {
+      setErrorMessage(result.error || 'Login failed. Please check credentials.');
+      return;
+    }
+
     setSuccess(true);
     setTimeout(() => {
-      if (role === 'intern') {
+      const userRole = result.session?.role;
+      if (userRole === 'admin') {
+        navigate('/admin/knowledge-base');
+      } else if (userRole === 'intern') {
         navigate('/interns-os/dashboard');
       } else {
-        navigate('/');
+        navigate('/dashboard');
       }
-    }, 600);
+    }, 500);
   };
 
-  const handleDemoInternLogin = () => {
-    mockAuthService.loginAs('intern', 'Dev Intern (Synthetic Profile)');
-    navigate('/interns-os/dashboard');
+  const handleQuickFill = (demoEmail: string, demoPass: string, demoRole: UserRole) => {
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setRole(demoRole);
+    setErrorMessage('');
   };
 
   return (
@@ -37,7 +55,7 @@ export const LoginPage: React.FC = () => {
       <PublicHeader />
       <main className="flex-1 pt-[65px] flex items-center justify-center p-4 py-12">
         <div className="w-full max-w-md">
-          <Card className="p-6 sm:p-8 shadow-2xl border-gray-700">
+          <Card className="p-6 sm:p-8 shadow-2xl border-gray-700 bg-gray-900/90">
             <div className="text-center mb-6">
               <div className="w-10 h-10 rounded-xl bg-orange-500 mx-auto flex items-center justify-center text-white mb-3 shadow-lg shadow-orange-500/20">
                 <GraduationCap className="w-6 h-6" />
@@ -47,35 +65,51 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {/* Role Switcher Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-gray-900 border border-gray-800 mb-6 text-center text-xs">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-gray-950 border border-gray-800 mb-6 text-center text-xs">
               <button
                 type="button"
                 onClick={() => setRole('candidate')}
                 className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'candidate' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
+                  role === 'candidate' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
                 }`}
               >
                 Candidate
               </button>
               <button
                 type="button"
-                onClick={() => setRole('corporate')}
+                onClick={() => setRole('intern')}
                 className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'corporate' ? 'bg-orange-500 text-white' : 'text-gray-400 hover:text-white'
+                  role === 'intern' ? 'bg-orange-600 text-white shadow' : 'text-gray-400 hover:text-white'
                 }`}
               >
-                Corporate/HR
+                Intern
               </button>
               <button
                 type="button"
-                onClick={() => setRole('campus')}
+                onClick={() => setRole('admin')}
                 className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'campus' ? 'bg-teal-600 text-white' : 'text-gray-400 hover:text-white'
+                  role === 'admin' ? 'bg-purple-600 text-white shadow' : 'text-gray-400 hover:text-white'
                 }`}
               >
-                Campus
+                Admin
               </button>
             </div>
+
+            {/* Error Message */}
+            {errorMessage && (
+              <div className="mb-4 p-3 rounded-xl bg-red-950/80 border border-red-700 text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Success Message */}
+            {success && (
+              <div className="mb-4 p-3 rounded-xl bg-emerald-950/80 border border-emerald-700 text-emerald-300 text-xs flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>Signed in successfully! Redirecting...</span>
+              </div>
+            )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
@@ -85,10 +119,10 @@ export const LoginPage: React.FC = () => {
                   <input
                     type="email"
                     required
-                    placeholder={role === 'candidate' ? 'student@college.edu' : 'hr@company.com'}
+                    placeholder="name@college.edu or bhimchandrabiswas26@gmail.com"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
                   />
                 </div>
               </div>
@@ -106,34 +140,48 @@ export const LoginPage: React.FC = () => {
                     placeholder="••••••••"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
                   />
                 </div>
               </div>
 
-              <Button type="submit" variant="primary-orange" size="md" fullWidth className="mt-2">
-                {success ? 'Signed in! Redirecting...' : 'Sign In'}
+              <Button type="submit" variant="primary-orange" size="md" fullWidth className="mt-2" disabled={loading}>
+                {loading ? 'Authenticating...' : success ? 'Redirecting...' : 'Sign In'}
               </Button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-gray-800 text-center space-y-3">
-              <div className="text-xs text-gray-400">
+            {/* Fast-track Demo fill buttons */}
+            <div className="mt-6 pt-5 border-t border-gray-800 space-y-2 text-xs">
+              <div className="text-[11px] text-gray-400 font-semibold mb-1.5">Quick Demo Accounts:</div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('bhimchandrabiswas26@gmail.com', 'password123', 'intern')}
+                  className="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-gray-200 border border-gray-700 transition-colors"
+                >
+                  Kapil Deb Biswas (Intern)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('admin@uptoskills.com', 'admin123', 'admin')}
+                  className="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-gray-200 border border-gray-700 transition-colors"
+                >
+                  Admin Portal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('student@example.com', 'student123', 'candidate')}
+                  className="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-gray-200 border border-gray-700 transition-colors"
+                >
+                  Student Candidate
+                </button>
+              </div>
+
+              <div className="pt-2 text-center text-xs text-gray-400">
                 Don't have an account?{' '}
                 <Link to="/register" className="text-orange-400 font-bold hover:underline">
                   Register here
                 </Link>
-              </div>
-
-              {/* Fast-track Demo link for Interns OS */}
-              <div className="p-2.5 rounded-xl bg-blue-950/40 border border-blue-800/40 text-xs text-blue-300 text-center">
-                <span>Testing Interns OS platform? </span>
-                <button
-                  type="button"
-                  onClick={handleDemoInternLogin}
-                  className="text-white font-bold underline hover:text-orange-400 ml-1"
-                >
-                  Quick Demo Login as Intern →
-                </button>
               </div>
             </div>
           </Card>
@@ -149,15 +197,31 @@ export const RegisterPage: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    mockAuthService.loginAs(role, name);
+    setErrorMessage('');
+    setLoading(true);
+
+    const result = await apiClient.register(name, email, password, role);
+    setLoading(false);
+
+    if (!result.success) {
+      setErrorMessage(result.error || 'Registration failed.');
+      return;
+    }
+
     setSuccess(true);
     setTimeout(() => {
-      navigate('/');
+      if (role === 'intern') {
+        navigate('/interns-os/dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     }, 600);
   };
 
@@ -166,42 +230,49 @@ export const RegisterPage: React.FC = () => {
       <PublicHeader />
       <main className="flex-1 pt-[65px] flex items-center justify-center p-4 py-12">
         <div className="w-full max-w-md">
-          <Card className="p-6 sm:p-8 shadow-2xl border-gray-700">
+          <Card className="p-6 sm:p-8 shadow-2xl border-gray-700 bg-gray-900/90">
             <div className="text-center mb-6">
               <h2 className="text-2xl font-bold text-white">Create Your Account</h2>
               <p className="text-xs text-gray-400 mt-1">Join 350,000+ candidates on UpToSkills</p>
             </div>
 
             {/* Role Selector Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-gray-900 border border-gray-800 mb-6 text-center text-xs">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-gray-950 border border-gray-800 mb-6 text-center text-xs">
               <button
                 type="button"
                 onClick={() => setRole('candidate')}
                 className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'candidate' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
+                  role === 'candidate' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'
                 }`}
               >
-                Candidate
+                Candidate / Student
               </button>
               <button
                 type="button"
-                onClick={() => setRole('corporate')}
+                onClick={() => setRole('intern')}
                 className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'corporate' ? 'bg-orange-500 text-white' : 'text-gray-400 hover:text-white'
+                  role === 'intern' ? 'bg-orange-600 text-white shadow' : 'text-gray-400 hover:text-white'
                 }`}
               >
-                Corporate/HR
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('campus')}
-                className={`py-2 rounded-lg font-semibold transition-all ${
-                  role === 'campus' ? 'bg-teal-600 text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                Campus
+                Intern Applicant
               </button>
             </div>
+
+            {/* Error message */}
+            {errorMessage && (
+              <div className="mb-4 p-3 rounded-xl bg-red-950/80 border border-red-700 text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Success message */}
+            {success && (
+              <div className="mb-4 p-3 rounded-xl bg-emerald-950/80 border border-emerald-700 text-emerald-300 text-xs flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>Account registered successfully! Redirecting...</span>
+              </div>
+            )}
 
             <form onSubmit={handleRegister} className="space-y-4">
               <div>
@@ -211,10 +282,10 @@ export const RegisterPage: React.FC = () => {
                   <input
                     type="text"
                     required
-                    placeholder="Enter your name"
+                    placeholder="Enter your full name"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -229,7 +300,7 @@ export const RegisterPage: React.FC = () => {
                     placeholder="name@college.edu"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -241,16 +312,16 @@ export const RegisterPage: React.FC = () => {
                   <input
                     type="password"
                     required
-                    placeholder="At least 8 characters"
+                    placeholder="At least 6 characters"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-900 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
 
-              <Button type="submit" variant="primary-blue" size="md" fullWidth className="mt-2">
-                {success ? 'Account Created! Redirecting...' : 'Create Account'}
+              <Button type="submit" variant="primary-blue" size="md" fullWidth className="mt-2" disabled={loading}>
+                {loading ? 'Creating Account...' : success ? 'Redirecting...' : 'Create Account'}
               </Button>
             </form>
 

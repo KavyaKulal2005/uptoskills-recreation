@@ -216,13 +216,65 @@ export class RagEngine {
   }
 
   /**
-   * Tokenizes text and removes stopwords
+   * Tokenizes text and removes stopwords with common typo normalization
    */
   public tokenize(text: string): string[] {
+    const commonTypos: Record<string, string> = {
+      'uptoskill': 'uptoskills',
+      'whut': 'what',
+      'wat': 'what',
+      'wht': 'what',
+      'servces': 'services',
+      'servise': 'services',
+      'submti': 'submit',
+      'submitt': 'submit',
+      'atendance': 'attendance',
+      'attendence': 'attendance',
+      'checkin': 'check-in',
+      'leev': 'leave',
+      'leav': 'leave',
+      'requset': 'request',
+      'reqest': 'request',
+      'certifcate': 'certificate',
+      'certficate': 'certificate',
+      'complte': 'complete',
+      'hakatohn': 'hackathon',
+      'hackthon': 'hackathon',
+      'internos': 'interns',
+      'internops': 'interns'
+    };
+
     return text
       .toLowerCase()
       .split(/[^a-z0-9_-]+/)
+      .map(w => commonTypos[w] || w)
       .filter(w => w.length > 2 && !this.stopWords.has(w));
+  }
+
+  /**
+   * Computes Levenshtein edit distance between two strings
+   */
+  private levenshtein(a: string, b: string): number {
+    if (a === b) return 0;
+    if (a.length === 0) return b.length;
+    if (b.length === 0) return a.length;
+    const matrix: number[][] = [];
+    for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+    for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+    for (let i = 1; i <= b.length; i++) {
+      for (let j = 1; j <= a.length; j++) {
+        if (b.charAt(i - 1) === a.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j] + 1
+          );
+        }
+      }
+    }
+    return matrix[b.length][a.length];
   }
 
   /**
@@ -272,13 +324,21 @@ export class RagEngine {
       const contentLower = chunk.content.toLowerCase();
       const tagsLower = chunk.tags.map(t => t.toLowerCase());
 
-      // 1. Keyword / BM25-like scoring
+      // 1. Keyword / BM25-like scoring + Fuzzy Typos
       let bm25Score = 0;
       for (const token of queryTokens) {
         if (titleLower.includes(token)) bm25Score += 10;
         if (tagsLower.includes(token)) bm25Score += 8;
         else if (tagsLower.some(t => t.includes(token))) bm25Score += 4;
         if (contentLower.includes(token)) bm25Score += 2;
+
+        // Fuzzy edit-distance check for typos
+        if (token.length >= 4 && !titleLower.includes(token) && !tagsLower.includes(token)) {
+          const titleWords = titleLower.split(/\s+/);
+          if (titleWords.some(tw => tw.length >= 4 && this.levenshtein(token, tw) <= 1)) {
+            bm25Score += 6;
+          }
+        }
       }
 
       // Bonus for exact title matches

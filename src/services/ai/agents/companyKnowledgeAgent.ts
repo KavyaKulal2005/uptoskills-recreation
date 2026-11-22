@@ -106,7 +106,7 @@ Headquarters: **Palam, New Delhi, India** | Official Inquiries: **info@uptoskill
     // 2. What Does UpToSkills Do / Services Provided
     if (/what\s+does\s+uptoskills\s+do|services|features\s+of\s+uptoskills/i.test(lower)) {
       return {
-        answer: `**UpToSkills** provides a comprehensive AI Career Ecosystem designed to guide students from skill acquisition to placement:
+        answer: `**UpToSkills** provides a comprehensive AI Career Ecosystem, connecting Colleges, Candidates, and Corporates from skill acquisition to placement:
 
 ### Core Services & Offerings:
 1. **Virtual Internships:** 3–6 month remote internships with live mentor code reviews, production sprint tasks, and verified completion certificates.

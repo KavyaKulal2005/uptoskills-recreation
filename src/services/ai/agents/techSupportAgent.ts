@@ -53,7 +53,7 @@ export class TechSupportAgent {
 
 1. **Check Credentials:** Ensure you are entering the exact email used during registration.
 2. **Caps Lock & Whitespace:** Ensure no leading/trailing spaces exist in your email address.
-3. **Session Reset:** If your browser is caching an expired session, click the user profile icon and select **Logout**, or clear your browser's local cache.
+3. **Session Reset:** If your browser is caching an expired session, click the user profile icon and select **Logout**, or clear your browser cache and cookies.
 4. **Demo Accounts:** For local testing, you can use:
    - **Intern Profile:** \`bhimchandrabiswas26@gmail.com\` / \`password123\`
    - **Admin Profile:** \`admin@uptoskills.com\` / \`admin123\`

@@ -97,6 +97,7 @@ class DatabaseService {
   private competitions: Map<string, CompetitionRecord> = new Map();
   private knowledgeDocs: Map<string, DynamicKnowledgeDoc> = new Map();
   private initialized = false;
+  private isLoggedOut = false;
 
   constructor() {
     this.init();
@@ -344,6 +345,11 @@ class DatabaseService {
       return { success: false, error: 'All fields (name, email, password) are required.' };
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return { success: false, error: 'Please enter a valid email address (e.g. user@domain.com).' };
+    }
+
     if (passwordRaw.length < 6) {
       return { success: false, error: 'Password must be at least 6 characters long.' };
     }
@@ -374,6 +380,7 @@ class DatabaseService {
   }
 
   public authenticate(email: string, passwordRaw: string): { success: boolean; session?: SessionRecord; error?: string } {
+    this.isLoggedOut = false;
     const cleanEmail = email.trim().toLowerCase();
 
     let foundUser: UserRecord | undefined;
@@ -410,7 +417,10 @@ class DatabaseService {
 
     this.sessions.set(token, session);
     try {
-      localStorage.setItem('uptoskills_db_active_session', JSON.stringify(session));
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('uptoskills_logged_out');
+        localStorage.setItem('uptoskills_db_active_session', JSON.stringify(session));
+      }
     } catch {
       // Ignore
     }
@@ -419,15 +429,31 @@ class DatabaseService {
   }
 
   public getActiveSession(): SessionRecord | null {
+    if (this.isLoggedOut) {
+      return null;
+    }
+
     try {
-      const stored = localStorage.getItem('uptoskills_db_active_session');
-      if (stored) {
-        return JSON.parse(stored);
+      if (typeof localStorage !== 'undefined') {
+        const isLoggedOut = localStorage.getItem('uptoskills_logged_out');
+        if (isLoggedOut === 'true') {
+          return null;
+        }
+
+        const stored = localStorage.getItem('uptoskills_db_active_session');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && new Date(parsed.expiresAt).getTime() > Date.now()) {
+            return parsed;
+          }
+          localStorage.removeItem('uptoskills_db_active_session');
+        }
       }
     } catch {
       // Fallback
     }
-    // Default to Kapil Deb Biswas for prototype demonstration if none set
+
+    // Default to Kapil Deb Biswas for prototype demonstration if none set and not logged out
     return {
       token: 'proto_tok_kapil',
       userId: 'usr-kapil-01',
@@ -442,11 +468,15 @@ class DatabaseService {
   }
 
   public logout(token?: string): void {
+    this.isLoggedOut = true;
     if (token) {
       this.sessions.delete(token);
     }
     try {
-      localStorage.removeItem('uptoskills_db_active_session');
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('uptoskills_db_active_session');
+        localStorage.setItem('uptoskills_logged_out', 'true');
+      }
     } catch {
       // Ignore
     }
