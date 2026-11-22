@@ -1,10 +1,13 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { InternsOSSidebar } from './InternsOSSidebar';
 import { InternsOSHeader } from './InternsOSHeader';
 import { InternsOSAIAssistant } from '../ai/InternsOSAIAssistant';
 
 export const InternsOSLayout: React.FC = () => {
+  const location = useLocation();
+  const isDedicatedAssistantPage = location.pathname === '/interns-os/assistant';
+
   return (
     <div className="flex min-h-screen bg-[#111827] text-gray-100 overflow-x-hidden">
       {/* Sidebar (Desktop) */}
@@ -20,8 +23,8 @@ export const InternsOSLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* Dedicated Interns OS AI Assistant */}
-      <InternsOSAIAssistant />
+      {/* Dedicated Interns OS AI Assistant (suppressed on the full-page assistant view to prevent duplicate triggers) */}
+      {!isDedicatedAssistantPage && <InternsOSAIAssistant />}
     </div>
   );
 };

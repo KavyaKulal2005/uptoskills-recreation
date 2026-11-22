@@ -12,7 +12,18 @@ import {
   Star,
   Building,
   GraduationCap,
-  Award
+  Award,
+  Search,
+  Home,
+  Compass,
+  Rocket,
+  Headphones,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  MessageSquare,
+  Bell,
+  Coins
 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
@@ -32,381 +43,315 @@ import {
   LEADERBOARD_USERS,
   TESTIMONIALS
 } from '../../data/mockData';
+import { db } from '../../services/databaseService';
 
 export const HomePage: React.FC = () => {
   const [jobFilter, setJobFilter] = useState<'All' | 'Job' | 'Internship'>('All');
   const [aiActiveTab, setAiActiveTab] = useState<'interview' | 'assessment'>('interview');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const session = db.getActiveSession();
+  const isLoggedIn = Boolean(session && session.role !== 'guest');
 
   const filteredJobs = SAMPLE_JOBS.filter(job => {
     if (jobFilter === 'All') return true;
     return job.type === jobFilter;
   });
 
+  const railItems = [
+    { label: 'Home', icon: Home, to: '/', active: true },
+    { label: 'Leagues', icon: Trophy, to: '/leagues' },
+    { label: 'Jobs & Internships', icon: Briefcase, to: '/intern-with-uptoskills' },
+    { label: 'Compete', icon: Calendar, to: '/events' },
+    { label: 'Discover', icon: Compass, to: '/blog' },
+    { label: 'Our Products', icon: Rocket, to: '/ai-interview' },
+    { label: 'Support', icon: Headphones, to: '/support' }
+  ];
+
   return (
-    <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
+    <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col font-sans">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px]">
-        {/* ================= HERO SECTION ================= */}
-        <section className="relative overflow-hidden py-16 md:py-24 lg:py-32 border-b border-gray-800/80">
-          {/* Subtle background glow circles */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none"></div>
-          <div className="absolute top-1/3 left-1/3 w-[400px] h-[250px] bg-orange-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+      <div className="flex-1 flex pt-[65px]">
+        {/* ================= LEFT SLIM RAIL (Matching Screenshot 1 & 3) ================= */}
+        <aside
+          className={`shrink-0 bg-[#0c121e] border-r border-gray-800/80 transition-all duration-300 hidden md:flex flex-col items-center py-4 z-30 ${
+            sidebarCollapsed ? 'w-14' : 'w-20'
+          }`}
+        >
+          {/* Collapse Toggle */}
+          <button
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-gray-800 mb-4 transition-colors"
+            title="Toggle Sidebar"
+          >
+            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            {/* Top pill banner */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs md:text-sm font-bold mb-6">
-              <Sparkles className="w-4 h-4" />
-              <span>Transform Your Hiring Strategy!</span>
-            </div>
+          {/* Rail Icons */}
+          <nav className="flex flex-col gap-3 w-full px-2">
+            {railItems.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={idx}
+                  to={item.to}
+                  className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all group ${
+                    item.active
+                      ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
+                      : 'text-gray-400 hover:text-white hover:bg-gray-800/60'
+                  }`}
+                  title={item.label}
+                >
+                  <Icon className="w-5 h-5 mb-1 group-hover:scale-110 transition-transform" />
+                  {!sidebarCollapsed && (
+                    <span className="text-[10px] text-center font-medium leading-tight truncate max-w-full">
+                      {item.label}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
 
-            {/* Main Display Heading */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-[1.08]">
-              Let's Make <br className="hidden sm:inline" />
-              <span className="text-gradient-hero">Freshers Employable!</span>
-            </h1>
+        {/* ================= MAIN CONTENT AREA ================= */}
+        <main className="flex-1 min-w-0">
+          {/* ================= HERO SECTION (Matching Screenshot 1 & 3) ================= */}
+          <section className="relative overflow-hidden py-12 lg:py-20 border-b border-gray-800/80 px-4 sm:px-6 lg:px-8">
+            {/* Background Glows */}
+            <div className="absolute top-1/4 left-1/3 w-[500px] h-[300px] bg-blue-600/10 blur-[130px] rounded-full pointer-events-none"></div>
+            <div className="absolute top-1/3 right-1/4 w-[400px] h-[250px] bg-orange-500/10 blur-[120px] rounded-full pointer-events-none"></div>
 
-            {/* Subheading */}
-            <p className="mt-6 text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed font-normal">
-              Connecting Colleges, Candidates, and Corporates through an Innovative Tech Platform with AI mock interviews, verified skill assessments, and direct hiring pathways.
-            </p>
-
-            {/* Hero CTAs */}
-            <div className="mt-8 md:mt-10 flex flex-wrap items-center justify-center gap-4">
-              <Link to="/intern-with-uptoskills">
-                <Button variant="primary-blue" size="lg" isPill rightIcon={<ArrowRight className="w-5 h-5" />}>
-                  Start My Journey
-                </Button>
-              </Link>
-              <Link to="/support">
-                <Button variant="outline-teal" size="lg" isPill>
-                  Contact Us
-                </Button>
-              </Link>
-            </div>
-
-            {/* Scroll cue */}
-            <div className="mt-12 text-xs text-gray-400 font-medium tracking-wide">
-              ↓ Scroll to explore opportunities and live challenges
-            </div>
-          </div>
-        </section>
-
-        {/* ================= UPTOSKILLS PRO BANNER ================= */}
-        <section className="py-8 bg-gradient-to-r from-blue-950/60 via-gray-900 to-orange-950/40 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-6 rounded-2xl bg-[#1f2937]/90 border border-blue-500/30 shadow-xl">
-              <div className="space-y-1.5 text-center md:text-left">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-400 uppercase tracking-wider">
-                  <Award className="w-4 h-4" />
-                  <span>UPTOSKILLS PRO</span>
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+              {/* Left Column: Headline and CTAs */}
+              <div className="lg:col-span-7 space-y-6 text-left">
+                {/* Glowing Top Tag */}
+                <div className="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-gray-300">
+                  <span>Transform Your</span>
+                  <span className="text-cyan-400 font-extrabold tracking-wide">Aca</span>
                 </div>
-                <h3 className="text-xl md:text-2xl font-bold text-white">
-                  Your All-in-One AI Career Ecosystem to Upskill, Compete & Get Hired
-                </h3>
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-gray-300 pt-1">
-                  <span className="flex items-center gap-1">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    AI Mock Interviews
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    Verified Assessments
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <CheckCircle className="w-3.5 h-3.5 text-orange-400" />
-                    ₹10,000 Rewards
-                  </span>
-                </div>
-              </div>
-              <Link to="/subscription" className="shrink-0">
-                <Button variant="primary-orange" size="md">
-                  Explore Pro
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
 
-        {/* ================= JOBS & INTERNSHIPS ================= */}
-        <section className="py-16 md:py-20 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <div className="text-xs uppercase font-bold text-orange-400 tracking-wider mb-1 flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5" />
-                  <span>Featured Openings</span>
-                </div>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-                  Latest Jobs & Internships
-                </h2>
-                <p className="text-sm text-gray-400 mt-1">
-                  Discover opportunities from top companies and high-growth startups
+                {/* Main Headline */}
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
+                  <span className="text-orange-500">Let's Make</span> <br />
+                  <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-teal-300 bg-clip-text text-transparent">
+                    Freshers
+                  </span>{' '}
+                  <span className="bg-gradient-to-r from-blue-500 to-indigo-400 bg-clip-text text-transparent">
+                    Employable!
+                  </span>
+                </h1>
+
+                {/* Subtitle */}
+                <p className="text-base sm:text-lg text-gray-300 max-w-xl leading-relaxed font-normal">
+                  Connecting Colleges, Candidates, and Corporates through an Innovative Tech Platform
                 </p>
+
+                {/* Hero CTAs */}
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  {isLoggedIn ? (
+                    <Link to="/dashboard">
+                      <Button variant="primary-blue" size="lg" isPill className="px-6 py-3 font-bold shadow-lg shadow-blue-900/40">
+                        Visit Dashboard
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to="/intern-with-uptoskills">
+                      <Button variant="primary-blue" size="lg" isPill className="px-6 py-3 font-bold shadow-lg shadow-blue-900/40">
+                        Start My Journey
+                      </Button>
+                    </Link>
+                  )}
+
+                  <Link to="/support">
+                    <Button variant="outline-teal" size="lg" isPill className="px-6 py-3 font-bold">
+                      <Users className="w-4 h-4 mr-2" />
+                      Contact Us
+                    </Button>
+                  </Link>
+                </div>
+
+                {/* Scroll Indicator */}
+                <div className="pt-8 flex items-center gap-2 text-xs text-gray-500 font-medium">
+                  <div className="w-4 h-7 rounded-full border border-gray-600 flex items-start justify-center p-1">
+                    <div className="w-1 h-2 rounded-full bg-gray-400 animate-bounce"></div>
+                  </div>
+                  <span>Scroll to explore</span>
+                </div>
               </div>
 
-              {/* Filter tabs */}
-              <div className="flex items-center gap-2">
-                {(['All', 'Job', 'Internship'] as const).map(f => (
-                  <button
-                    key={f}
-                    onClick={() => setJobFilter(f)}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
-                      jobFilter === f
-                        ? 'bg-blue-600 text-white border-blue-500'
-                        : 'bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700'
-                    }`}
-                  >
-                    {f === 'All' ? 'All Roles' : `${f}s`}
-                  </button>
-                ))}
-                <Link to="/homejobs" className="text-xs font-bold text-orange-400 hover:text-orange-300 ml-2 flex items-center gap-1">
-                  View All →
+              {/* Right Column: Hero Collage Visual (Matching Screenshot 1 & 3) */}
+              <div className="lg:col-span-5 relative flex justify-center">
+                <div className="relative w-full max-w-[480px]">
+                  {/* Laptop Mockup */}
+                  <div className="rounded-2xl bg-gradient-to-b from-gray-800 to-gray-950 p-3 shadow-2xl border border-gray-700/80">
+                    <div className="rounded-xl bg-[#090d16] p-3 text-left">
+                      <div className="flex items-center justify-between border-b border-gray-800 pb-2 mb-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <span className="text-[10px] text-gray-400 font-mono">CODEFEST 2026</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[10px]">
+                        <div className="p-2 rounded bg-gray-900 border border-gray-800">
+                          <span className="text-gray-400 block">Registered</span>
+                          <strong className="text-cyan-400 font-mono">1,420 Devs</strong>
+                        </div>
+                        <div className="p-2 rounded bg-gray-900 border border-gray-800">
+                          <span className="text-gray-400 block">Prize Pool</span>
+                          <strong className="text-amber-400 font-mono">₹1,50,000</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Floating Card: UPTOHACKS 2026 */}
+                  <div className="absolute -top-6 -right-4 p-3 rounded-2xl bg-gradient-to-br from-purple-900/90 via-indigo-900/90 to-black border border-purple-500/40 shadow-xl w-44 text-left animate-in fade-in">
+                    <div className="text-[10px] text-purple-300 font-extrabold uppercase tracking-wider mb-1">UPTOHACKS 2026</div>
+                    <div className="text-xs font-bold text-white leading-tight mb-2">All Night Hackathon</div>
+                    <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-gray-950">
+                      Register Now
+                    </span>
+                  </div>
+
+                  {/* Floating Card: Jobs For You */}
+                  <div className="absolute -bottom-6 -right-4 p-3 rounded-2xl bg-gray-900/95 border border-gray-700 shadow-xl w-48 text-left">
+                    <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                      <span>Jobs For You</span>
+                      <Briefcase className="w-3 h-3 text-blue-400" />
+                    </div>
+                    <div className="space-y-1.5 text-[11px]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-white font-medium truncate">Frontend Developer</span>
+                        <span className="text-blue-400 text-[10px]">Apply</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-white font-medium truncate">React Native Dev</span>
+                        <span className="text-blue-400 text-[10px]">Apply</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Floating Badge: AI Interview & Assessment */}
+                  <div className="absolute -bottom-8 -left-6 p-2.5 rounded-2xl bg-[#1f2937]/95 border border-blue-500/40 shadow-xl flex items-center gap-3 text-left">
+                    <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0 font-bold text-xs">
+                      AI
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-white">AI Mock Interview</div>
+                      <div className="text-[10px] text-gray-400">Real-time Trust Scoring</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ================= UPTOSKILLS PRO BANNER (Matching Screenshot 1 & 3) ================= */}
+          <section className="py-6 px-4 sm:px-6 lg:px-8 border-b border-gray-800 bg-[#0d131f]">
+            <div className="max-w-7xl mx-auto">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-purple-950/80 via-indigo-950/60 to-gray-900 border border-purple-500/30 shadow-xl">
+                <div className="flex items-center gap-3 text-left">
+                  {/* Mascot Icon */}
+                  <div className="w-12 h-12 rounded-2xl bg-purple-600/30 border border-purple-400/40 flex items-center justify-center shrink-0">
+                    <GraduationCap className="w-6 h-6 text-purple-300" />
+                  </div>
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-400 uppercase tracking-wider">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>UPTOSKILLS PRO</span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold text-white">
+                      Your All-in-One AI Career Ecosystem to Upskill, Compete & Get Hired
+                    </h3>
+                  </div>
+                </div>
+
+                <Link to="/subscription" className="shrink-0">
+                  <Button variant="primary-blue" size="md" isPill className="px-5 py-2.5 font-bold">
+                    <span>Explore Pro</span>
+                    <ArrowRight className="w-4 h-4 ml-1.5" />
+                  </Button>
                 </Link>
               </div>
             </div>
+          </section>
 
-            {/* Jobs Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredJobs.slice(0, 6).map(job => (
-                <JobCard key={job.id} job={job} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= COMPETITIONS & HACKATHONS ================= */}
-        <section className="py-16 md:py-20 bg-gray-900/40 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <div className="text-xs uppercase font-bold text-purple-400 tracking-wider mb-1 flex items-center gap-1.5">
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>Compete & Win</span>
+          {/* ================= JOBS & INTERNSHIPS DISCOVERY ================= */}
+          <section className="py-12 px-4 sm:px-6 lg:px-8 border-b border-gray-800">
+            <div className="max-w-7xl mx-auto space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-2xl font-bold text-white tracking-tight">Explore Top Opportunities</h2>
+                  <p className="text-xs sm:text-sm text-gray-400">Curated fresher vacancies and virtual internships</p>
                 </div>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-                  Latest Competitions
-                </h2>
-                <p className="text-sm text-gray-400 mt-1">
-                  Join hackathons, community hosted challenges, and developer tournaments
-                </p>
-              </div>
-              <Link to="/hackathons" className="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1">
-                View All Hackathons →
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {SAMPLE_COMPETITIONS.map(comp => (
-                <CompetitionCard key={comp.id} item={comp} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= ARENA CODING CHALLENGE ================= */}
-        <section className="py-16 md:py-20 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ArenaPreview />
-          </div>
-        </section>
-
-        {/* ================= SKILL LEAGUES ================= */}
-        <section className="py-16 md:py-20 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <div className="text-xs uppercase font-bold text-teal-400 tracking-wider mb-1 flex items-center gap-1.5">
-                  <Target className="w-3.5 h-3.5" />
-                  <span>Gamified Learning</span>
+                <div className="flex items-center gap-2">
+                  {(['All', 'Job', 'Internship'] as const).map(tab => (
+                    <button
+                      key={tab}
+                      onClick={() => setJobFilter(tab)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        jobFilter === tab ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-300 hover:text-white'
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
                 </div>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-                  Explore Leagues Now
-                </h2>
-                <p className="text-sm text-gray-400 mt-1">
-                  Join 50,000+ learners earning XP, unlocking achievements, and winning real rewards
-                </p>
               </div>
-              <Link to="/leagues" className="text-xs font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1">
-                View All Leagues →
-              </Link>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {SAMPLE_LEAGUES.map(league => (
-                <LeagueCard key={league.id} league={league} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= OUR AI SOLUTIONS ================= */}
-        <section className="py-16 md:py-20 bg-gray-900/50 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto mb-10">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">
-                <Sparkles className="w-4 h-4" />
-                <span>Next-Gen Preparation</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredJobs.slice(0, 3).map(job => (
+                  <JobCard key={job.id} job={job} />
+                ))}
               </div>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-white">
-                Our AI Solutions
-              </h2>
-              <p className="text-sm md:text-base text-gray-300 mt-2">
-                Practice mock interviews and assessments to master your skills and prepare for high-impact career opportunities.
-              </p>
+            </div>
+          </section>
 
-              {/* Toggle switch */}
-              <div className="inline-flex p-1 rounded-xl bg-gray-800 border border-gray-700 mt-6">
+          {/* ================= AI TOOLS DEMO TABS ================= */}
+          <section className="py-12 px-4 sm:px-6 lg:px-8 border-b border-gray-800 bg-[#0f172a]/40">
+            <div className="max-w-7xl mx-auto space-y-6">
+              <div className="text-center max-w-2xl mx-auto space-y-2">
+                <span className="text-xs font-extrabold text-blue-400 uppercase tracking-wider">AI Interactive Suite</span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white">Experience Industry Placement Simulators</h2>
+                <p className="text-xs sm:text-sm text-gray-400">Practice real questions asked at top Indian corporate placement drives.</p>
+              </div>
+
+              <div className="flex justify-center gap-2">
                 <button
                   onClick={() => setAiActiveTab('interview')}
-                  className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                    aiActiveTab === 'interview'
-                      ? 'bg-blue-600 text-white shadow-md'
-                      : 'text-gray-400 hover:text-white'
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    aiActiveTab === 'interview' ? 'bg-blue-600 text-white shadow-lg' : 'bg-gray-800 text-gray-400 hover:text-white'
                   }`}
                 >
                   AI Mock Interview
                 </button>
                 <button
                   onClick={() => setAiActiveTab('assessment')}
-                  className={`px-5 py-2 rounded-lg text-xs font-bold transition-all ${
-                    aiActiveTab === 'assessment'
-                      ? 'bg-blue-600 text-white shadow-md'
-                      : 'text-gray-400 hover:text-white'
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    aiActiveTab === 'assessment' ? 'bg-blue-600 text-white shadow-lg' : 'bg-gray-800 text-gray-400 hover:text-white'
                   }`}
                 >
-                  AI Skill Assessment
+                  Skill Assessment Quiz
                 </button>
               </div>
-            </div>
 
-            {/* Interactive Preview Container */}
-            <div className="max-w-4xl mx-auto">
-              {aiActiveTab === 'interview' ? (
-                <InteractiveMockInterview />
-              ) : (
-                <InteractiveAssessment />
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= LEADERBOARD & ACHIEVEMENTS ================= */}
-        <section className="py-16 md:py-20 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              {/* Left Column: Top Learners */}
-              <div className="lg:col-span-6 space-y-4">
-                <div className="text-xs uppercase font-bold text-orange-400 tracking-wider">
-                  Learn. Compete. Win.
-                </div>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-                  Climb the Leaderboard, Unlock Achievements, and Earn Rewards
-                </h2>
-                <p className="text-sm text-gray-300 leading-relaxed">
-                  Every completed quest, verified assessment, and daily arena solve adds to your XP score. Top learners earn monthly prizes and direct recruiter visibility.
-                </p>
-
-                <div className="rounded-xl bg-[#1f2937] border border-gray-700/80 p-5 divide-y divide-gray-800 mt-6">
-                  <div className="text-xs font-bold uppercase text-gray-400 pb-3 flex justify-between">
-                    <span>Top Learners This Month</span>
-                    <span className="text-orange-400">Monthly Ranks</span>
-                  </div>
-                  {LEADERBOARD_USERS.map(user => (
-                    <div key={user.rank} className="py-2.5 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-bold text-gray-400 w-5">#{user.rank}</span>
-                        <div className={`w-8 h-8 rounded-full bg-gradient-to-tr ${user.avatarColor || 'from-blue-500 to-indigo-600'} flex items-center justify-center text-white text-xs font-bold`}>
-                          {user.initials}
-                        </div>
-                        <span className="text-sm font-semibold text-white">{user.name}</span>
-                      </div>
-                      <span className="text-xs font-bold text-orange-400 bg-orange-950/40 px-2.5 py-1 rounded-full border border-orange-800/40">
-                        {user.xp}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Column: Key Pillars */}
-              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className="p-5">
-                  <Trophy className="w-6 h-6 text-orange-400 mb-2" />
-                  <h4 className="text-base font-bold text-white">Climb Leaderboard</h4>
-                  <p className="text-xs text-gray-400 mt-1">Win prizes and industry recognition in league competitions.</p>
-                </Card>
-                <Card className="p-5">
-                  <Award className="w-6 h-6 text-blue-400 mb-2" />
-                  <h4 className="text-base font-bold text-white">Earn Badges</h4>
-                  <p className="text-xs text-gray-400 mt-1">Flex verified proof of your learning journey on LinkedIn.</p>
-                </Card>
-                <Card className="p-5">
-                  <Users className="w-6 h-6 text-teal-400 mb-2" />
-                  <h4 className="text-base font-bold text-white">Community</h4>
-                  <p className="text-xs text-gray-400 mt-1">Connect with 350,000+ ambitious students and developers.</p>
-                </Card>
-                <Card className="p-5">
-                  <Sparkles className="w-6 h-6 text-purple-400 mb-2" />
-                  <h4 className="text-base font-bold text-white">Maintain Streaks</h4>
-                  <p className="text-xs text-gray-400 mt-1">Stay sharp every day with curated bite-sized quests.</p>
-                </Card>
+              <div className="max-w-4xl mx-auto">
+                {aiActiveTab === 'interview' ? <InteractiveMockInterview /> : <InteractiveAssessment />}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* ================= TESTIMONIALS & STATS ================= */}
-        <section className="py-16 md:py-20 border-b border-gray-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-                Why Choose Uptoskills?
-              </h2>
-              <p className="text-sm text-gray-400 mt-1">
-                Trusted by thousands of students and professionals across India
-              </p>
-            </div>
+          {/* ================= PUBLIC FOOTER ================= */}
+          <PublicFooter />
+        </main>
+      </div>
 
-            {/* Testimonials cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {TESTIMONIALS.map(t => (
-                <Card key={t.id} className="p-6 flex flex-col justify-between">
-                  <p className="text-sm text-gray-300 italic leading-relaxed">
-                    "{t.quote}"
-                  </p>
-                  <div className="mt-6 pt-4 border-t border-gray-800">
-                    <div className="text-sm font-bold text-white">{t.author}</div>
-                    <div className="text-xs text-gray-400">{t.role} at <span className="text-blue-400 font-semibold">{t.company}</span></div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-
-            {/* Platform Trust Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 text-center">
-              <div className="p-4 rounded-xl bg-[#1f2937] border border-gray-800">
-                <div className="text-2xl md:text-3xl font-extrabold text-orange-400">4.8★</div>
-                <div className="text-xs text-gray-400 mt-0.5">4900+ reviews</div>
-              </div>
-              <div className="p-4 rounded-xl bg-[#1f2937] border border-gray-800">
-                <div className="text-2xl md:text-3xl font-extrabold text-white">8k+</div>
-                <div className="text-xs text-gray-400 mt-0.5">Colleges Connected</div>
-              </div>
-              <div className="p-4 rounded-xl bg-[#1f2937] border border-gray-800">
-                <div className="text-2xl md:text-3xl font-extrabold text-blue-400">350K+</div>
-                <div className="text-xs text-gray-400 mt-0.5">Active Students</div>
-              </div>
-              <div className="p-4 rounded-xl bg-[#1f2937] border border-gray-800">
-                <div className="text-2xl md:text-3xl font-extrabold text-teal-400">2300+</div>
-                <div className="text-xs text-gray-400 mt-0.5">Hiring Companies</div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <PublicFooter />
+      {/* Floating Public AI Assistant */}
       <PublicAIAssistant />
     </div>
   );

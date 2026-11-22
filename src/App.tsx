@@ -20,6 +20,8 @@ function lazyNamed<T extends Record<string, any>>(
 // Public Core Pages
 const HomePage = React.lazy(() => import('./pages/public/HomePage').then(m => ({ default: m.HomePage })));
 const InternshipsPage = React.lazy(() => import('./pages/public/InternshipsPage').then(m => ({ default: m.InternshipsPage })));
+const UserDashboardPage = React.lazy(() => import('./pages/public/UserDashboardPage').then(m => ({ default: m.UserDashboardPage })));
+const AdminKnowledgeBasePage = React.lazy(() => import('./pages/admin/AdminKnowledgeBasePage').then(m => ({ default: m.AdminKnowledgeBasePage })));
 const JobDetailPage = React.lazy(() => import('./pages/public/JobDetailPage').then(m => ({ default: m.JobDetailPage })));
 const HomeJobsPage = React.lazy(() => import('./pages/public/HomeJobsPage').then(m => ({ default: m.HomeJobsPage })));
 const JobFlowPage = React.lazy(() => import('./pages/public/JobFlowPage').then(m => ({ default: m.JobFlowPage })));
@@ -360,8 +362,11 @@ export const App: React.FC = () => {
               />
             </Route>
 
-            {/* Authenticated / Legacy Route Fallbacks */}
-            <Route path="/dashboard" element={<Navigate to="/interns-os/dashboard" replace />} />
+            {/* User Dashboard & Admin Knowledge Base */}
+            <Route path="/dashboard" element={<UserDashboardPage />} />
+            <Route path="/my-competitions" element={<UserDashboardPage />} />
+            <Route path="/competitions" element={<UserDashboardPage />} />
+            <Route path="/admin/knowledge-base" element={<AdminKnowledgeBasePage />} />
             <Route path="/my-internships" element={<Navigate to="/interns-os/tasks" replace />} />
             <Route path="/profile" element={<Navigate to="/interns-os/profile" replace />} />
             <Route path="/meetings" element={<Navigate to="/interns-os/meetings" replace />} />
