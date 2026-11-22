@@ -8,6 +8,7 @@ import { Card } from '../../components/common/Card';
 import { apiClient } from '../../services/apiClient';
 import { UserRole } from '../../services/databaseService';
 import { getPostLoginDestination } from '../../services/authRouting';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -44,9 +45,7 @@ export const LoginPage: React.FC = () => {
         <div className="w-full max-w-md">
           <Card className="p-6 sm:p-8 shadow-2xl border-gray-700 bg-gray-900/90">
             <div className="text-center mb-6">
-              <div className="w-10 h-10 rounded-xl bg-orange-500 mx-auto flex items-center justify-center text-white mb-3 shadow-lg shadow-orange-500/20">
-                <GraduationCap className="w-6 h-6" />
-              </div>
+              <BrandLogo className="w-[176px] mx-auto mb-3" priority />
               <h2 className="text-2xl font-bold text-white">Sign In to Continue</h2>
               <p className="text-xs text-gray-400 mt-1">Access your UpToSkills assessments and career portal</p>
             </div>
@@ -161,6 +160,7 @@ export const RegisterPage: React.FC = () => {
         <div className="w-full max-w-md">
           <Card className="p-6 sm:p-8 shadow-2xl border-gray-700 bg-gray-900/90">
             <div className="text-center mb-6">
+              <BrandLogo className="w-[176px] mx-auto mb-4" priority />
               <h2 className="text-2xl font-bold text-white">Create Your Account</h2>
               <p className="text-xs text-gray-400 mt-1">Join 350,000+ candidates on UpToSkills</p>
             </div>

@@ -3,6 +3,7 @@ import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { internsRagService } from '../../services/internsRagService';
+import { BrandLogo } from '../../components/common/BrandLogo';
 import {
   Bot,
   Send,
@@ -90,6 +91,7 @@ export const InternsAssistantPage: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-800">
         <div>
+          <BrandLogo className="w-[145px] mb-3" priority />
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-2xl font-bold text-white">Interns OS AI Assistant</h1>
             <Badge variant="primary" className="text-xs">RAG-Powered</Badge>

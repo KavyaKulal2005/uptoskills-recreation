@@ -24,7 +24,7 @@ import {
 import { Button } from '../common/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { db } from '../../services/databaseService';
-import { apiClient } from '../../services/apiClient';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const PublicHeader: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -55,6 +55,7 @@ export const PublicHeader: React.FC = () => {
   };
 
   const handleLogout = async () => {
+    const { apiClient } = await import('../../services/apiClient');
     await apiClient.logout();
     setUser(null);
     closeDropdowns();
@@ -66,19 +67,7 @@ export const PublicHeader: React.FC = () => {
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={closeDropdowns}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-orange-500 to-teal-400 p-0.5 flex items-center justify-center shadow-lg shadow-orange-500/20">
-            <div className="w-full h-full bg-[#111827] rounded-[10px] flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-orange-400" />
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-extrabold tracking-tight text-white flex items-center">
-              UPTO<span className="text-orange-500">SKILLS</span>
-            </span>
-            <span className="hidden xl:inline text-[9px] text-gray-400 font-medium tracking-tight -mt-1">
-              Let's Make Freshers Employable!
-            </span>
-          </div>
+          <BrandLogo className="w-[118px] sm:w-[145px]" priority />
         </Link>
 
         {/* Center Search Bar (Present when user is logged in or on larger viewports as in Screenshot 2) */}
@@ -245,9 +234,10 @@ export const PublicHeader: React.FC = () => {
 
               {/* Chat Icon */}
               <Link
-                to="/interns-os/assistant"
+                to={user.role === 'intern' ? '/interns-os/assistant' : '/assistant'}
                 className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
-                title="AI Assistant"
+                title={user.role === 'intern' ? 'Interns OS AI Assistant' : 'UpToSkills AI Assistant'}
+                aria-label={user.role === 'intern' ? 'Open Interns OS AI Assistant' : 'Open UpToSkills AI Assistant'}
               >
                 <MessageSquare className="w-4 h-4" />
               </Link>

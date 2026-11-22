@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, X, Send, Sparkles, BookOpen, AlertCircle, ShieldAlert, RotateCcw, ExternalLink } from 'lucide-react';
-import { internsRagService } from '../../services/internsRagService';
-import { RagResponse, ConversationMessage } from '../../types';
+import type { RagResponse, ConversationMessage } from '../../types';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface Message {
   id: string;
@@ -68,18 +68,23 @@ export const InternsOSAIAssistant: React.FC = () => {
     setInput('');
     setIsTyping(true);
 
-    setTimeout(() => {
+    void import('../../services/internsRagService').then(({ internsRagService }) => {
       const ragResult = internsRagService.query(query, currentHistory);
-      const assistantMsg: Message = {
+      setMessages(prev => [...prev, {
         id: String(Date.now() + 1),
         sender: 'assistant',
         text: ragResult.answer,
         responseMeta: ragResult,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages(prev => [...prev, assistantMsg]);
-      setIsTyping(false);
-    }, 350);
+      }]);
+    }).catch(() => {
+      setMessages(prev => [...prev, {
+        id: String(Date.now() + 1),
+        sender: 'assistant',
+        text: 'The Interns OS knowledge service could not be loaded. Please try again in a moment.',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }]);
+    }).finally(() => setIsTyping(false));
   };
 
   const renderFormattedText = (content: string) => {
@@ -147,9 +152,7 @@ export const InternsOSAIAssistant: React.FC = () => {
           {/* Header */}
           <div className="bg-gradient-to-r from-orange-950 via-gray-900 to-[#1f2937] p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center text-white shadow-md shrink-0">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
+              <BrandLogo className="w-[102px] shrink-0 rounded" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                   <span className="truncate">Interns OS Guide</span>

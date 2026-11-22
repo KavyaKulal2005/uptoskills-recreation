@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { ThemeProvider } from './context/ThemeContext';
 import { RouteTitleSync } from './hooks/usePageTitle';
 import { LoadingFallback } from './components/common/LoadingFallback';
-import { InternsOSLayout } from './components/interns-os/InternsOSLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 
 // Helper for code-splitting named exports
@@ -22,6 +21,8 @@ const InternsOSAccessRoute: React.FC = () => {
   return isPublicAuthPath ? layout : <ProtectedRoute requiredRole="intern">{layout}</ProtectedRoute>;
 };
 
+const InternsOSLayout = React.lazy(() => import('./components/interns-os/InternsOSLayout').then(m => ({ default: m.InternsOSLayout })));
+
 // ============================================================================
 // Lazy-Loaded Page Components (Code-Splitting)
 // ============================================================================
@@ -30,6 +31,7 @@ const InternsOSAccessRoute: React.FC = () => {
 const HomePage = React.lazy(() => import('./pages/public/HomePage').then(m => ({ default: m.HomePage })));
 const InternshipsPage = React.lazy(() => import('./pages/public/InternshipsPage').then(m => ({ default: m.InternshipsPage })));
 const UserDashboardPage = React.lazy(() => import('./pages/public/UserDashboardPage').then(m => ({ default: m.UserDashboardPage })));
+const PublicAssistantPage = React.lazy(() => import('./pages/public/PublicAssistantPage').then(m => ({ default: m.PublicAssistantPage })));
 const AdminKnowledgeBasePage = React.lazy(() => import('./pages/admin/AdminKnowledgeBasePage').then(m => ({ default: m.AdminKnowledgeBasePage })));
 const JobDetailPage = React.lazy(() => import('./pages/public/JobDetailPage').then(m => ({ default: m.JobDetailPage })));
 const HomeJobsPage = React.lazy(() => import('./pages/public/HomeJobsPage').then(m => ({ default: m.HomeJobsPage })));
@@ -373,6 +375,7 @@ export const App: React.FC = () => {
 
             {/* User Dashboard & Admin Knowledge Base — Auth Required */}
             <Route path="/dashboard" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />
+            <Route path="/assistant" element={<ProtectedRoute><PublicAssistantPage /></ProtectedRoute>} />
             <Route path="/my-competitions" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />
             <Route path="/competitions" element={<ProtectedRoute><UserDashboardPage /></ProtectedRoute>} />
             <Route path="/admin/knowledge-base" element={<ProtectedRoute requiredRole="admin"><AdminKnowledgeBasePage /></ProtectedRoute>} />

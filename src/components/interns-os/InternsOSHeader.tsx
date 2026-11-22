@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, Search, GraduationCap, ExternalLink, CheckCircle, User, Moon, Sun, LogOut } from 'lucide-react';
+import { Bell, Search, ExternalLink, CheckCircle, User, Moon, Sun, LogOut } from 'lucide-react';
 import { authSessionService } from '../../services/authSessionService';
 import { useTheme } from '../../context/ThemeContext';
-import { apiClient } from '../../services/apiClient';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern Workspace' }) => {
   const session = authSessionService.getSession();
@@ -11,6 +11,7 @@ export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern 
   const [showNotifications, setShowNotifications] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const handleLogout = async () => {
+    const { apiClient } = await import('../../services/apiClient');
     await apiClient.logout();
     navigate('/', { replace: true });
   };
@@ -20,9 +21,7 @@ export const InternsOSHeader: React.FC<{ title?: string }> = ({ title = 'Intern 
       {/* Left Title / Breadcrumb */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <Link to="/" className="lg:hidden flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-white">
-            <GraduationCap className="w-4 h-4" />
-          </div>
+          <BrandLogo className="w-[96px]" priority />
         </Link>
         <div className="min-w-0">
           <h1 className="text-sm sm:text-base md:text-lg font-bold text-white flex items-center gap-2 truncate">

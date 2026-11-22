@@ -18,6 +18,7 @@ import {
   BookOpen,
   Bot
 } from 'lucide-react';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const InternsOSSidebar: React.FC = () => {
   const navItems = [
@@ -42,14 +43,9 @@ export const InternsOSSidebar: React.FC = () => {
       <div className="flex flex-col min-h-0">
         <div className="h-[65px] px-6 border-b border-[#1f2937] flex items-center justify-between shrink-0">
           <Link to="/interns-os/dashboard" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md">
-              <GraduationCap className="w-5 h-5" />
-            </div>
             <div className="flex flex-col">
-              <span className="text-base font-extrabold text-white tracking-tight">
-                INTERNS <span className="text-orange-500">OS</span>
-              </span>
-              <span className="text-[10px] text-gray-400 -mt-1 font-medium">Workforce Platform</span>
+              <BrandLogo className="w-[142px]" priority />
+              <span className="text-[10px] text-gray-400 mt-0.5 font-medium">Interns OS · Workforce Platform</span>
             </div>
           </Link>
         </div>

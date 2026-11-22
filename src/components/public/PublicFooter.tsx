@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Mail, Phone, MapPin, Search, Moon, Sun } from 'lucide-react';
+import { Mail, Phone, MapPin, Search, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const PublicFooter: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -12,12 +13,7 @@ export const PublicFooter: React.FC = () => {
           {/* Column 1: Brand & Preferred Source */}
           <div className="lg:col-span-1 space-y-4">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-white">
-                <GraduationCap className="w-5 h-5" />
-              </div>
-              <span className="text-xl font-bold text-white tracking-tight">
-                UPTO<span className="text-orange-500">SKILLS</span>
-              </span>
+              <BrandLogo className="w-[154px]" />
             </Link>
             <p className="text-sm text-gray-300 leading-relaxed font-medium">
               Connecting Colleges, Candidates, and Corporates through innovative AI learning ecosystems.

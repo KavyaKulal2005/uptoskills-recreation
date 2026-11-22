@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, X, Send, Sparkles, BookOpen, AlertCircle, ShieldCheck, RotateCcw, ExternalLink, Search, Cpu } from 'lucide-react';
-import { publicRagService } from '../../services/publicRagService';
 import { aiProvider } from '../../services/aiProvider';
-import { RagResponse, ConversationMessage } from '../../types';
+import type { RagResponse, ConversationMessage } from '../../types';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface Message {
   id: string;
@@ -12,8 +12,8 @@ interface Message {
   timestamp: string;
 }
 
-export const PublicAIAssistant: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initiallyOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -72,6 +72,7 @@ export const PublicAIAssistant: React.FC = () => {
     setIsTyping(true);
 
     try {
+      const { publicRagService } = await import('../../services/publicRagService');
       const ragResult = await publicRagService.queryAsync(query, currentHistory);
       const assistantMsg: Message = {
         id: String(Date.now() + 1),
@@ -82,15 +83,24 @@ export const PublicAIAssistant: React.FC = () => {
       };
       setMessages(prev => [...prev, assistantMsg]);
     } catch {
-      const fallbackResult = publicRagService.query(query, currentHistory);
-      const assistantMsg: Message = {
-        id: String(Date.now() + 1),
-        sender: 'assistant',
-        text: fallbackResult.answer,
-        responseMeta: fallbackResult,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages(prev => [...prev, assistantMsg]);
+      try {
+        const { publicRagService } = await import('../../services/publicRagService');
+        const fallbackResult = publicRagService.query(query, currentHistory);
+        setMessages(prev => [...prev, {
+          id: String(Date.now() + 1),
+          sender: 'assistant',
+          text: fallbackResult.answer,
+          responseMeta: fallbackResult,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }]);
+      } catch {
+        setMessages(prev => [...prev, {
+          id: String(Date.now() + 1),
+          sender: 'assistant',
+          text: 'The UpToSkills knowledge service could not be loaded. Please try again in a moment.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }]);
+      }
     } finally {
       setIsTyping(false);
     }
@@ -161,9 +171,7 @@ export const PublicAIAssistant: React.FC = () => {
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-900 via-gray-900 to-[#1f2937] p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-md shrink-0">
-                <Sparkles className="w-4 h-4 text-orange-400" />
-              </div>
+              <BrandLogo className="w-[102px] shrink-0 rounded" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                   <span className="truncate">UpToSkills AI Guide</span>

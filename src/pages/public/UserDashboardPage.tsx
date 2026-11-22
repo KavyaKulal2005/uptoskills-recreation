@@ -29,6 +29,7 @@ import { db } from '../../services/databaseService';
 import { useTheme } from '../../context/ThemeContext';
 import { apiClient } from '../../services/apiClient';
 import { SAMPLE_JOBS } from '../../data/mockData';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 export const UserDashboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'competitions' | 'jobs' | 'internships' | 'arena' | 'leagues'>('competitions');
@@ -39,7 +40,7 @@ export const UserDashboardPage: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const session = db.getActiveSession();
+  const session = useMemo(() => db.getActiveSession(), []);
   // ProtectedRoute ensures session is not null by the time this renders,
   // but we keep a safe fallback shape for type-safety
   const user = session ?? {
@@ -50,21 +51,25 @@ export const UserDashboardPage: React.FC = () => {
   };
 
   // Derive dynamic profile stats from the authenticated user
-  const userRecord = session ? db.getUserById(session.userId) : undefined;
+  const userRecord = useMemo(() => session ? db.getUserById(session.userId) : undefined, [session?.userId]);
   const profileProgress = userRecord?.profileProgress ?? session?.profileProgress ?? 0;
   const userCoins = userRecord?.coins ?? session?.coins ?? 0;
   const registeredCompetitions = useMemo(
     () => session ? db.getRegisteredCompetitions(session.userId) : [],
     [session?.userId, registrationRefresh]
   );
-  const visibleCompetitions = registeredCompetitions.filter(competition => {
+  const visibleCompetitions = useMemo(() => registeredCompetitions.filter(competition => {
     const matchesQuery = competition.title.toLowerCase().includes(searchQuery.trim().toLowerCase());
     const matchesType = eventType === 'All Types' || competition.type === eventType;
     const matchesMode = eventMode === 'All Modes' || competition.mode === eventMode.replace(' / In-Person', '');
     return matchesQuery && matchesType && matchesMode;
-  });
-  const upcomingCompetition = db.getCompetitions().find(competition => Date.parse(competition.date) > Date.now());
+  }), [registeredCompetitions, searchQuery, eventType, eventMode]);
+  const upcomingCompetition = useMemo(
+    () => db.getCompetitions().find(competition => Date.parse(competition.date) > Date.now()),
+    []
+  );
   const featuredJob = SAMPLE_JOBS[0];
+  const isIntern = session?.role === 'intern';
 
   const handleLogout = async () => {
     await apiClient.logout();
@@ -75,7 +80,8 @@ export const UserDashboardPage: React.FC = () => {
     { id: 'competitions', label: 'My Competitions', icon: Trophy, active: activeTab === 'competitions' },
     { id: 'jobs', label: 'My Jobs', icon: Briefcase, to: '/homejobs' },
     { id: 'internships', label: 'My Internships', icon: Building, to: '/intern-with-uptoskills' },
-    { id: 'ai-hub', label: 'AI Practice Hub', icon: Bot, to: '/ai-interview' },
+    { id: 'ai-hub', label: 'UpToSkills AI Assistant', icon: Bot, to: '/assistant' },
+    ...(isIntern ? [{ id: 'interns-os', label: 'Interns OS Portal', icon: Building, to: '/interns-os/dashboard' }] : []),
     { id: 'leagues', label: 'My Leagues', icon: Trophy, to: '/leagues' },
     { id: 'arena', label: 'Arena', icon: Terminal, to: '/arena', badge: 'NEW' },
     { id: 'events', label: 'My Events', icon: Calendar, to: '/events' },
@@ -93,12 +99,7 @@ export const UserDashboardPage: React.FC = () => {
       <header className="h-[65px] bg-[#111827] border-b border-gray-800 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-xl font-extrabold tracking-tight text-white flex items-center">
-              UPTO<span className="text-orange-500">SKILLS</span>
-            </span>
-            <span className="hidden xl:inline text-[10px] text-gray-400 font-medium">
-              Let's Make Freshers Employable!
-            </span>
+            <BrandLogo className="w-[126px] sm:w-[145px]" priority />
           </Link>
 
           {/* Desktop Nav dropdowns */}
@@ -147,9 +148,9 @@ export const UserDashboardPage: React.FC = () => {
           </button>
 
           {/* Messages */}
-          <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors" title="Chat Assistant">
+          <Link to="/assistant" className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors" title="Open UpToSkills AI Assistant" aria-label="Open UpToSkills AI Assistant">
             <MessageSquare className="w-4 h-4" />
-          </button>
+          </Link>
 
           {/* Profile Avatar */}
           <div className="flex items-center gap-2 pl-2 border-l border-gray-800">
@@ -256,6 +257,23 @@ export const UserDashboardPage: React.FC = () => {
 
           {/* Quick link to Interns OS */}
           <div className="pt-4 border-t border-gray-800/80">
+            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider px-3 mb-2">Assistant portals</div>
+            <Link
+              to="/assistant"
+              className="flex items-center gap-2 px-3.5 py-2.5 mb-2 rounded-xl bg-blue-950/50 border border-blue-500/30 text-blue-300 text-xs font-bold hover:bg-blue-900/50 transition-colors"
+            >
+              <Bot className="w-4 h-4" />
+              UpToSkills AI Assistant
+            </Link>
+            {isIntern && (
+              <Link
+                to="/interns-os/assistant"
+                className="flex items-center gap-2 px-3.5 py-2.5 mb-2 rounded-xl bg-orange-950/40 border border-orange-500/30 text-orange-300 text-xs font-bold hover:bg-orange-900/40 transition-colors"
+              >
+                <Bot className="w-4 h-4" />
+                Interns OS AI Assistant
+              </Link>
+            )}
             <Link
               to="/interns-os/dashboard"
               className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-orange-950/40 border border-orange-500/30 text-orange-400 text-xs font-bold hover:bg-orange-900/40 transition-colors"
@@ -268,6 +286,25 @@ export const UserDashboardPage: React.FC = () => {
 
         {/* ================= COLUMN 2: CENTER MAIN CONTENT ================= */}
         <main className="flex-1 p-4 lg:p-8 overflow-y-auto">
+          <section aria-labelledby="assistant-portals-heading" className="mb-6 rounded-2xl border border-gray-800 bg-gray-900/70 p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 id="assistant-portals-heading" className="text-sm font-bold text-white">AI assistant portals</h2>
+                <p className="text-xs text-gray-400 mt-1">Choose the guide for your task.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/assistant" className="inline-flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-950/50 px-3 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-900/60">
+                  <Bot className="w-4 h-4" /> UpToSkills AI Assistant
+                </Link>
+                {isIntern && (
+                  <Link to="/interns-os/assistant" className="inline-flex items-center gap-2 rounded-xl border border-orange-500/30 bg-orange-950/40 px-3 py-2 text-xs font-semibold text-orange-200 hover:bg-orange-900/50">
+                    <Bot className="w-4 h-4" /> Interns OS AI Assistant
+                  </Link>
+                )}
+              </div>
+            </div>
+          </section>
+
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
