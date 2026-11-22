@@ -23,7 +23,9 @@ describe('assistant portal navigation regressions', () => {
 
     expect(app).toContain('<ProtectedRoute requiredRole="intern">{layout}</ProtectedRoute>');
     expect(app).toContain('<Route path="assistant" element={<InternsAssistantPage />} />');
-    expect(sidebar).toContain("label: 'AI Assistant'");
+    // Assert the user-visible assistant entry and route instead of depending on
+    // the sidebar's internal data shape.
+    expect(sidebar).toContain("item('/interns-os/assistant', 'Interns OS AI Assistant', Bot)");
     expect(dashboard).toContain('to="/interns-os/assistant"');
   });
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { InternsOSSidebar } from './InternsOSSidebar';
 import { InternsOSHeader } from './InternsOSHeader';
@@ -6,19 +6,29 @@ import { InternsOSAIAssistant } from '../ai/InternsOSAIAssistant';
 
 export const InternsOSLayout: React.FC = () => {
   const location = useLocation();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const isDedicatedAssistantPage = location.pathname === '/interns-os/assistant';
 
   return (
-    <div className="flex min-h-screen bg-[#111827] text-gray-100 overflow-x-hidden">
+    <div className="flex min-h-screen overflow-x-hidden bg-[#080808] text-gray-100">
       {/* Sidebar (Desktop) */}
-      <div className="hidden lg:block shrink-0">
+      <div className="sticky top-0 hidden h-screen shrink-0 lg:block">
         <InternsOSSidebar />
       </div>
 
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <button type="button" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} className="absolute inset-0 bg-black/70" />
+          <div className="relative h-full shadow-2xl">
+            <InternsOSSidebar onNavigate={() => setMobileNavOpen(false)} />
+          </div>
+        </div>
+      )}
+
       {/* Main stage */}
       <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        <InternsOSHeader />
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
+        <InternsOSHeader onMenuToggle={() => setMobileNavOpen(true)} />
+        <main className="min-w-0 w-full flex-1 p-3 sm:p-4 lg:p-5">
           <Outlet />
         </main>
       </div>
