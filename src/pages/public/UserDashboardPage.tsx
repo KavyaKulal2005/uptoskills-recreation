@@ -30,6 +30,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { apiClient } from '../../services/apiClient';
 import { SAMPLE_JOBS } from '../../data/mockData';
 import { BrandLogo } from '../../components/common/BrandLogo';
+import { OfficialResourcesSection } from '../../components/common/OfficialResourcesSection';
 
 export const UserDashboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'competitions' | 'jobs' | 'internships' | 'arena' | 'leagues'>('competitions');
@@ -439,6 +440,9 @@ export const UserDashboardPage: React.FC = () => {
             </Link>
           </div>
           )}
+          <div className="mt-8">
+            <OfficialResourcesSection />
+          </div>
         </main>
 
         {/* ================= COLUMN 3: RIGHT SIDEBAR ================= */}

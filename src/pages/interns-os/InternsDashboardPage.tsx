@@ -16,6 +16,7 @@ import {
   Video
 } from 'lucide-react';
 import { Card } from '../../components/common/Card';
+import { OfficialResourcesSection } from '../../components/common/OfficialResourcesSection';
 import { TaskCard } from '../../components/interns-os/TaskCard';
 import { ProofSubmissionModal } from '../../components/interns-os/ProofSubmissionModal';
 import { SAMPLE_LEAGUES } from '../../data/mockData';
@@ -231,6 +232,8 @@ export const InternsDashboardPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <OfficialResourcesSection variant="interns" />
 
       <ProofSubmissionModal task={selectedTask} isOpen={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleSubmitProof} />
     </div>
