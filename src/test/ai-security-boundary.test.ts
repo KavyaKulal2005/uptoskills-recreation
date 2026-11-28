@@ -48,7 +48,9 @@ describe('AI security boundary', () => {
       ['VITE', 'GEMINI', 'API', 'KEY'].join('_'),
       ['GOOGLE', 'API', 'KEY'].join('_'),
       ['OPENROUTER', 'API', 'KEY'].join('_'),
-      ['GROQ', 'API', 'KEY'].join('_')
+      ['GROQ', 'API', 'KEY'].join('_'),
+      ['GLM', 'API', 'KEY'].join('_'),
+      ['ZHIPU', 'API', 'KEY'].join('_')
     ];
 
     for (const marker of forbidden) {
@@ -91,6 +93,7 @@ describe('AI security boundary', () => {
 
     expect(activeViteVariables).toEqual([]);
     expect(envExample).toContain('GEMINI_API_KEY=');
+    expect(envExample).toContain('GLM_API_KEY=');
     expect(envExample).toContain('AI_PROVIDER_ORDER=');
   });
 });

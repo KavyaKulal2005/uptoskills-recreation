@@ -282,6 +282,74 @@ export function getClientIp(req: http.IncomingMessage): string {
 // CORS and security headers
 // ---------------------------------------------------------------------------
 
+export const SESSION_COOKIE_NAME = 'uptoskills_session';
+
+export function parseCookies(header: string | undefined): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!header) return result;
+
+  for (const part of header.split(';')) {
+    const separatorIndex = part.indexOf('=');
+    if (separatorIndex === -1) continue;
+    const name = part.slice(0, separatorIndex).trim();
+    const value = part.slice(separatorIndex + 1).trim();
+    if (!name) continue;
+    try {
+      result[name] = decodeURIComponent(value);
+    } catch {
+      result[name] = value;
+    }
+  }
+
+  return result;
+}
+
+export function buildSessionCookie(
+  token: string,
+  maxAgeSeconds: number,
+  options: { secure?: boolean; sameSite?: 'Lax' | 'Strict' | 'None' } = {}
+): string {
+  const sameSite = options.sameSite ?? (process.env.COOKIE_SAMESITE as 'Lax' | 'Strict' | 'None' | undefined) ?? 'Lax';
+  const secure = options.secure ?? (
+    sameSite === 'None' ||
+    process.env.COOKIE_SECURE === '1' ||
+    process.env.NODE_ENV === 'production'
+  );
+
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    `SameSite=${sameSite}`,
+    `Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`
+  ];
+
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+}
+
+export function clearSessionCookie(
+  options: { secure?: boolean; sameSite?: 'Lax' | 'Strict' | 'None' } = {}
+): string {
+  const sameSite = options.sameSite ?? (process.env.COOKIE_SAMESITE as 'Lax' | 'Strict' | 'None' | undefined) ?? 'Lax';
+  const secure = options.secure ?? (
+    sameSite === 'None' ||
+    process.env.COOKIE_SECURE === '1' ||
+    process.env.NODE_ENV === 'production'
+  );
+
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    `SameSite=${sameSite}`,
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT'
+  ];
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+}
+
 function configuredOrigins(): string[] {
   return (process.env.CORS_ORIGINS || '')
     .split(',')
@@ -306,6 +374,7 @@ export function getCorsHeaders(origin: string | undefined): Record<string, strin
 
   return {
     'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
     'Access-Control-Max-Age': '600',

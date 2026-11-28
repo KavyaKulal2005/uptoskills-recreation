@@ -437,6 +437,38 @@ export function createOpenRouterProvider(env: NodeJS.ProcessEnv = process.env): 
 }
 
 // ---------------------------------------------------------------------------
+// Zhipu GLM (OpenAI-compatible)
+// ---------------------------------------------------------------------------
+// GLM-4-Flash is the recommended default because it is available on Zhipu's
+// free tier. The provider is OpenAI-compatible, so the existing adapter covers
+// it without provider-specific request/response handling.
+
+export function createGlmProvider(env: NodeJS.ProcessEnv = process.env): ProviderAdapter {
+  const baseUrl = (env.GLM_BASE_URL || 'https://open.bigmodel.cn/api/paas/v4').trim().replace(/\/+$/, '');
+  const model = (env.GLM_MODEL || 'glm-4-flash').trim();
+  const apiKey = (env.GLM_API_KEY || env.ZHIPU_API_KEY || '').trim();
+
+  let configError: string | null = null;
+  if (!apiKey) configError = 'GLM_API_KEY is not configured.';
+  try {
+    const parsed = new URL(baseUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      configError = 'GLM_BASE_URL must use http or https.';
+    }
+  } catch {
+    configError = 'GLM_BASE_URL is not a valid URL.';
+  }
+
+  return new OpenAICompatibleProvider({
+    id: 'glm',
+    name: 'Zhipu GLM',
+    endpoint: `${baseUrl}/chat/completions`,
+    model,
+    apiKey
+  }, configError);
+}
+
+// ---------------------------------------------------------------------------
 // Ollama (local inference)
 // ---------------------------------------------------------------------------
 
@@ -561,6 +593,7 @@ export class OllamaProvider implements ProviderAdapter {
 
 export function createDefaultProviders(env: NodeJS.ProcessEnv = process.env): ProviderAdapter[] {
   const providers: ProviderAdapter[] = [
+    createGlmProvider(env),
     new GeminiProvider(env),
     createGroqProvider(env),
     createOpenRouterProvider(env),

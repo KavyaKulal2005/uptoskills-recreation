@@ -19,9 +19,14 @@ CREATE TABLE IF NOT EXISTS users (
     xp INTEGER NOT NULL DEFAULT 100,
     profile_progress INTEGER NOT NULL DEFAULT 15,
     intern_id VARCHAR(64),
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    email_verified_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP WITH TIME ZONE;
 
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
@@ -113,19 +118,79 @@ CREATE TABLE IF NOT EXISTS knowledge_documents (
 CREATE INDEX IF NOT EXISTS idx_knowledge_audience ON knowledge_documents(audience);
 CREATE INDEX IF NOT EXISTS idx_knowledge_category ON knowledge_documents(category);
 
--- Purge screenshot/demo account records created by earlier prototype migrations.
-DELETE FROM sessions WHERE user_id IN (
-    SELECT id FROM users WHERE email IN (
-        'bhimchandrabiswas26@gmail.com', 'intern@uptoskills.com',
-        'admin@uptoskills.com', 'student@example.com'
-    )
+-- 7. Password reset and email verification tokens
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    token VARCHAR(128) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    used_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
-DELETE FROM tasks WHERE intern_id IN ('INT-2026-904', 'INT-2026-001');
-DELETE FROM requests WHERE intern_id IN ('INT-2026-904', 'INT-2026-001');
-DELETE FROM users WHERE email IN (
-    'bhimchandrabiswas26@gmail.com', 'intern@uptoskills.com',
-    'admin@uptoskills.com', 'student@example.com'
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user_id ON password_reset_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires_at ON password_reset_tokens(expires_at);
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    token VARCHAR(128) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    used_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_tokens_user_id ON email_verification_tokens(user_id);
+
+-- 8. Certificates (public verification registry)
+CREATE TABLE IF NOT EXISTS certificates (
+    token VARCHAR(128) PRIMARY KEY,
+    certificate_number VARCHAR(128) NOT NULL,
+    student_name VARCHAR(255) NOT NULL,
+    domain VARCHAR(255) NOT NULL DEFAULT 'Technology Cohort',
+    role VARCHAR(64) NOT NULL DEFAULT 'Intern',
+    issue_date VARCHAR(64),
+    grade VARCHAR(64) NOT NULL DEFAULT 'Verified',
+    cohort VARCHAR(255),
+    issuer VARCHAR(255) NOT NULL DEFAULT 'UpToSkills Certification Board',
+    status VARCHAR(32) NOT NULL DEFAULT 'VERIFIED',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_certificates_number ON certificates(certificate_number);
+
+-- 9. Job applications and general inquiries
+CREATE TABLE IF NOT EXISTS job_applications (
+    id VARCHAR(64) PRIMARY KEY,
+    job_id VARCHAR(128) NOT NULL,
+    user_id VARCHAR(64) REFERENCES users(id) ON DELETE SET NULL,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    note TEXT,
+    status VARCHAR(32) NOT NULL DEFAULT 'submitted',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_job_applications_job_id ON job_applications(job_id);
+CREATE INDEX IF NOT EXISTS idx_job_applications_email ON job_applications(email);
+
+CREATE TABLE IF NOT EXISTS inquiries (
+    id VARCHAR(64) PRIMARY KEY,
+    kind VARCHAR(64) NOT NULL,
+    user_id VARCHAR(64) REFERENCES users(id) ON DELETE SET NULL,
+    name VARCHAR(255),
+    email VARCHAR(255),
+    organization VARCHAR(255),
+    message TEXT,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    status VARCHAR(32) NOT NULL DEFAULT 'received',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_inquiries_kind ON inquiries(kind);
+CREATE INDEX IF NOT EXISTS idx_inquiries_created_at ON inquiries(created_at);
+
+-- Demo/prototype account purge removed from automatic migrations for production safety.
+-- If a development database must be reset, use the documented manual procedure in
+-- DATABASE_HANDOVER.md instead of running destructive statements automatically.
 
 INSERT INTO competitions (id, title, type, mode, date, registered)
 VALUES

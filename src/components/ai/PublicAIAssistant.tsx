@@ -12,9 +12,12 @@ import {
   Copy,
   Check,
   Square,
-  RefreshCw
+  RefreshCw,
+  GripVertical,
+  LocateFixed
 } from 'lucide-react';
 import { aiProvider } from '../../services/aiProvider';
+import { useDraggableAssistant } from '../../hooks/useDraggableAssistant';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeMarkdownRenderer } from './SafeMarkdownRenderer';
@@ -47,6 +50,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   const abortControllerRef = useRef<AbortController | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const drag = useDraggableAssistant({ scope: 'public' });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -176,16 +180,22 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   };
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+    <div ref={drag.containerRef} style={drag.style} className="fixed z-50">
       {!isOpen && (
         <button
           ref={launcherRef}
           type="button"
-          onClick={() => setIsOpen(true)}
+          onPointerDown={drag.startDrag}
+          onClick={() => {
+            if (drag.consumeDrag()) return;
+            setIsOpen(true);
+          }}
           aria-expanded={false}
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-bold shadow-2xl shadow-blue-900/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px]"
-          aria-label="Open UpToSkills AI Assistant"
+          title="Drag to move; click to open"
+          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-bold shadow-2xl shadow-blue-900/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] touch-none select-none"
+          aria-label="Open UpToSkills AI Assistant (drag to reposition)"
         >
+          <GripVertical className="w-4 h-4 text-white/80" aria-hidden="true" />
           <Bot className="w-5 h-5 text-white" aria-hidden="true" />
           <span className="text-sm">AI Assistant</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -199,7 +209,21 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
           className="w-[calc(100vw-1rem)] sm:w-[430px] max-w-[430px] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden"
         >
           <div className="bg-gradient-to-r from-gray-900 via-blue-950/60 to-gray-900 p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between gap-2">
+            <p id="public-ai-move-help" className="sr-only">
+              Drag the handle to move the assistant. Use the arrow keys to reposition and Home to reset.
+            </p>
             <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onPointerDown={drag.startDrag}
+                onKeyDown={drag.handleKeyDown}
+                aria-label="Move AI assistant"
+                aria-describedby="public-ai-move-help"
+                title="Drag to move; arrow keys to reposition; Home resets"
+                className={`p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors touch-none select-none ${drag.isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              >
+                <GripVertical className="w-4 h-4" aria-hidden="true" />
+              </button>
               <BrandLogo className="w-[96px] shrink-0 rounded" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
@@ -214,6 +238,15 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={drag.resetPosition}
+                title="Reset assistant position"
+                aria-label="Reset assistant position"
+                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+              >
+                <LocateFixed className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={handleReset}
@@ -243,7 +276,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             {messages.map(msg => (
               <div
                 key={msg.id}
-                className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
+                className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'} ai-message-in`}
               >
                 <div
                   className={`max-w-[90%] rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
@@ -329,9 +362,18 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             ))}
 
             {isTyping && (
-              <div className="flex items-center gap-2 text-xs text-gray-300 italic bg-gray-800/80 p-2.5 rounded-xl w-48 border border-gray-700">
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
-                <span>Thinking & analyzing...</span>
+              <div
+                role="status"
+                aria-live="polite"
+                aria-label="Assistant is thinking"
+                className="flex items-center gap-3 text-xs text-gray-200 bg-gray-800/80 p-3 rounded-xl w-56 border border-gray-700/80"
+              >
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 ai-thinking-dot"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 ai-thinking-dot"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400 ai-thinking-dot"></span>
+                </span>
+                <span className="ai-status-shimmer rounded">Thinking…</span>
               </div>
             )}
             <div ref={messagesEndRef} />

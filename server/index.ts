@@ -27,6 +27,8 @@ import {
   cleanString,
   generateId,
   generateSessionToken,
+  buildSessionCookie,
+  clearSessionCookie,
   getClientIp,
   getCorsHeaders,
   hashPassword,
@@ -34,7 +36,9 @@ import {
   isHttpUrl,
   isValidEmail,
   normalizeEmail,
+  parseCookies,
   readJsonBody,
+  SESSION_COOKIE_NAME,
   verifyPassword
 } from './security';
 
@@ -49,12 +53,26 @@ interface ServerState {
   users: Map<string, any>;
   sessions: Map<string, any>;
   tasks: Map<string, any>;
+  passwordResetTokens: Map<string, any>;
+  emailVerificationTokens: Map<string, any>;
+  certificates: Map<string, any>;
+  applications: Map<string, any>;
+  inquiries: Map<string, any>;
+  requests: Map<string, any>;
+  competitions: Map<string, any>;
 }
 
 const state: ServerState = {
   users: new Map(),
   sessions: new Map(),
-  tasks: new Map()
+  tasks: new Map(),
+  passwordResetTokens: new Map(),
+  emailVerificationTokens: new Map(),
+  certificates: new Map(),
+  applications: new Map(),
+  inquiries: new Map(),
+  requests: new Map(),
+  competitions: new Map()
 };
 
 // Module-level limiters survive across requests but are scoped per server process.
@@ -123,6 +141,19 @@ function bearerToken(req: http.IncomingMessage): string | null {
   if (!header || typeof header !== 'string') return null;
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match ? match[1].trim() : null;
+}
+
+function authToken(req: http.IncomingMessage): string | null {
+  const bearer = bearerToken(req);
+  if (bearer) return bearer;
+  const cookies = parseCookies(req.headers.cookie);
+  return cookies[SESSION_COOKIE_NAME] || null;
+}
+
+function userPublic(user: any): any {
+  if (!user) return null;
+  const { password_hash, passwordHash, ...rest } = user;
+  return rest;
 }
 
 function normalizeChatMessages(raw: unknown): Array<{ role: 'user' | 'assistant'; content: string }> {
@@ -290,7 +321,7 @@ export function createServer(options: ServerOptions = {}): http.Server {
 
         let session: any = null;
         if (assistant === 'interns_os') {
-          const token = bearerToken(req);
+          const token = authToken(req);
           if (!token) {
             return sendJson(res, 401, {
               success: false,
@@ -519,12 +550,14 @@ export function createServer(options: ServerOptions = {}): http.Server {
           [tokenHash, session.userId, session.role, session.name, session.email, session.avatar, session.internId, session.expiresAt]
         );
 
-        return sendJson(res, 200, { success: true, session: sessionForClient(session, rawToken) });
+        return sendJson(res, 200, { success: true, session: sessionForClient(session, rawToken) }, {
+          'Set-Cookie': buildSessionCookie(rawToken, SESSION_TTL_MS / 1000)
+        });
       }
 
       // 6. Auth: Get Current Session / Profile
       if (pathname === '/api/auth/me' && method === 'GET') {
-        const token = bearerToken(req);
+        const token = authToken(req);
         if (!token) {
           return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
         }
@@ -537,18 +570,20 @@ export function createServer(options: ServerOptions = {}): http.Server {
 
       // 7. Auth: Logout
       if (pathname === '/api/auth/logout' && method === 'POST') {
-        const token = bearerToken(req);
+        const token = authToken(req);
         if (token) {
           const tokenHash = hashSessionToken(token);
           state.sessions.delete(tokenHash);
           await postgresService.query('DELETE FROM sessions WHERE token = $1 OR token = $2', [tokenHash, token]);
         }
-        return sendJson(res, 200, { success: true, message: 'Successfully logged out.' });
+        return sendJson(res, 200, { success: true, message: 'Successfully logged out.' }, {
+          'Set-Cookie': clearSessionCookie()
+        });
       }
 
       // 8. Tasks: authenticated collection
       if (pathname === '/api/tasks' && method === 'GET') {
-        const token = bearerToken(req);
+        const token = authToken(req);
         if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
         const session = await resolveSession(token);
         if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
@@ -575,7 +610,7 @@ export function createServer(options: ServerOptions = {}): http.Server {
       // 9. Tasks: submit proof
       const proofRoute = pathname.match(/^\/api\/tasks\/([^/]+)\/proof$/);
       if (proofRoute && method === 'POST') {
-        const token = bearerToken(req);
+        const token = authToken(req);
         if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
         const session = await resolveSession(token);
         if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
@@ -622,7 +657,426 @@ export function createServer(options: ServerOptions = {}): http.Server {
         return sendJson(res, 200, { success: true, task });
       }
 
-      // 10. Fallback 404
+      // 10. Auth: forgot password (generic response, no account enumeration)
+      if (pathname === '/api/auth/forgot-password' && method === 'POST') {
+        const authLimit = authLimiter.check(`auth:${ip}`, 20, 60_000);
+        if (!authLimit.allowed) {
+          return sendJson(res, 429, { success: false, error: 'Too many authentication attempts. Please retry shortly.', code: 'rate_limited' }, { 'Retry-After': String(authLimit.retryAfterSeconds) });
+        }
+
+        const body = await readJsonBody(req) as Record<string, unknown>;
+        if (!isValidEmail(body.email)) {
+          return sendJson(res, 400, { success: false, error: 'A valid email address is required.' });
+        }
+        const cleanEmail = normalizeEmail(body.email);
+
+        let userId: string | null = null;
+        const pgRows = await postgresService.query('SELECT id FROM users WHERE email = $1 LIMIT 1', [cleanEmail]);
+        if (pgRows?.length) userId = String(pgRows[0].id);
+        if (!userId) {
+          for (const user of state.users.values()) {
+            if (user.email === cleanEmail) { userId = String(user.id); break; }
+          }
+        }
+
+        let devResetToken: string | undefined;
+        if (userId) {
+          const token = generateId('rst').replace(/^rst_/, 'rst_');
+          const rawToken = `rst_${token}`;
+          const tokenHash = hashSessionToken(rawToken);
+          const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
+          // Remove any previous reset tokens for this user.
+          for (const [key, record] of state.passwordResetTokens.entries()) {
+            if (record.userId === userId) state.passwordResetTokens.delete(key);
+          }
+          await postgresService.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [userId]);
+
+          state.passwordResetTokens.set(tokenHash, { token: tokenHash, userId, expiresAt, used: false });
+          await postgresService.query(
+            'INSERT INTO password_reset_tokens (token, user_id, expires_at) VALUES ($1, $2, $3)',
+            [tokenHash, userId, expiresAt]
+          );
+
+          if (process.env.NODE_ENV !== 'production') devResetToken = rawToken;
+        }
+
+        const response: Record<string, unknown> = {
+          success: true,
+          message: 'If an account with that email exists, a password reset link has been sent.'
+        };
+        if (devResetToken) response.devResetToken = devResetToken;
+        return sendJson(res, 200, response);
+      }
+
+      // 11. Auth: reset password
+      if (pathname === '/api/auth/reset-password' && method === 'POST') {
+        const authLimit = authLimiter.check(`auth:${ip}`, 20, 60_000);
+        if (!authLimit.allowed) {
+          return sendJson(res, 429, { success: false, error: 'Too many authentication attempts. Please retry shortly.', code: 'rate_limited' }, { 'Retry-After': String(authLimit.retryAfterSeconds) });
+        }
+
+        const body = await readJsonBody(req) as Record<string, unknown>;
+        const token = typeof body.token === 'string' ? body.token.trim() : '';
+        const password = typeof body.password === 'string' ? body.password : '';
+        if (!token) return sendJson(res, 400, { success: false, error: 'A reset token is required.' });
+        if (password.length < 6 || password.length > 200) {
+          return sendJson(res, 400, { success: false, error: 'Password must be between 6 and 200 characters long.' });
+        }
+
+        const tokenHash = hashSessionToken(token);
+        let record: any = state.passwordResetTokens.get(tokenHash);
+        if (!record) {
+          const rows = await postgresService.query('SELECT * FROM password_reset_tokens WHERE token = $1', [tokenHash]);
+          if (rows?.length) record = rows[0];
+        }
+        // Backward compatibility for raw-token storage.
+        if (!record) {
+          const rows = await postgresService.query('SELECT * FROM password_reset_tokens WHERE token = $1', [token]);
+          if (rows?.length) record = rows[0];
+        }
+
+        const expiresAt = record?.expiresAt ?? record?.expires_at;
+        if (!record || record.used || record.used_at || !Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.now()) {
+          return sendJson(res, 400, { success: false, error: 'This password reset link is invalid or has expired.' });
+        }
+
+        const userId = String(record.userId ?? record.user_id);
+        const newHash = hashPassword(password);
+
+        const memoryUser = state.users.get(userId);
+        if (memoryUser) state.users.set(userId, { ...memoryUser, passwordHash: newHash });
+        await postgresService.query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2', [newHash, userId]);
+
+        state.passwordResetTokens.delete(tokenHash);
+        if (record.token) state.passwordResetTokens.delete(String(record.token));
+        await postgresService.query('DELETE FROM password_reset_tokens WHERE token = $1 OR token = $2', [tokenHash, token]);
+
+        // Revoke all sessions for the user.
+        for (const [key, session] of state.sessions.entries()) {
+          if (session.userId === userId) state.sessions.delete(key);
+        }
+        await postgresService.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
+
+        return sendJson(res, 200, { success: true, message: 'Password has been reset successfully.' });
+      }
+
+      // 12. Auth: verify email
+      if (pathname === '/api/auth/verify-email' && method === 'POST') {
+        const body = await readJsonBody(req) as Record<string, unknown>;
+        const token = typeof body.token === 'string' ? body.token.trim() : '';
+        if (!token) return sendJson(res, 400, { success: false, error: 'A verification token is required.' });
+
+        const tokenHash = hashSessionToken(token);
+        let record: any = state.emailVerificationTokens.get(tokenHash);
+        if (!record) {
+          const rows = await postgresService.query('SELECT * FROM email_verification_tokens WHERE token = $1', [tokenHash]);
+          if (rows?.length) record = rows[0];
+        }
+        if (!record) {
+          const rows = await postgresService.query('SELECT * FROM email_verification_tokens WHERE token = $1', [token]);
+          if (rows?.length) record = rows[0];
+        }
+
+        const expiresAt = record?.expiresAt ?? record?.expires_at;
+        if (!record || record.used || record.used_at || !Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.now()) {
+          return sendJson(res, 400, { success: false, error: 'This verification link is invalid or has expired.' });
+        }
+
+        const userId = String(record.userId ?? record.user_id);
+        state.emailVerificationTokens.delete(tokenHash);
+        if (record.token) state.emailVerificationTokens.delete(String(record.token));
+        await postgresService.query('DELETE FROM email_verification_tokens WHERE token = $1 OR token = $2', [tokenHash, token]);
+        await postgresService.query('UPDATE users SET email_verified = TRUE, email_verified_at = NOW(), updated_at = NOW() WHERE id = $1', [userId]);
+
+        const memoryUser = state.users.get(userId);
+        if (memoryUser) state.users.set(userId, { ...memoryUser, emailVerified: true });
+
+        return sendJson(res, 200, { success: true, message: 'Email verified successfully.' });
+      }
+
+      // 13. Auth: update current profile
+      if (pathname === '/api/auth/profile' && method === 'PATCH') {
+        const token = authToken(req);
+        if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
+        const session = await resolveSession(token);
+        if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+
+        const body = await readJsonBody(req) as Record<string, unknown>;
+        const name = cleanString(body.name, 100, 2);
+        const email = typeof body.email === 'string' ? normalizeEmail(body.email) : null;
+        if (!name || !email || !isValidEmail(email)) {
+          return sendJson(res, 400, { success: false, error: 'A valid name and email address are required.' });
+        }
+
+        const existingRows = await postgresService.query('SELECT id FROM users WHERE email = $1 AND id <> $2 LIMIT 1', [email, session.userId]);
+        if (existingRows?.length) {
+          return sendJson(res, 409, { success: false, error: 'An account with this email address already exists.' });
+        }
+        for (const user of state.users.values()) {
+          if (user.email === email && user.id !== session.userId) {
+            return sendJson(res, 409, { success: false, error: 'An account with this email address already exists.' });
+          }
+        }
+
+        const memoryUser = state.users.get(session.userId);
+        if (memoryUser) state.users.set(session.userId, { ...memoryUser, name, email });
+        await postgresService.query(
+          'UPDATE users SET name = $1, email = $2, updated_at = NOW() WHERE id = $3',
+          [name, email, session.userId]
+        );
+
+        session.name = name;
+        session.email = email;
+        state.sessions.set(session.token, session);
+        await postgresService.query(
+          'UPDATE sessions SET name = $1, email = $2 WHERE token = $3',
+          [name, email, session.token]
+        );
+
+        return sendJson(res, 200, { success: true, message: 'Profile updated successfully.' });
+      }
+
+      // 14. Certificates: public verification
+      const certificateRoute = pathname.match(/^\/api\/certificates\/verify\/([^/]+)$/);
+      if (certificateRoute && method === 'GET') {
+        const token = decodeURIComponent(certificateRoute[1]).trim();
+        if (!token || token.length > 128) {
+          return sendJson(res, 400, { success: false, error: 'A valid certificate token is required.' });
+        }
+
+        let record: any = state.certificates.get(token);
+        if (!record) {
+          const rows = await postgresService.query('SELECT * FROM certificates WHERE token = $1', [token]);
+          if (rows?.length) record = rows[0];
+        }
+
+        if (!record) {
+          return sendJson(res, 404, { success: false, error: 'Certificate not found.' });
+        }
+
+        return sendJson(res, 200, {
+          success: true,
+          certificate: {
+            token: String(record.token),
+            certificateNumber: String(record.certificateNumber ?? record.certificate_number ?? record.token),
+            studentName: String(record.studentName ?? record.student_name ?? 'Verified Recipient'),
+            domain: String(record.domain ?? 'Technology Cohort'),
+            role: String(record.role ?? 'Intern'),
+            issueDate: String(record.issueDate ?? record.issue_date ?? ''),
+            grade: String(record.grade ?? 'Verified'),
+            cohort: String(record.cohort ?? ''),
+            issuer: String(record.issuer ?? 'UpToSkills Certification Board')
+          }
+        });
+      }
+
+      // 15. Job applications
+      const jobApplyRoute = pathname.match(/^\/api\/jobs\/([^/]+)\/apply$/);
+      if (jobApplyRoute && method === 'POST') {
+        const jobId = decodeURIComponent(jobApplyRoute[1]).trim();
+        if (!jobId || jobId.length > 128) {
+          return sendJson(res, 400, { success: false, error: 'A valid job identifier is required.' });
+        }
+
+        const body = await readJsonBody(req) as Record<string, unknown>;
+        const name = cleanString(body.name, 120, 2);
+        const email = typeof body.email === 'string' ? normalizeEmail(body.email) : null;
+        const note = typeof body.note === 'string' ? body.note.trim().slice(0, 4000) : '';
+        if (!name || !email || !isValidEmail(email)) {
+          return sendJson(res, 400, { success: false, error: 'A valid name and email address are required.' });
+        }
+
+        const token = authToken(req);
+        let session: any = null;
+        if (token) {
+          session = await resolveSession(token);
+          if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+        }
+
+        const application = {
+          id: generateId('app'),
+          jobId,
+          userId: session?.userId,
+          name,
+          email,
+          note,
+          status: 'submitted',
+          createdAt: new Date().toISOString()
+        };
+
+        state.applications.set(application.id, application);
+        await postgresService.query(
+          'INSERT INTO job_applications (id, job_id, user_id, name, email, note, status) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+          [application.id, application.jobId, application.userId, application.name, application.email, application.note, application.status]
+        );
+
+        return sendJson(res, 201, { success: true, application });
+      }
+
+      // 16. General inquiries (support, partners, billing, suggestions)
+      const inquiryKinds: Record<string, string> = {
+        '/api/support/inquiries': 'support',
+        '/api/partners/college-mou': 'partner_college_mou',
+        '/api/partners/job-requirement': 'partner_job_requirement',
+        '/api/partners/demo': 'partner_demo',
+        '/api/billing/pro-request': 'billing_pro_request',
+        '/api/interns/suggestions': 'intern_suggestion'
+      };
+
+      if (inquiryKinds[pathname] && method === 'POST') {
+        const kind = inquiryKinds[pathname];
+        const body = await readJsonBody(req) as Record<string, unknown>;
+
+        const token = authToken(req);
+        let session: any = null;
+        if (kind === 'intern_suggestion') {
+          if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
+          session = await resolveSession(token);
+          if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+        } else if (token) {
+          session = await resolveSession(token);
+          if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+        }
+
+        const name = typeof body.name === 'string' ? cleanString(body.name, 120, 1) : null;
+        const email = typeof body.email === 'string' ? normalizeEmail(body.email) : null;
+        const organization = typeof body.organization === 'string' ? cleanString(body.organization, 200, 1) : null;
+        const message = typeof body.message === 'string' ? body.message.trim().slice(0, 4000) : '';
+        const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 4000) : '';
+        const category = typeof body.category === 'string' ? cleanString(body.category, 120, 1) : null;
+        const suggestion = typeof body.suggestion === 'string' ? body.suggestion.trim().slice(0, 4000) : '';
+
+        if (email && !isValidEmail(email)) {
+          return sendJson(res, 400, { success: false, error: 'A valid email address is required.' });
+        }
+
+        if (kind === 'support' && (!name || !email || !message)) {
+          return sendJson(res, 400, { success: false, error: 'Name, email, and message are required.' });
+        }
+        if (kind.startsWith('partner_') && (!organization || !email || !(notes || message))) {
+          return sendJson(res, 400, { success: false, error: 'Organization, email, and requirements are required.' });
+        }
+        if (kind === 'intern_suggestion' && !suggestion) {
+          return sendJson(res, 400, { success: false, error: 'A suggestion is required.' });
+        }
+
+        const inquiry = {
+          id: generateId('inq'),
+          kind,
+          userId: session?.userId,
+          name: name || session?.name,
+          email: email || session?.email,
+          organization,
+          message: message || notes || suggestion,
+          payload: body,
+          status: 'received',
+          createdAt: new Date().toISOString()
+        };
+
+        state.inquiries.set(inquiry.id, inquiry);
+        await postgresService.query(
+          'INSERT INTO inquiries (id, kind, user_id, name, email, organization, message, payload, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+          [inquiry.id, inquiry.kind, inquiry.userId, inquiry.name, inquiry.email, inquiry.organization, inquiry.message, JSON.stringify(inquiry.payload), inquiry.status]
+        );
+
+        return sendJson(res, 201, { success: true, inquiry: { id: inquiry.id, kind: inquiry.kind, status: inquiry.status } });
+      }
+
+      // 17. Intern requests
+      if (pathname === '/api/requests' && method === 'GET') {
+        const token = authToken(req);
+        if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
+        const session = await resolveSession(token);
+        if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+
+        const internId = session.internId ?? session.intern_id;
+        const rows = session.role === 'admin' || session.role === 'team_lead'
+          ? await postgresService.query('SELECT * FROM requests ORDER BY submitted_at DESC')
+          : internId
+            ? await postgresService.query('SELECT * FROM requests WHERE intern_id = $1 ORDER BY submitted_at DESC', [internId])
+            : [];
+
+        const memory = Array.from(state.requests.values()).filter((request: any) => {
+          if (session.role === 'admin' || session.role === 'team_lead') return true;
+          return internId && request.internId === internId;
+        });
+
+        const byId = new Map<string, any>();
+        for (const request of [...(rows ?? []), ...memory]) {
+          if (request?.id) byId.set(String(request.id), request);
+        }
+
+        const requests = Array.from(byId.values()).map((request: any) => ({
+          id: String(request.id),
+          internId: String(request.internId ?? request.intern_id ?? ''),
+          internName: String(request.internName ?? request.intern_name ?? ''),
+          type: String(request.type ?? ''),
+          reason: String(request.reason ?? ''),
+          status: String(request.status ?? 'pending'),
+          startDate: request.startDate ?? request.start_date,
+          endDate: request.endDate ?? request.end_date,
+          submittedAt: String(request.submittedAt ?? request.submitted_at ?? '')
+        }));
+
+        return sendJson(res, 200, { success: true, requests });
+      }
+
+      if (pathname === '/api/requests' && method === 'POST') {
+        const token = authToken(req);
+        if (!token) return sendJson(res, 401, { success: false, error: 'Unauthorized: No token provided.' });
+        const session = await resolveSession(token);
+        if (!session) return sendJson(res, 401, { success: false, error: 'Invalid or expired session token.' });
+
+        const internId = session.internId ?? session.intern_id;
+        if (!internId) return sendJson(res, 403, { success: false, error: 'This session is not an intern account.' });
+
+        const body = await readJsonBody(req) as Record<string, unknown>;
+        const type = typeof body.type === 'string' ? body.type.trim() : '';
+        const allowedTypes = new Set(['leave', 'dispensation', 'escalation', 'technical']);
+        if (!allowedTypes.has(type)) {
+          return sendJson(res, 400, { success: false, error: 'A valid request type is required.' });
+        }
+
+        const subject = typeof body.subject === 'string' ? body.subject.trim().slice(0, 200) : '';
+        const details = typeof body.details === 'string' ? body.details.trim().slice(0, 4000) : (typeof body.reason === 'string' ? body.reason.trim().slice(0, 4000) : '');
+        const reason = details ? (subject ? `${subject}\n\n${details}` : details) : (subject || 'No details provided.');
+        const startDate = typeof body.startDate === 'string' ? body.startDate.trim() : (typeof body.start_date === 'string' ? body.start_date.trim() : undefined);
+        const endDate = typeof body.endDate === 'string' ? body.endDate.trim() : (typeof body.end_date === 'string' ? body.end_date.trim() : undefined);
+
+        const request = {
+          id: generateId('req'),
+          internId,
+          internName: session.name,
+          type,
+          reason,
+          status: 'pending',
+          startDate,
+          endDate,
+          submittedAt: new Date().toISOString()
+        };
+
+        state.requests.set(request.id, request);
+        await postgresService.query(
+          'INSERT INTO requests (id, intern_id, intern_name, type, reason, status, start_date, end_date) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+          [request.id, request.internId, request.internName, request.type, request.reason, request.status, request.startDate || null, request.endDate || null]
+        );
+
+        return sendJson(res, 201, { success: true, request });
+      }
+
+      // 18. Competitions: read-only catalog
+      if (pathname === '/api/competitions' && method === 'GET') {
+        const rows = await postgresService.query('SELECT * FROM competitions');
+        const memory = Array.from(state.competitions.values());
+        const byId = new Map<string, any>();
+        for (const row of [...(rows ?? []), ...memory]) {
+          if (row?.id) byId.set(String(row.id), row);
+        }
+        return sendJson(res, 200, { success: true, competitions: Array.from(byId.values()) });
+      }
+
+      // 19. Fallback 404
       return sendJson(res, 404, {
         success: false,
         error: `Route ${method} ${pathname} not found.`

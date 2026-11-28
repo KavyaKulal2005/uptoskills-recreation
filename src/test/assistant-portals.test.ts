@@ -29,6 +29,23 @@ describe('assistant portal navigation regressions', () => {
     expect(dashboard).toContain('to="/interns-os/assistant"');
   });
 
+  it('makes both assistants movable, persistent, and resettable', () => {
+    const publicAssistant = source('components/ai/PublicAIAssistant.tsx');
+    const internsAssistant = source('components/ai/InternsOSAIAssistant.tsx');
+
+    for (const assistant of [publicAssistant, internsAssistant]) {
+      expect(assistant).toContain('useDraggableAssistant');
+      expect(assistant).toContain('drag.resetPosition');
+      expect(assistant).toContain('GripVertical');
+      expect(assistant).toContain('aria-label="Move AI assistant"');
+      expect(assistant).toContain('aria-label="Reset assistant position"');
+      expect(assistant).toContain('touch-none');
+    }
+
+    expect(publicAssistant).toContain("scope: 'public'");
+    expect(internsAssistant).toContain("scope: 'interns_os'");
+  });
+
   it('loads the intern portal and both RAG services only when their route or assistant is used', () => {
     const app = source('App.tsx');
     const publicAssistant = source('components/ai/PublicAIAssistant.tsx');
