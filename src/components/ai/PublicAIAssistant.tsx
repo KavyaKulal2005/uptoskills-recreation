@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Bot,
   X,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { aiProvider } from '../../services/aiProvider';
 import { useDraggableAssistant } from '../../hooks/useDraggableAssistant';
+import { isAssistantProgressiveRevealEnabled } from '../../services/assistantReveal';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeMarkdownRenderer } from './SafeMarkdownRenderer';
@@ -27,6 +28,9 @@ interface Message {
   id: string;
   sender: 'user' | 'assistant';
   text: string;
+  fullText?: string;
+  revealedText?: string;
+  isRevealing?: boolean;
   responseMeta?: RagResponse;
   timestamp: string;
   failedPrompt?: string;
@@ -51,6 +55,8 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const drag = useDraggableAssistant({ scope: 'public' });
+  const revealTimers = useRef<Map<string, number>>(new Map());
+  const progressiveRevealEnabled = isAssistantProgressiveRevealEnabled();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,6 +86,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
 
   const handleReset = () => {
     abortControllerRef.current?.abort();
+    cancelReveal();
     setIsTyping(false);
     setMessages([
       {
@@ -95,6 +102,12 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   const handleStop = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    cancelReveal();
+    setMessages(prev => prev.map(message =>
+      message.isRevealing
+        ? { ...message, revealedText: message.fullText ?? message.text, isRevealing: false }
+        : message
+    ));
     setIsTyping(false);
   };
 
@@ -103,6 +116,51 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1800);
   };
+
+  const cancelReveal = useCallback((messageId?: string) => {
+    if (messageId) {
+      const timer = revealTimers.current.get(messageId);
+      if (timer) window.clearTimeout(timer);
+      revealTimers.current.delete(messageId);
+    } else {
+      revealTimers.current.forEach(timer => window.clearTimeout(timer));
+      revealTimers.current.clear();
+    }
+  }, []);
+
+  const revealMessage = useCallback((messageId: string, fullText: string) => {
+    if (!progressiveRevealEnabled) {
+      setMessages(prev => prev.map(message =>
+        message.id === messageId
+          ? { ...message, revealedText: fullText, isRevealing: false }
+          : message
+      ));
+      return;
+    }
+
+    const chunkSize = fullText.length > 1200 ? 14 : 7;
+    const delay = 18;
+    let index = 0;
+
+    const step = () => {
+      index = Math.min(fullText.length, index + chunkSize);
+      const done = index >= fullText.length;
+      setMessages(prev => prev.map(message =>
+        message.id === messageId
+          ? { ...message, revealedText: fullText.slice(0, index), isRevealing: !done }
+          : message
+      ));
+
+      if (!done) {
+        const timer = window.setTimeout(step, delay);
+        revealTimers.current.set(messageId, timer);
+      } else {
+        revealTimers.current.delete(messageId);
+      }
+    };
+
+    step();
+  }, [progressiveRevealEnabled]);
 
   const submitQuery = async (queryText: string) => {
     const query = queryText.trim();
@@ -130,14 +188,21 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     try {
       const { publicRagService } = await import('../../services/publicRagService');
       const ragResult = await publicRagService.queryAsync(query, currentHistory, { signal: controller.signal });
+      const assistantId = String(Date.now() + 1);
       const assistantMsg: Message = {
-        id: String(Date.now() + 1),
+        id: assistantId,
         sender: 'assistant',
         text: ragResult.answer,
+        fullText: ragResult.answer,
+        revealedText: progressiveRevealEnabled ? '' : ragResult.answer,
+        isRevealing: progressiveRevealEnabled,
         responseMeta: ragResult,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, assistantMsg]);
+      if (progressiveRevealEnabled) {
+        revealMessage(assistantId, ragResult.answer);
+      }
     } catch (err) {
       if (controller.signal.aborted) {
         setMessages(prev => [...prev, {
@@ -285,7 +350,10 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                       : 'bg-[#1e293b] text-gray-200 border border-gray-700/80 rounded-bl-none shadow-md'
                   }`}
                 >
-                  <SafeMarkdownRenderer content={msg.text} />
+                  <SafeMarkdownRenderer content={msg.revealedText ?? msg.text} />
+                  {msg.isRevealing && (
+                    <span className="ai-reveal-cursor" aria-hidden="true"></span>
+                  )}
 
                   {msg.sender === 'assistant' && msg.id !== 'welcome' && (
                     <div className="mt-2 pt-1.5 border-t border-gray-700/50 flex flex-wrap items-center justify-between gap-2 text-[10px] text-gray-400">
@@ -302,6 +370,23 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                           >
                             <RefreshCw className="w-3 h-3" aria-hidden="true" />
                             <span>Retry</span>
+                          </button>
+                        )}
+                        {msg.isRevealing && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              cancelReveal(msg.id);
+                              setMessages(prev => prev.map(message =>
+                                message.id === msg.id
+                                  ? { ...message, revealedText: message.fullText ?? message.text, isRevealing: false }
+                                  : message
+                              ));
+                            }}
+                            aria-label="Show full response"
+                            className="inline-flex items-center gap-1 text-blue-300 hover:text-blue-200"
+                          >
+                            <span>Skip</span>
                           </button>
                         )}
                         <button

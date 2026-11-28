@@ -404,3 +404,25 @@ html.light .bg-blue-950\/80 {
     animation: none !important;
   }
 }
+/* Progressive reveal cursor for completed assistant responses */
+@keyframes ai-reveal-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.ai-reveal-cursor {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  margin-left: 0.15rem;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: ai-reveal-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-reveal-cursor {
+    animation: none;
+    opacity: 0.75;
+  }
+}
