@@ -43,10 +43,10 @@ export const InternsAttendancePage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-            <CalendarCheck className="w-6 h-6 text-teal-400 shrink-0" />
+          <h1 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <CalendarCheck className="w-6 h-6 text-teal-400 shrink-0" aria-hidden="true" />
             <span>Attendance & Daily Logs</span>
-          </h2>
+          </h1>
           <p className="text-xs text-gray-400 mt-1">
             Minimum 85% attendance required for internship completion credentialing.
           </p>
@@ -112,19 +112,20 @@ export const InternsAttendancePage: React.FC = () => {
         ) : (
           <form onSubmit={handleLeaveSubmit} className="space-y-4 text-xs">
             <div>
-              <label className="block text-gray-300 font-semibold mb-1">Leave Date</label>
-              <input type="date" required value={leaveDate} onChange={e => setLeaveDate(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none" />
+              <label htmlFor="leave-date-input" className="block text-gray-300 font-semibold mb-1">Leave Date</label>
+              <input id="leave-date-input" type="date" required value={leaveDate} onChange={e => setLeaveDate(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-orange-500" />
             </div>
             {requestError && <p role="alert" className="text-red-300">{requestError}</p>}
             <div>
-              <label className="block text-gray-300 font-semibold mb-1">Reason for Leave</label>
+              <label htmlFor="leave-reason-input" className="block text-gray-300 font-semibold mb-1">Reason for Leave</label>
               <textarea
+                id="leave-reason-input"
                 required
                 rows={3}
                 placeholder="College exams, family emergency, etc."
                 value={leaveReason}
                 onChange={e => setLeaveReason(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none resize-none"
+                className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none resize-none focus:border-orange-500"
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">

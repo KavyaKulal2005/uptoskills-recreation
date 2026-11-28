@@ -78,7 +78,7 @@ export const JobFlowPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px]">
         {/* Hero Section */}
         <section className="py-16 md:py-24 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800 text-center">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

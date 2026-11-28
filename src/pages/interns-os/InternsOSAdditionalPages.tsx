@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   Video,
   Calendar,
@@ -20,6 +20,8 @@ import {
   Lock
 } from 'lucide-react';
 import { Button, getButtonClasses } from '../../components/common/Button';
+import { Modal } from '../../components/common/Modal';
+import { apiClient } from '../../services/apiClient';
 
 // ==========================================
 // 1. IOS-30: Cohort Meetings (/interns-os/meetings)
@@ -219,61 +221,55 @@ export const InternsRequestsPage: React.FC = () => {
         ))}
       </div>
 
-      {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-[#1f2937] border border-gray-700 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-700">
-              <h3 className="text-base font-bold text-white">Create New Request</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white text-sm">✕</button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1">Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
-                >
-                  <option>Leave of Absence</option>
-                  <option>Mentor Pairing</option>
-                  <option>Certificate Reissue</option>
-                  <option>Technical Equipment</option>
-                  <option>General Support</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1">Subject / Summary</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Leave request for 24-26 Nov for college exams"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1">Details & Supporting Notes</label>
-                <textarea
-                  rows={3}
-                  placeholder="Provide any relevant context for the reviewer..."
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="dark" size="sm" onClick={() => setShowModal(false)}>Cancel</Button>
-                <Button type="submit" variant="primary-orange" size="sm">Submit Request</Button>
-              </div>
-            </form>
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Create New Request" maxWidth="md">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="req-category" className="block text-xs font-bold text-gray-300 mb-1">Category</label>
+            <select
+              id="req-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none focus:border-orange-500"
+            >
+              <option>Leave of Absence</option>
+              <option>Mentor Pairing</option>
+              <option>Certificate Reissue</option>
+              <option>Technical Equipment</option>
+              <option>General Support</option>
+            </select>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="req-subject" className="block text-xs font-bold text-gray-300 mb-1">Subject / Summary</label>
+            <input
+              id="req-subject"
+              type="text"
+              required
+              placeholder="e.g. Leave request for 24-26 Nov for college exams"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none focus:border-orange-500"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="req-details" className="block text-xs font-bold text-gray-300 mb-1">Details & Supporting Notes</label>
+            <textarea
+              id="req-details"
+              rows={3}
+              placeholder="Provide any relevant context for the reviewer..."
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none focus:border-orange-500"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="dark" size="sm" onClick={() => setShowModal(false)}>Cancel</Button>
+            <Button type="submit" variant="primary-orange" size="sm">Submit Request</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
@@ -348,29 +344,31 @@ export const InternsNotificationsPage: React.FC = () => {
 
       <div className="space-y-3">
         {notifications.map((n) => (
-          <div
+          <button
+            type="button"
             key={n.id}
             onClick={() => toggleRead(n.id)}
-            className={`p-4 rounded-xl border transition-all cursor-pointer ${
+            aria-pressed={!n.read}
+            className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer ${
               !n.read ? 'bg-[#1f2937] border-orange-500/40 shadow-sm' : 'bg-[#1f2937]/60 border-gray-800'
             }`}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className={`p-2 rounded-lg mt-0.5 ${!n.read ? 'bg-orange-500/20 text-orange-400' : 'bg-gray-800 text-gray-400'}`}>
-                  <Bell className="w-4 h-4" />
+                  <Bell className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-white">{n.title}</span>
-                    {!n.read && <span className="w-2 h-2 rounded-full bg-orange-500" />}
+                    {!n.read && <span className="w-2 h-2 rounded-full bg-orange-500" aria-label="Unread" />}
                   </div>
                   <p className="text-xs text-gray-300 mt-1">{n.desc}</p>
                   <span className="text-[10px] text-gray-400 mt-2 block">{n.time} • {n.category}</span>
                 </div>
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>
@@ -639,30 +637,61 @@ export const InternsDiscussionsPage: React.FC = () => {
 // 7. IOS-06: Suggestions (/interns-os/suggestions)
 // ==========================================
 export const InternsSuggestionsPage: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
+  const [category, setCategory] = useState('Curriculum & Task Materials');
   const [suggestion, setSuggestion] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!suggestion.trim() || submitting) return;
+    setError('');
+    setSubmitting(true);
+    const res = await apiClient.submitInquiry('/api/interns/suggestions', {
+      category,
+      suggestion: suggestion.trim()
+    });
+    setSubmitting(false);
+    if (!res.success) {
+      setError(res.error || 'Could not submit suggestion.');
+      return;
+    }
+    setSubmitted(true);
+  };
 
   return (
     <div className="max-w-2xl space-y-6">
       <div className="pb-4 border-b border-gray-800">
-        <h2 className="text-xl md:text-2xl font-extrabold text-white">Suggestions & Feedback Box</h2>
+        <h1 className="text-xl md:text-2xl font-extrabold text-white">Suggestions & Feedback Box</h1>
         <p className="text-xs md:text-sm text-gray-400">Help us improve the workforce platform and internship experience.</p>
       </div>
 
       {submitted ? (
-        <div className="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-800 text-center space-y-3">
-          <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-          <h3 className="text-base font-bold text-white">Thank You for Your Feedback!</h3>
+        <div role="status" className="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-800 text-center space-y-3">
+          <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" aria-hidden="true" />
+          <h2 className="text-base font-bold text-white">Thank You for Your Feedback!</h2>
           <p className="text-xs text-gray-300">Your suggestion has been logged for our curriculum and operations team review.</p>
           <Button variant="dark" size="sm" onClick={() => { setSubmitted(false); setSuggestion(''); }}>
             Submit Another Suggestion
           </Button>
         </div>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); if (suggestion.trim()) setSubmitted(true); }} className="space-y-4">
+        <form onSubmit={handleFeedback} className="space-y-4">
+          {error && (
+            <div role="alert" className="p-3 rounded-xl bg-red-950/80 border border-red-700 text-red-200 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1">Feedback Category</label>
-            <select className="w-full px-3 py-2 rounded-xl bg-[#1f2937] border border-gray-700 text-xs text-white outline-none">
+            <label htmlFor="suggestion-category" className="block text-xs font-bold text-gray-300 mb-1">Feedback Category</label>
+            <select
+              id="suggestion-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-[#1f2937] border border-gray-700 text-xs text-white outline-none focus:border-orange-500"
+            >
               <option>Curriculum & Task Materials</option>
               <option>Platform Tools & Dashboard</option>
               <option>Mentorship & Review Timing</option>
@@ -672,19 +701,20 @@ export const InternsSuggestionsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1">Your Detailed Suggestion</label>
+            <label htmlFor="suggestion-body" className="block text-xs font-bold text-gray-300 mb-1">Your Detailed Suggestion</label>
             <textarea
+              id="suggestion-body"
               required
               rows={5}
               value={suggestion}
               onChange={(e) => setSuggestion(e.target.value)}
               placeholder="Share your thoughts, pain points, or ideas for platform improvements..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1f2937] border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1f2937] border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-orange-500"
             />
           </div>
 
-          <Button type="submit" variant="primary-orange" size="md">
-            Submit Feedback
+          <Button type="submit" variant="primary-orange" size="md" disabled={submitting}>
+            {submitting ? 'Submitting...' : 'Submit Feedback'}
           </Button>
         </form>
       )}
@@ -782,42 +812,66 @@ export const InternsOpportunitiesPage: React.FC = () => {
 // ==========================================
 export const InternsForgotPasswordPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [email, setEmail] = useState('');
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setError('');
+    setLoading(true);
+    const res = await apiClient.forgotPassword(email);
+    setLoading(false);
+    if (!res.success) {
+      setError(res.error || 'Could not request password reset.');
+      return;
+    }
+    setSubmitted(true);
+  };
 
   return (
     <div className="max-w-md mx-auto py-12 space-y-6">
       <div className="text-center space-y-2">
         <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 mx-auto">
-          <KeyRound className="w-6 h-6" />
+          <KeyRound className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h2 className="text-2xl font-black text-white">Forgot Password</h2>
-        <p className="text-xs text-gray-400">Enter your registered intern email to receive a password reset link.</p>
+        <h1 className="text-2xl font-black text-white">Forgot Password</h1>
+        <p className="text-xs text-gray-400">Enter your registered email to request password reset instructions.</p>
       </div>
 
       {submitted ? (
-        <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
-          <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-          <h4 className="text-sm font-bold text-white">Reset Link Sent</h4>
-          <p className="text-xs text-gray-300">If an account exists for {email}, a password reset link has been dispatched.</p>
+        <div role="status" className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
+          <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-white">Reset Request Accepted</h2>
+          <p className="text-xs text-gray-300">If an account exists for {email}, password reset instructions have been dispatched.</p>
           <Link to="/login" className={getButtonClasses({ variant: 'primary-blue', size: 'sm' })}>
             Return to Login
           </Link>
         </div>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); if (email) setSubmitted(true); }} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+        <form onSubmit={handleForgotSubmit} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          {error && (
+            <div role="alert" className="p-3 rounded-lg bg-red-950/80 border border-red-700 text-red-200 text-xs flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1">Intern Email Address</label>
+            <label htmlFor="forgot-email" className="block text-xs font-bold text-gray-300 mb-1">Registered Email Address</label>
             <input
+              id="forgot-email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="intern@uptoskills.com"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+              placeholder="name@college.edu"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-orange-500"
             />
           </div>
-          <Button type="submit" variant="primary-orange" size="md" className="w-full">
-            Send Reset Instructions
+          <Button type="submit" variant="primary-orange" size="md" className="w-full" disabled={loading}>
+            {loading ? 'Sending Request...' : 'Send Reset Instructions'}
           </Button>
           <div className="text-center pt-2">
             <Link to="/login" className="text-xs text-gray-400 hover:text-white">Back to Login</Link>
@@ -832,20 +886,36 @@ export const InternsForgotPasswordPage: React.FC = () => {
 // 12. IOS-04: Reset Password (/interns-os/reset-password)
 // ==========================================
 export const InternsResetPasswordPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const resetToken = searchParams.get('token') ?? '';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
-  const handleReset = (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
+    if (!resetToken) {
+      setError('A valid password reset token is required in the URL (?token=...).');
+      return;
+    }
     if (password.length < 6) {
       setError('Password must be at least 6 characters long.');
       return;
     }
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
+      return;
+    }
+
+    setLoading(true);
+    const res = await apiClient.resetPassword(resetToken, password);
+    setLoading(false);
+    if (!res.success) {
+      setError(res.error || 'Could not reset password.');
       return;
     }
     setSuccess(true);
@@ -855,26 +925,31 @@ export const InternsResetPasswordPage: React.FC = () => {
     <div className="max-w-md mx-auto py-12 space-y-6">
       <div className="text-center space-y-2">
         <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mx-auto">
-          <Lock className="w-6 h-6" />
+          <Lock className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h2 className="text-2xl font-black text-white">Reset Password</h2>
-        <p className="text-xs text-gray-400">Choose a secure password for your Interns OS account.</p>
+        <h1 className="text-2xl font-black text-white">Reset Password</h1>
+        <p className="text-xs text-gray-400">Choose a new secure password for your UpToSkills account.</p>
       </div>
 
       {success ? (
-        <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
-          <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-          <h4 className="text-sm font-bold text-white">Password Updated</h4>
-          <p className="text-xs text-gray-300">Your password update has been recorded in this prototype session. You can now log in.</p>
+        <div role="status" className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
+          <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-white">Password Updated</h2>
+          <p className="text-xs text-gray-300">Your password has been updated. You can now sign in with your new password.</p>
           <Link to="/login" className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-3 py-1.5 text-xs font-medium text-white shadow-md">
             Go to Login
           </Link>
         </div>
       ) : (
         <form onSubmit={handleReset} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          {!resetToken && (
+            <div role="status" className="p-2.5 rounded-lg bg-amber-950/70 border border-amber-700 text-amber-200 text-xs">
+              Missing reset token in URL. Open the reset link sent to your email address.
+            </div>
+          )}
           {error && (
             <div role="alert" className="p-2.5 rounded-lg bg-red-950/80 border border-red-700 text-red-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -885,10 +960,11 @@ export const InternsResetPasswordPage: React.FC = () => {
               type="password"
               required
               minLength={6}
+              autoComplete="new-password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
             />
           </div>
           <div>
@@ -898,14 +974,15 @@ export const InternsResetPasswordPage: React.FC = () => {
               type="password"
               required
               minLength={6}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
               placeholder="Repeat password"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
             />
           </div>
-          <Button type="submit" variant="primary-blue" size="md" className="w-full">
-            Save New Password
+          <Button type="submit" variant="primary-blue" size="md" className="w-full" disabled={loading}>
+            {loading ? 'Updating Password...' : 'Save New Password'}
           </Button>
         </form>
       )}
@@ -917,18 +994,59 @@ export const InternsResetPasswordPage: React.FC = () => {
 // 13. IOS-47: Verify Email (/interns-os/verify-email)
 // ==========================================
 export const InternsVerifyEmailPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const verificationToken = searchParams.get('token') ?? '';
+  const [status, setStatus] = useState<'idle' | 'verifying' | 'verified' | 'error'>(
+    verificationToken ? 'verifying' : 'error'
+  );
+  const [errorMessage, setErrorMessage] = useState(
+    verificationToken ? '' : 'No verification token found in the URL. Open the link from your verification email.'
+  );
+
+  useEffect(() => {
+    if (!verificationToken) return;
+    let active = true;
+    setStatus('verifying');
+    apiClient.verifyEmail(verificationToken).then(res => {
+      if (!active) return;
+      if (res.success) {
+        setStatus('verified');
+      } else {
+        setStatus('error');
+        setErrorMessage(res.error || 'Email verification failed.');
+      }
+    });
+    return () => { active = false; };
+  }, [verificationToken]);
+
   return (
     <div className="max-w-md mx-auto py-12 text-center space-y-4">
-      <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
-        <Mail className="w-6 h-6" />
+      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto border ${
+        status === 'verified'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+          : status === 'error'
+            ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+            : 'bg-blue-500/10 border-blue-500/30 text-blue-400'
+      }`}>
+        <Mail className="w-6 h-6" aria-hidden="true" />
       </div>
-      <h2 className="text-2xl font-black text-white">Email Verification</h2>
-      <p className="text-xs md:text-sm text-gray-300">
-        Your email address has been verified for the UpToSkills 2026 Intern Workforce Platform.
-      </p>
+      <h1 className="text-2xl font-black text-white">Email Verification</h1>
+      {status === 'verifying' && (
+        <p role="status" className="text-xs md:text-sm text-gray-300">Verifying your email token with the backend server...</p>
+      )}
+      {status === 'verified' && (
+        <p role="status" className="text-xs md:text-sm text-emerald-300">
+          Your email address has been verified for the UpToSkills 2026 platform.
+        </p>
+      )}
+      {status === 'error' && (
+        <p role="alert" className="text-xs md:text-sm text-amber-300">
+          {errorMessage}
+        </p>
+      )}
       <div className="pt-4">
-        <Link to="/interns-os/dashboard" className={getButtonClasses({ variant: 'primary-orange', size: 'md' })}>
-          Proceed to Dashboard
+        <Link to="/login" className={getButtonClasses({ variant: 'primary-orange', size: 'md' })}>
+          Proceed to Sign In
         </Link>
       </div>
     </div>

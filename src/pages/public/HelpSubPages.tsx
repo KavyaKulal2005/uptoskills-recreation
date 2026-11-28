@@ -137,7 +137,7 @@ export const HelpSearchPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-5xl mx-auto px-4 pt-24 pb-12 w-full">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-5xl mx-auto px-4 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>
@@ -231,7 +231,7 @@ export const HelpGuidesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>
@@ -328,7 +328,7 @@ export const HelpFaqsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-4xl mx-auto px-4 pt-24 pb-12 w-full">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-4xl mx-auto px-4 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>

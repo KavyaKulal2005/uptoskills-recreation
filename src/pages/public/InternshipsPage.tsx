@@ -28,7 +28,7 @@ export const InternshipsPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px]">
         {/* Top Banner Linking to Interns OS */}
         <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 py-2.5 px-4 text-center text-xs sm:text-sm font-semibold text-white flex items-center justify-center gap-1.5 shadow-md">
           <span>Already an intern?</span>

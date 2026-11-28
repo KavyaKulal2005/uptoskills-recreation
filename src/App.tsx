@@ -1,16 +1,29 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
 import { RouteTitleSync } from './hooks/usePageTitle';
 import { LoadingFallback } from './components/common/LoadingFallback';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+
+// Resilient dynamic import helper for chunk hash rotation across deployments
+function retryChunk<T>(factory: () => Promise<T>, retriesLeft = 1): Promise<T> {
+  return factory().catch((error) => {
+    if (retriesLeft <= 0) throw error;
+    return new Promise<T>((resolve, reject) => {
+      setTimeout(() => {
+        retryChunk(factory, retriesLeft - 1).then(resolve, reject);
+      }, 300);
+    });
+  });
+}
 
 // Helper for code-splitting named exports
 function lazyNamed<T extends Record<string, any>>(
   factory: () => Promise<T>,
   name: keyof T
 ) {
-  return React.lazy(() => factory().then((mod) => ({ default: mod[name] })));
+  return React.lazy(() => retryChunk(factory).then((mod) => ({ default: mod[name] })));
 }
 
 const InternsOSAccessRoute: React.FC = () => {
@@ -126,11 +139,12 @@ const InternsStaffRestrictedPage = lazyNamed(() => import('./pages/interns-os/In
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        {/* Synchronizes canonical document.title across all SPA route transitions */}
-        <RouteTitleSync />
+      <AuthProvider>
+        <BrowserRouter>
+          {/* Synchronizes canonical document.title across all SPA route transitions */}
+          <RouteTitleSync />
 
-        <Suspense fallback={<LoadingFallback />}>
+          <Suspense fallback={<LoadingFallback />}>
           <Routes>
             {/* ============================================================= */}
             {/* 1. Public Website Core Routes (All 45 Static Routes)          */}
@@ -394,6 +408,7 @@ export const App: React.FC = () => {
           </Routes>
         </Suspense>
       </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
   );
 };

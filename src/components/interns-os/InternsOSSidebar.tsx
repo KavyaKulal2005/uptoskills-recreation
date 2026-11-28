@@ -23,7 +23,7 @@ import {
   Video
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
-import { authSessionService } from '../../services/authSessionService';
+import { useAuthSession } from '../../context/AuthContext';
 
 interface InternsOSSidebarProps {
   onNavigate?: () => void;
@@ -32,7 +32,8 @@ interface InternsOSSidebarProps {
 export const InternsOSSidebar: React.FC<InternsOSSidebarProps> = ({ onNavigate }) => {
   const [socialOpen, setSocialOpen] = useState(true);
   const [peopleOpen, setPeopleOpen] = useState(false);
-  const session = authSessionService.getSession();
+  const { session } = useAuthSession();
+  const displayName = session?.name ?? 'Intern';
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -124,10 +125,10 @@ export const InternsOSSidebar: React.FC<InternsOSSidebarProps> = ({ onNavigate }
       <div className="shrink-0 border-t border-[#292d32] p-2.5">
         <div className="flex items-center gap-2 rounded-md border border-[#30343a] bg-[#101010] p-2">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#202020] text-xs font-bold text-teal-300">
-            {session.name.trim().charAt(0).toUpperCase() || 'I'}
+            {displayName.trim().charAt(0).toUpperCase() || 'I'}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold text-white">{session.name}</div>
+            <div className="truncate text-xs font-semibold text-white">{displayName}</div>
             <div className="text-[10px] text-gray-400">Intern</div>
           </div>
           <button onClick={handleLogout} aria-label="Log out" title="Log out" className="rounded p-2 text-gray-400 hover:bg-[#222] hover:text-red-300">

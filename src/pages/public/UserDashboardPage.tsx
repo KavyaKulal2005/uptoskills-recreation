@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { db } from '../../services/databaseService';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuthSession } from '../../context/AuthContext';
 import { apiClient } from '../../services/apiClient';
 import { SAMPLE_JOBS } from '../../data/mockData';
 import { BrandLogo } from '../../components/common/BrandLogo';
@@ -41,7 +42,7 @@ export const UserDashboardPage: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const session = useMemo(() => db.getActiveSession(), []);
+  const { session } = useAuthSession();
   // ProtectedRoute ensures session is not null by the time this renders,
   // but we keep a safe fallback shape for type-safety
   const user = session ?? {
@@ -321,7 +322,7 @@ export const UserDashboardPage: React.FC = () => {
         </aside>
 
         {/* ================= COLUMN 2: CENTER MAIN CONTENT ================= */}
-        <main className="flex-1 p-4 lg:p-8 overflow-y-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 overflow-y-auto">
           <section aria-labelledby="assistant-portals-heading" className="mb-6 rounded-2xl border border-gray-800 bg-gray-900/70 p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>

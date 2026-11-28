@@ -9,7 +9,7 @@ export const NotFoundPage: React.FC<{ isUnknownProtected?: boolean }> = ({ isUnk
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] flex items-center justify-center p-4 py-20 text-center">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] flex items-center justify-center p-4 py-20 text-center">
         <div className="max-w-md mx-auto space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-gray-800 border border-gray-700 flex items-center justify-center text-orange-400 mx-auto shadow-xl">
             {isUnknownProtected ? <ShieldAlert className="w-8 h-8 text-amber-400" /> : <HelpCircle className="w-8 h-8" />}

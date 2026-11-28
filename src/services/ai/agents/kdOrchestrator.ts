@@ -259,7 +259,8 @@ export class KDOrchestrator {
   public async query(
     userQuery: string,
     history: ConversationMessage[] = [],
-    contextMode: 'public' | 'interns_os' = 'public'
+    contextMode: 'public' | 'interns_os' = 'public',
+    options: { signal?: AbortSignal } = {}
   ): Promise<RagResponse> {
     const trimmed = userQuery.trim();
     if (!trimmed) {
@@ -287,7 +288,8 @@ export class KDOrchestrator {
       const gateway = await aiProvider.chat({
         assistant: contextMode,
         messages: this.buildGatewayMessages(history, trimmed),
-        evidence
+        evidence,
+        signal: options.signal
       });
 
       if (gateway) {
@@ -322,7 +324,8 @@ export class KDOrchestrator {
       const gateway = await aiProvider.chat({
         assistant: 'public',
         messages: this.buildGatewayMessages(history, trimmed),
-        evidence: []
+        evidence: [],
+        signal: options.signal
       });
 
       if (gateway) {
@@ -368,7 +371,9 @@ export class KDOrchestrator {
       ...response,
       provider: gateway.provider,
       model: gateway.model,
-      fallbackUsed: gateway.fallbackUsed
+      fallbackUsed: gateway.fallbackUsed,
+      usage: gateway.usage,
+      latencyMs: gateway.latencyMs
     });
   }
 

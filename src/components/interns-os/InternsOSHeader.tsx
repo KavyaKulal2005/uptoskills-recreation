@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, ExternalLink, Home, LogOut, Menu, MessageSquare, Moon, Search, Sun } from 'lucide-react';
-import { authSessionService } from '../../services/authSessionService';
+import { useAuthSession } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 
 interface InternsOSHeaderProps {
@@ -30,12 +30,13 @@ const titleForPath = (pathname: string): string => {
 };
 
 export const InternsOSHeader: React.FC<InternsOSHeaderProps> = ({ title, onMenuToggle }) => {
-  const session = authSessionService.getSession();
+  const { session } = useAuthSession();
   const navigate = useNavigate();
   const location = useLocation();
   const [showNotifications, setShowNotifications] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const heading = title ?? titleForPath(location.pathname);
+  const displayName = session?.name ?? 'Intern';
 
   const handleLogout = async () => {
     const { apiClient } = await import('../../services/apiClient');
@@ -50,9 +51,9 @@ export const InternsOSHeader: React.FC<InternsOSHeaderProps> = ({ title, onMenuT
           <Menu className="h-5 w-5" />
         </button>
         <Link to="/" className="hidden items-center gap-1.5 rounded border border-[#30343a] px-3 py-2 text-xs font-semibold text-gray-200 hover:bg-[#161616] sm:inline-flex">
-          <Home className="h-3.5 w-3.5 text-teal-300" /> Homepage
+          <Home className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" /> Homepage
         </Link>
-        <h1 className="truncate text-base font-bold text-white sm:ml-1 sm:text-lg">{heading}</h1>
+        <span className="truncate text-base font-bold text-white sm:ml-1 sm:text-lg">{heading}</span>
       </div>
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
@@ -80,9 +81,9 @@ export const InternsOSHeader: React.FC<InternsOSHeaderProps> = ({ title, onMenuT
         </button>
         <div className="hidden items-center gap-2 border-l border-[#30343a] pl-2 sm:flex">
           <span className="flex h-8 w-8 items-center justify-center rounded-full border border-teal-500/40 bg-[#171717] text-xs font-bold text-teal-200">
-            {session.name.trim().charAt(0).toUpperCase() || 'I'}
+            {displayName.trim().charAt(0).toUpperCase() || 'I'}
           </span>
-          <span className="hidden max-w-28 truncate text-xs font-semibold text-white xl:block">{session.name}</span>
+          <span className="hidden max-w-28 truncate text-xs font-semibold text-white xl:block">{displayName}</span>
         </div>
         <button type="button" onClick={handleLogout} aria-label="Log out" title="Log out" className="rounded p-2 text-gray-400 hover:bg-[#1a1a1a] hover:text-red-300">
           <LogOut className="h-4 w-4" />

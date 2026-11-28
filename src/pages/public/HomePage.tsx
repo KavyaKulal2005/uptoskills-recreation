@@ -23,14 +23,14 @@ import { InteractiveAssessment } from '../../components/public/InteractiveAssess
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
 import { getButtonClasses } from '../../components/common/Button';
 import { SAMPLE_JOBS } from '../../data/mockData';
-import { db } from '../../services/databaseService';
+import { useAuthSession } from '../../context/AuthContext';
 
 export const HomePage: React.FC = () => {
   const [jobFilter, setJobFilter] = useState<'All' | 'Job' | 'Internship'>('All');
   const [aiActiveTab, setAiActiveTab] = useState<'interview' | 'assessment'>('interview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const session = db.getActiveSession();
+  const { session } = useAuthSession();
   const isLoggedIn = Boolean(session && session.role !== 'guest');
 
   const filteredJobs = SAMPLE_JOBS.filter(job => {
@@ -41,10 +41,10 @@ export const HomePage: React.FC = () => {
   const railItems = [
     { label: 'Home', icon: Home, to: '/', active: true },
     { label: 'Leagues', icon: Trophy, to: '/leagues' },
-    { label: 'Jobs & Internships', icon: Briefcase, to: '/intern-with-uptoskills' },
+    { label: 'Jobs', icon: Briefcase, to: '/intern-with-uptoskills' },
     { label: 'Compete', icon: Calendar, to: '/events' },
     { label: 'Discover', icon: Compass, to: '/blog' },
-    { label: 'Our Products', icon: Rocket, to: '/ai-interview' },
+    { label: 'Products', icon: Rocket, to: '/ai-interview' },
     { label: 'Support', icon: Headphones, to: '/support' }
   ];
 
@@ -61,6 +61,9 @@ export const HomePage: React.FC = () => {
         >
           {/* Collapse Toggle */}
           <button
+            type="button"
+            aria-label={sidebarCollapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+            aria-expanded={!sidebarCollapsed}
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-gray-800 mb-4 transition-colors"
             title="Toggle Sidebar"
@@ -96,7 +99,7 @@ export const HomePage: React.FC = () => {
         </aside>
 
         {/* ================= MAIN CONTENT AREA ================= */}
-        <main className="flex-1 min-w-0">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0">
           {/* ================= HERO SECTION (Matching Screenshot 1 & 3) ================= */}
           <section className="relative overflow-hidden py-12 lg:py-20 border-b border-gray-800/80 px-4 sm:px-6 lg:px-8">
             {/* Background Glows */}
@@ -163,9 +166,9 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Right Column: Hero Collage Visual (Matching Screenshot 1 & 3) */}
-              <div className="lg:col-span-5 relative flex justify-center">
-                <div className="relative w-full max-w-[480px]">
+              {/* Right Column: Hero Collage Visual */}
+              <div className="lg:col-span-5 relative flex justify-center pt-4 pb-4 sm:px-2">
+                <div className="relative w-full max-w-[460px] space-y-3">
                   {/* Laptop Mockup */}
                   <div className="rounded-2xl bg-gradient-to-b from-gray-800 to-gray-950 p-3 shadow-2xl border border-gray-700/80">
                     <div className="rounded-xl bg-[#090d16] p-3 text-left">
@@ -191,41 +194,42 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Floating Card: UPTOHACKS 2026 */}
-                  <div className="absolute -top-6 -right-4 p-3 rounded-2xl bg-gradient-to-br from-purple-900/90 via-indigo-900/90 to-black border border-purple-500/40 shadow-xl w-44 text-left animate-in fade-in">
-                    <div className="text-[10px] text-purple-300 font-extrabold uppercase tracking-wider mb-1">UPTOHACKS 2026</div>
-                    <div className="text-xs font-bold text-white leading-tight mb-2">All Night Hackathon</div>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-gray-950">
-                      Register Now
-                    </span>
+                  {/* Highlight Cards Row — Non-overlapping responsive layout */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-900/90 via-indigo-900/90 to-black border border-purple-500/40 shadow-xl text-left">
+                      <div className="text-[10px] text-purple-300 font-extrabold uppercase tracking-wider mb-0.5">UPTOHACKS 2026</div>
+                      <div className="text-xs font-bold text-white leading-tight mb-2">All Night Hackathon</div>
+                      <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-gray-950">
+                        Register Now
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-2xl bg-gray-900/95 border border-gray-700 shadow-xl text-left">
+                      <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                        <span>Jobs For You</span>
+                        <Briefcase className="w-3 h-3 text-blue-400" aria-hidden="true" />
+                      </div>
+                      <div className="space-y-1 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-white font-medium truncate">Frontend Developer</span>
+                          <span className="text-blue-400 text-[10px] shrink-0">Apply</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-white font-medium truncate">React Native Dev</span>
+                          <span className="text-blue-400 text-[10px] shrink-0">Apply</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Floating Card: Jobs For You */}
-                  <div className="absolute -bottom-6 -right-4 p-3 rounded-2xl bg-gray-900/95 border border-gray-700 shadow-xl w-48 text-left">
-                    <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                      <span>Jobs For You</span>
-                      <Briefcase className="w-3 h-3 text-blue-400" />
-                    </div>
-                    <div className="space-y-1.5 text-[11px]">
-                      <div className="flex items-center justify-between">
-                        <span className="text-white font-medium truncate">Frontend Developer</span>
-                        <span className="text-blue-400 text-[10px]">Apply</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-white font-medium truncate">React Native Dev</span>
-                        <span className="text-blue-400 text-[10px]">Apply</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Floating Badge: AI Interview & Assessment */}
-                  <div className="absolute -bottom-8 -left-6 p-2.5 rounded-2xl bg-[#1f2937]/95 border border-blue-500/40 shadow-xl flex items-center gap-3 text-left">
+                  {/* AI Interview & Assessment Banner Card */}
+                  <div className="p-2.5 rounded-2xl bg-[#1f2937]/95 border border-blue-500/40 shadow-xl flex items-center gap-3 text-left">
                     <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0 font-bold text-xs">
                       AI
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white">AI Mock Interview</div>
-                      <div className="text-[10px] text-gray-400">Real-time Trust Scoring</div>
+                      <div className="text-[10px] text-gray-400">Real-time Rubric Practice</div>
                     </div>
                   </div>
                 </div>

@@ -1,10 +1,11 @@
 # UpToSkills Recreation — Frontend Handover
 
-- **Status:** Frontend implementation, UI/UX hardening, and frontend verification are complete for TL review. The backend is TL-owned and is not part of the frontend submission package. Production deployment is not approved or performed.
+- **Status:** Frontend production-readiness transformation complete for TL integration. The backend is TL-owned and is not part of the frontend-only scope. Production deployment is pending backend API hosting and live backend smoke testing.
 - **Project:** `uptoskills-recreation`
-- **Frontend stack:** React 18 + TypeScript + Vite 6 + Tailwind CSS + React Router 6
+- **Frontend stack:** React 18 + TypeScript + Vite 6 + Tailwind CSS + React Router 7
 - **Document date:** 28 November 2026
 - **Frontend SRS:** [`docs/Frontend_SRS.md`](docs/Frontend_SRS.md)
+- **Final TL Handover:** [`docs/FINAL_TL_HANDOVER.md`](docs/FINAL_TL_HANDOVER.md)
 
 ## What this project is
 
@@ -24,11 +25,11 @@ Final verification on 28 November 2026:
 | Check | Command | Result |
 |---|---|---|
 | Strict TypeScript + unused check | `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` | **PASS** (0 errors) |
-| Automated tests | `npm test` | **PASS** (21 files, 165/165 tests) |
-| Frontend production build | `npm run build` | **PASS** (0 errors, 113 assets) |
-| Full-repo build | `npm run build:full` | **PASS** (0 errors; includes server TypeScript check) |
-| Browser smoke test | Chromium against built `dist/` | **PASS** (0 console errors; skip link, modal focus trap, CSP, and `/api/*` 404 verified) |
-| Dependency audit | `npm audit` / `npm audit --omit=dev` | 2 moderate production advisories in React Router 6; dev-only advisories in Vitest/esbuild tooling. No breaking upgrade applied without TL approval. |
+| Automated tests | `npm test` | **PASS** (22 files, 174/174 tests) |
+| Frontend production build | `npm run build` | **PASS** (0 errors) |
+| Combined verify | `npm run verify` | **PASS** (0 errors) |
+| Browser verification | Live Chromium against built `dist/` (`vite preview`) | **PASS** (0 console errors; verified Light/Dark toggle, AI Assistant grounded answer & copy, production `/login` demo block & error alert, `/forgot-password` & `/verify` honest API unavailability, `/dashboard` redirect to `/login`) |
+| Dependency audit | `npm audit` / `npm audit --omit=dev` | **PASS — 0 vulnerabilities** (`react-router-dom` `^7.18.7`, `vitest` `^5.1.2`) |
 
 Exact commands, outputs, browser evidence, and limitations are recorded in [`docs/FRONTEND_VERIFICATION_REPORT.md`](docs/FRONTEND_VERIFICATION_REPORT.md). The frontend SRS is [`docs/Frontend_SRS.md`](docs/Frontend_SRS.md). Backend separation and exclusions are recorded in [`docs/FRONTEND_CLEANUP_REPORT.md`](docs/FRONTEND_CLEANUP_REPORT.md).
 
@@ -149,8 +150,8 @@ Deployment has **not** been performed or verified on Vercel. The static build is
 - The shared modal traps focus, closes on Escape, and restores focus.
 - A keyboard skip link targets the page `main` landmark.
 - A top-level error boundary prevents blank-page render failures.
-- Frontend route guards are UX only. The backend must enforce authorization.
-- The offline demo store uses `localStorage` and a toy 32-bit hash. It is not production authentication and must not be represented as secure.
+- Frontend route guards are UX boundaries (`ProtectedRoute` with `useAuthSession` + explicit 403 unauthorized view). The backend must enforce authoritative authorization.
+- In production builds (`vite build`), demo login/registration fallback is strictly disabled, `uptoskills_db_active_session` and credential keys are never written to `localStorage`/`sessionStorage` (purged on init), and sessions rely on in-memory state + `credentials: 'include'` `/api/auth/me` hydration (ready for backend `HttpOnly; Secure; SameSite` cookies).
 
 ## Documentation map
 
@@ -178,13 +179,11 @@ The complete repository, including the backend and Git history, remains intact i
 
 ## Git and backup state
 
-- Branch: `master` at `a4675d9`.
-- Working tree: intentionally uncommitted (69 modified tracked files + 15 untracked files at the final check).
-- No commit, push, deployment, reset, clean, or destructive deletion was performed.
-- Complete backup: `C:\Users\SAMSUNG USER\AppData\Local\Temp\opencode\uptoskills-recreation-backup-20261128-132600` (2,120 files, 273.2 MB, includes `.git`, `src`, and `server`).
+- Branch: `master` (local production-readiness changes ready to commit; not pushed without explicit TL destination confirmation).
+- Complete backup: `C:\Users\SAMSUNG USER\AppData\Local\Temp\opencode\uptoskills-recreation-backup-20261128-132600` (includes `.git`, `src`, and `server`).
 - Backup pointer: `C:\Users\SAMSUNG USER\AppData\Local\Temp\opencode\uptoskills-last-backup.txt`.
 
-Do not overwrite the backup. Do not force-push or delete branches. Commit and push only after TL review and explicit approval.
+Do not overwrite the backup. Do not force-push or delete branches. Push only to an explicitly confirmed TL destination repository.
 
 ## What this workspace is not
 

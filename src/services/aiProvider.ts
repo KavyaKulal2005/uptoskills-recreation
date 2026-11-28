@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 /**
  * Client-side AI gateway adapter.
  *
@@ -10,6 +9,7 @@
 
 import { ConversationMessage } from '../types';
 import { db } from './databaseService';
+import { getApiBaseUrl } from './runtimeConfig';
 
 export type AIAssistantScope = 'public' | 'interns_os';
 
@@ -23,11 +23,6 @@ export interface AIEvidence {
 }
 
 export interface AIProviderStatus {
-  /**
-   * Retained for backward compatibility with existing status displays.
-   * It always stays false: provider credentials are never present in the
-   * browser in this architecture.
-   */
   hasApiKey: boolean;
   mode: 'live-llm' | 'local-verified';
   providerName: string;
@@ -35,6 +30,7 @@ export interface AIProviderStatus {
   configuredProviders: number;
   available: boolean;
   lastCheckedAt?: string;
+  lastError?: string;
 }
 
 export interface AIGatewayResult {
@@ -49,12 +45,18 @@ export interface AIGatewayResult {
   grounded: boolean;
   fallbackUsed: boolean;
   latencyMs: number;
+  usage?: {
+    promptTokens?: number;
+    completionTokens?: number;
+    totalTokens?: number;
+  };
 }
 
 export interface AIChatOptions {
   assistant: AIAssistantScope;
   messages: ConversationMessage[];
   evidence?: AIEvidence[];
+  signal?: AbortSignal;
 }
 
 const LOCAL_STATUS: AIProviderStatus = {
@@ -69,6 +71,8 @@ const LOCAL_STATUS: AIProviderStatus = {
 const STATUS_CACHE_MS = 30_000;
 const STATUS_TIMEOUT_MS = 5_000;
 const CHAT_TIMEOUT_MS = 40_000;
+const AI_STATUS_ENDPOINT = '/api/ai/status';
+const AI_CHAT_ENDPOINT = '/api/ai/chat';
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof fetch === 'function';
@@ -77,14 +81,27 @@ function isBrowser(): boolean {
 async function fetchWithTimeout(
   input: string,
   init: RequestInit,
-  timeoutMs: number
+  timeoutMs: number,
+  externalSignal?: AbortSignal
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timer);
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
   try {
     return await fetch(input, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
   }
 }
 
@@ -92,19 +109,14 @@ export class AIProvider {
   private status: AIProviderStatus = { ...LOCAL_STATUS };
   private statusFetchedAt = 0;
   private statusRequest: Promise<AIProviderStatus> | null = null;
+  private lastChatError: string | null = null;
 
-  constructor() {
-    // Provider status is fetched lazily when an assistant is opened. This
-    // avoids a pointless /api/ai/status request (and 404 in static mode) on
-    // every page load.
-  }
-
-  /**
-   * Returns the last known provider state. Never claims a live model unless the
-   * server gateway explicitly reported at least one configured provider.
-   */
   public getStatus(): AIProviderStatus {
     return this.status;
+  }
+
+  public getLastError(): string | null {
+    return this.lastChatError;
   }
 
   public async refreshStatus(force = false): Promise<AIProviderStatus> {
@@ -123,15 +135,20 @@ export class AIProvider {
   }
 
   private async fetchStatus(): Promise<AIProviderStatus> {
+    const apiBase = getApiBaseUrl();
     try {
-      const response = await fetchWithTimeout('/api/ai/status', {
+      const response = await fetchWithTimeout(`${apiBase}${AI_STATUS_ENDPOINT}`, {
         method: 'GET',
         credentials: 'include',
         headers: { Accept: 'application/json' }
       }, STATUS_TIMEOUT_MS);
 
       if (!response.ok) {
-        this.status = { ...LOCAL_STATUS, lastCheckedAt: new Date().toISOString() };
+        this.status = {
+          ...LOCAL_STATUS,
+          lastCheckedAt: new Date().toISOString(),
+          lastError: `AI gateway status returned HTTP ${response.status}`
+        };
         return this.status;
       }
 
@@ -156,7 +173,6 @@ export class AIProvider {
         lastCheckedAt: new Date().toISOString()
       };
     } catch {
-      // A static deployment without the API server is an expected state.
       this.status = { ...LOCAL_STATUS, lastCheckedAt: new Date().toISOString() };
     } finally {
       this.statusFetchedAt = Date.now();
@@ -165,12 +181,9 @@ export class AIProvider {
     return this.status;
   }
 
-  /**
-   * Calls the server gateway. Returns null for every failure mode so callers
-   * can safely use the local grounded engine without masking errors in UI.
-   */
   public async chat(options: AIChatOptions): Promise<AIGatewayResult | null> {
     if (!isBrowser()) return null;
+    this.lastChatError = null;
 
     const messages = options.messages
       .filter(message => message && (message.role === 'user' || message.role === 'assistant'))
@@ -191,14 +204,15 @@ export class AIProvider {
       Accept: 'application/json'
     };
     if (options.assistant === 'interns_os') {
-      // The server enforces authentication and role authorization. Without a
-      // token there is no reason to send the request.
-      if (!session?.token) return null;
-      headers.Authorization = `Bearer ${session.token}`;
+      if (!session) return null;
+      if (session.token && session.authMode !== 'cookie') {
+        headers.Authorization = `Bearer ${session.token}`;
+      }
     }
 
+    const apiBase = getApiBaseUrl();
     try {
-      const response = await fetchWithTimeout('/api/ai/chat', {
+      const response = await fetchWithTimeout(`${apiBase}${AI_CHAT_ENDPOINT}`, {
         method: 'POST',
         credentials: 'include',
         headers,
@@ -207,9 +221,18 @@ export class AIProvider {
           messages,
           evidence: (options.evidence || []).slice(0, 6)
         })
-      }, CHAT_TIMEOUT_MS);
+      }, CHAT_TIMEOUT_MS, options.signal);
 
-      if (!response.ok) return null;
+      if (!response.ok) {
+        if (response.status === 429) {
+          this.lastChatError = 'AI request rate limit reached. Answering with local grounded retrieval.';
+        } else if (response.status === 401 || response.status === 403) {
+          this.lastChatError = 'Authentication required for live Interns OS AI gateway.';
+        } else {
+          this.lastChatError = `AI gateway returned HTTP ${response.status}. Using local grounded retrieval.`;
+        }
+        return null;
+      }
 
       const data = await response.json();
       if (!data?.success || typeof data.answer !== 'string' || !data.answer.trim()) {
@@ -228,11 +251,14 @@ export class AIProvider {
         model: String(data.model || 'unknown'),
         grounded: data.grounded === true,
         fallbackUsed: data.fallbackUsed === true,
-        latencyMs: Number(data.latencyMs) || 0
+        latencyMs: Number(data.latencyMs) || 0,
+        usage: data.usage && typeof data.usage === 'object' ? {
+          promptTokens: typeof data.usage.promptTokens === 'number' ? data.usage.promptTokens : undefined,
+          completionTokens: typeof data.usage.completionTokens === 'number' ? data.usage.completionTokens : undefined,
+          totalTokens: typeof data.usage.totalTokens === 'number' ? data.usage.totalTokens : undefined
+        } : undefined
       };
 
-      // Keep the displayed status aligned with the provider that actually
-      // answered, including fallback and local-inference cases.
       this.status = {
         ...this.status,
         hasApiKey: false,
@@ -244,25 +270,26 @@ export class AIProvider {
       };
 
       return result;
-    } catch {
+    } catch (error) {
+      if (options.signal?.aborted) {
+        throw error;
+      }
+      this.lastChatError = 'AI gateway unavailable. Using local grounded engine.';
       return null;
     }
   }
 
-  /**
-   * Backward-compatible helper for existing callers. Prefer chat() when
-   * provider metadata or evidence is needed.
-   */
   public async generateWithLiveLLM(
     prompt: string,
     history: ConversationMessage[] = [],
     _systemContext?: string,
-    options: { assistant?: AIAssistantScope; evidence?: AIEvidence[] } = {}
+    options: { assistant?: AIAssistantScope; evidence?: AIEvidence[]; signal?: AbortSignal } = {}
   ): Promise<string | null> {
     const result = await this.chat({
       assistant: options.assistant ?? 'public',
       messages: [...history, { role: 'user', content: prompt }],
-      evidence: options.evidence
+      evidence: options.evidence,
+      signal: options.signal
     });
     return result?.text ?? null;
   }

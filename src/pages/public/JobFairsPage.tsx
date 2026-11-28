@@ -134,7 +134,7 @@ export const JobFairsPage: React.FC = () => {
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px] pb-20">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-20">
         {/* Hero Section */}
         <section className="relative overflow-hidden bg-gradient-to-b from-blue-950/40 via-slate-900 to-slate-950 border-b border-slate-800/80 py-16 md:py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">

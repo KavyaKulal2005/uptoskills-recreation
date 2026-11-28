@@ -14,10 +14,10 @@ export const InternsRatingsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-          <Star className="w-6 h-6 text-purple-400" />
+        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <Star className="w-6 h-6 text-purple-400" aria-hidden="true" />
           <span>Mentor Evaluations & Performance Scoring</span>
-        </h2>
+        </h1>
         <p className="text-xs text-gray-400 mt-1">
           Scored weekly across 4 core engineering criteria. A score of 7.5+ is required for certificate qualification.
         </p>

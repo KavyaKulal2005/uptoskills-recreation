@@ -165,4 +165,10 @@ export interface RagResponse {
   provider?: RagProviderInfo;
   model?: string;
   fallbackUsed?: boolean;
+  usage?: {
+    promptTokens?: number;
+    completionTokens?: number;
+    totalTokens?: number;
+  };
+  latencyMs?: number;
 }

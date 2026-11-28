@@ -1,14 +1,18 @@
+import { isProductionBuild } from './runtimeConfig';
+
 /**
- * DatabaseService — Robust client-side database layer with persistence,
- * relational entities, schema migrations, and full CRUD operations.
- * 
- * Supports:
- * - Users, Roles (candidate, intern, team_lead, admin)
- * - Sessions & Auth tokens
- * - Intern tasks & proof submissions
- * - Intern requests & leaves
- * - Registered competitions
- * - Dynamic knowledge documents for RAG
+ * DatabaseService — State and storage manager for UpToSkills.
+ *
+ * Security model:
+ * - In production builds (`isProductionBuild() === true`):
+ *   * Local demo/prototype registration and password authentication are strictly disabled.
+ *   * Authentication tokens and user credential hashes are NEVER persisted to localStorage
+ *     or sessionStorage; sessions reside strictly in memory and hydrate from the backend
+ *     `/api/auth/me` HttpOnly cookie contract.
+ *   * Any legacy local demo keys (`uptoskills_db_active_session`, `uptoskills_db_users`, etc.)
+ *     are purged on initialization.
+ * - In non-production dev/Vitest environments:
+ *   * Local unit-test isolation and offline development fixtures remain available.
  */
 
 export type UserRole = 'candidate' | 'intern' | 'team_lead' | 'admin' | 'corporate' | 'campus' | 'guest';
@@ -22,7 +26,7 @@ export interface UserRecord {
   avatar?: string;
   coins: number;
   xp: number;
-  profileProgress: number; // e.g. 28%
+  profileProgress: number;
   internId?: string;
   createdAt: string;
 }
@@ -40,6 +44,7 @@ export interface SessionRecord {
   profileProgress?: number;
   createdAt: string;
   expiresAt: string;
+  authMode?: 'cookie' | 'bearer' | 'local_dev';
 }
 
 export interface TaskRecord {
@@ -92,7 +97,20 @@ export interface DynamicKnowledgeDoc {
   createdAt: string;
 }
 
-// In-Memory state backed by localStorage
+type AuthChangeListener = (session: SessionRecord | null, eventType?: 'login' | 'logout' | 'expired' | 'sync') => void;
+
+const AUTH_CHANNEL_NAME = 'uptoskills_auth_channel';
+const AUTH_SYNC_KEY = 'uptoskills_auth_sync';
+
+const SENSITIVE_STORAGE_KEYS = [
+  'uptoskills_proto_session',
+  'uptoskills_db_active_session',
+  'uptoskills_db_users',
+  'uptoskills_db_tasks',
+  'uptoskills_db_requests',
+  'uptoskills_db_competitions'
+];
+
 class DatabaseService {
   private users: Map<string, UserRecord> = new Map();
   private sessions: Map<string, SessionRecord> = new Map();
@@ -102,6 +120,9 @@ class DatabaseService {
   private knowledgeDocs: Map<string, DynamicKnowledgeDoc> = new Map();
   private initialized = false;
   private isLoggedOut = false;
+  private activeInMemorySession: SessionRecord | null = null;
+  private listeners: Set<AuthChangeListener> = new Set();
+  private channel: BroadcastChannel | null = null;
 
   constructor() {
     this.init();
@@ -110,9 +131,100 @@ class DatabaseService {
   private init() {
     if (this.initialized) return;
 
-    // Load from storage or seed
-    this.loadFromStorage();
+    if (isProductionBuild()) {
+      this.purgeInsecureStorage();
+      this.seedInitialCompetitions();
+    } else {
+      this.loadFromStorage();
+    }
+
+    this.setupCrossTabSync();
     this.initialized = true;
+  }
+
+  public purgeInsecureStorage(): void {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        for (const key of SENSITIVE_STORAGE_KEYS) {
+          localStorage.removeItem(key);
+        }
+      }
+      if (typeof sessionStorage !== 'undefined') {
+        for (const key of SENSITIVE_STORAGE_KEYS) {
+          sessionStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // Storage may be restricted in private browsing.
+    }
+  }
+
+  private setupCrossTabSync(): void {
+    if (typeof window === 'undefined') return;
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        this.channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+        this.channel.onmessage = (event: MessageEvent<{ type?: string }>) => {
+          const eventType = event.data?.type;
+          if (eventType === 'logout' || eventType === 'expired') {
+            this.clearSessionInMemory(eventType);
+          } else if (eventType === 'login') {
+            this.notifyListeners(this.getActiveSession(), 'sync');
+          }
+        };
+      } catch {
+        this.channel = null;
+      }
+    }
+
+    window.addEventListener('storage', (event: StorageEvent) => {
+      if (event.key !== AUTH_SYNC_KEY || !event.newValue) return;
+      try {
+        const payload = JSON.parse(event.newValue) as { type?: string };
+        if (payload.type === 'logout' || payload.type === 'expired') {
+          this.clearSessionInMemory(payload.type);
+        } else if (payload.type === 'login') {
+          this.notifyListeners(this.getActiveSession(), 'sync');
+        }
+      } catch {
+        // Ignore malformed cross-tab payloads.
+      }
+    });
+  }
+
+  private broadcastAuthEvent(type: 'login' | 'logout' | 'expired'): void {
+    if (typeof window === 'undefined') return;
+    try {
+      this.channel?.postMessage({ type, ts: Date.now() });
+    } catch {
+      // Ignore closed channel errors.
+    }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        // Store only non-sensitive event metadata so sibling tabs sync state without storing tokens.
+        localStorage.setItem(AUTH_SYNC_KEY, JSON.stringify({ type, ts: Date.now() }));
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+
+  public subscribe(listener: AuthChangeListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notifyListeners(session: SessionRecord | null, eventType?: 'login' | 'logout' | 'expired' | 'sync'): void {
+    for (const listener of this.listeners) {
+      try {
+        listener(session, eventType);
+      } catch {
+        // Prevent subscriber exceptions from breaking auth state updates.
+      }
+    }
   }
 
   private loadFromStorage() {
@@ -163,18 +275,17 @@ class DatabaseService {
         parsed.forEach(d => this.knowledgeDocs.set(d.id, d));
       }
 
-      // Restore active session
       const storedSession = localStorage.getItem('uptoskills_db_active_session');
       if (storedSession) {
         const session: SessionRecord = JSON.parse(storedSession);
         if (this.isValidSession(session)) {
+          this.activeInMemorySession = session;
           this.sessions.set(session.token, session);
         } else {
           localStorage.removeItem('uptoskills_db_active_session');
         }
       }
 
-      // Remove credentials and profile data left by earlier screenshot/demo builds.
       this.removeLegacyDemoData();
     } catch (e) {
       console.warn('Could not read from localStorage, using memory storage:', e);
@@ -218,20 +329,35 @@ class DatabaseService {
       const savedSession = localStorage.getItem('uptoskills_db_active_session');
       if (savedSession) {
         const session = JSON.parse(savedSession) as SessionRecord;
-        if (removedUserIds.has(session.userId) || legacyIds.has(session.userId) || legacyEmails.has(String(session.email ?? '').toLowerCase()) || !this.isValidSession(session)) {
+        if (
+          removedUserIds.has(session.userId) ||
+          legacyIds.has(session.userId) ||
+          legacyEmails.has(String(session.email ?? '').toLowerCase()) ||
+          !this.isValidSession(session)
+        ) {
           localStorage.removeItem('uptoskills_db_active_session');
         }
       }
     } catch {
-      // Storage may be unavailable in private or server contexts.
+      // Storage may be unavailable.
     }
     for (const [token, session] of this.sessions) {
-      if (removedUserIds.has(session.userId) || legacyIds.has(session.userId) || legacyEmails.has(String(session.email ?? '').toLowerCase())) this.sessions.delete(token);
+      if (
+        removedUserIds.has(session.userId) ||
+        legacyIds.has(session.userId) ||
+        legacyEmails.has(String(session.email ?? '').toLowerCase())
+      ) {
+        this.sessions.delete(token);
+      }
+    }
+    if (this.activeInMemorySession && removedUserIds.has(this.activeInMemorySession.userId)) {
+      this.activeInMemorySession = null;
     }
     this.saveToStorage();
   }
 
   private saveToStorage() {
+    if (isProductionBuild()) return;
     try {
       if (typeof window === 'undefined') return;
       localStorage.setItem('uptoskills_db_users', JSON.stringify(Array.from(this.users.values())));
@@ -240,7 +366,7 @@ class DatabaseService {
       localStorage.setItem('uptoskills_db_competitions', JSON.stringify(Array.from(this.competitions.values())));
       localStorage.setItem('uptoskills_db_knowledge', JSON.stringify(Array.from(this.knowledgeDocs.values())));
     } catch {
-      // Ignore
+      // Ignore storage errors.
     }
   }
 
@@ -288,7 +414,9 @@ class DatabaseService {
   }
 
   public hashPassword(raw: string): string {
-    // Simple deterministic salt hash for demo/offline prototype
+    if (isProductionBuild()) {
+      throw new Error('Client-side password hashing is disabled in production.');
+    }
     let hash = 0;
     const str = `upto_salt_${raw}`;
     for (let i = 0; i < str.length; i++) {
@@ -302,6 +430,10 @@ class DatabaseService {
   // ================= USER & AUTH CRUD =================
 
   public registerUser(name: string, email: string, passwordRaw: string, role: UserRole = 'candidate'): { success: boolean; user?: UserRecord; error?: string } {
+    if (isProductionBuild()) {
+      return { success: false, error: 'Local registration fallback is disabled in production. Use the backend authentication API.' };
+    }
+
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = name.trim();
 
@@ -322,7 +454,6 @@ class DatabaseService {
       return { success: false, error: 'This account type cannot be created through public registration.' };
     }
 
-    // Check duplicate
     for (const u of this.users.values()) {
       if (u.email.toLowerCase() === cleanEmail) {
         return { success: false, error: 'An account with this email address already exists.' };
@@ -349,6 +480,10 @@ class DatabaseService {
   }
 
   public authenticate(email: string, passwordRaw: string): { success: boolean; session?: SessionRecord; error?: string } {
+    if (isProductionBuild()) {
+      return { success: false, error: 'Local demo authentication is disabled in production.' };
+    }
+
     this.isLoggedOut = false;
     const cleanEmail = email.trim().toLowerCase();
 
@@ -368,9 +503,8 @@ class DatabaseService {
       return { success: false, error: 'Incorrect password. Please try again.' };
     }
 
-    // Create session token
     const token = `tok_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
     const session: SessionRecord = {
       token,
@@ -384,20 +518,11 @@ class DatabaseService {
       xp: foundUser.xp,
       profileProgress: foundUser.profileProgress,
       createdAt: new Date().toISOString(),
-      expiresAt
+      expiresAt,
+      authMode: 'local_dev'
     };
 
-    this.sessions.clear();
-    this.sessions.set(token, session);
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.removeItem('uptoskills_logged_out');
-        localStorage.setItem('uptoskills_db_active_session', JSON.stringify(session));
-      }
-    } catch {
-      // Ignore
-    }
-
+    this.setActiveSession(session);
     return { success: true, session };
   }
 
@@ -406,61 +531,95 @@ class DatabaseService {
       return null;
     }
 
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const isLoggedOut = localStorage.getItem('uptoskills_logged_out');
-        if (isLoggedOut === 'true') {
-          return null;
-        }
-
-        const stored = localStorage.getItem('uptoskills_db_active_session');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (this.isValidSession(parsed)) {
-            return parsed;
-          }
-          localStorage.removeItem('uptoskills_db_active_session');
-        }
+    if (this.activeInMemorySession) {
+      if (this.isValidSession(this.activeInMemorySession)) {
+        return this.activeInMemorySession;
       }
-    } catch {
-      // Fallback
+      this.clearSessionInMemory('expired');
+      return null;
+    }
+
+    // In production, never read session tokens from localStorage.
+    if (!isProductionBuild()) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const isLoggedOut = localStorage.getItem('uptoskills_logged_out');
+          if (isLoggedOut === 'true') {
+            return null;
+          }
+
+          const stored = localStorage.getItem('uptoskills_db_active_session');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (this.isValidSession(parsed)) {
+              this.activeInMemorySession = parsed;
+              return parsed;
+            }
+            localStorage.removeItem('uptoskills_db_active_session');
+          }
+        }
+      } catch {
+        // Fallback
+      }
     }
 
     const inMemorySession = Array.from(this.sessions.values()).find(session => this.isValidSession(session));
-    return inMemorySession ?? null;
+    if (inMemorySession) {
+      this.activeInMemorySession = inMemorySession;
+      return inMemorySession;
+    }
+    return null;
   }
 
   private isValidSession(session: SessionRecord): boolean {
-    return Boolean(
-      session && typeof session.token === 'string' && typeof session.userId === 'string' &&
-      Number.isFinite(Date.parse(session.expiresAt)) && Date.parse(session.expiresAt) > Date.now()
-    );
+    if (!session || typeof session.userId !== 'string' || !session.userId) return false;
+    if (session.authMode !== 'cookie' && (typeof session.token !== 'string' || !session.token)) return false;
+    return Number.isFinite(Date.parse(session.expiresAt)) && Date.parse(session.expiresAt) > Date.now();
   }
 
   public setActiveSession(session: SessionRecord): void {
     this.isLoggedOut = false;
     this.sessions.clear();
-    this.sessions.set(session.token, session);
-    try {
-      localStorage.removeItem('uptoskills_logged_out');
-      localStorage.setItem('uptoskills_db_active_session', JSON.stringify(session));
-    } catch {
-      // Keep an in-memory session when browser storage is unavailable.
+    const sessionKey = session.token || `cookie_${session.userId}`;
+    this.sessions.set(sessionKey, session);
+    this.activeInMemorySession = session;
+
+    if (!isProductionBuild()) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('uptoskills_logged_out');
+          localStorage.setItem('uptoskills_db_active_session', JSON.stringify(session));
+        }
+      } catch {
+        // Keep in-memory session when browser storage is unavailable.
+      }
     }
+
+    this.notifyListeners(session, 'login');
+    this.broadcastAuthEvent('login');
   }
 
-  public logout(token?: string): void {
+  private clearSessionInMemory(reason: 'logout' | 'expired'): void {
     this.isLoggedOut = true;
-    if (token) this.sessions.delete(token);
-    else this.sessions.clear();
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.removeItem('uptoskills_db_active_session');
-        localStorage.setItem('uptoskills_logged_out', 'true');
+    this.activeInMemorySession = null;
+    this.sessions.clear();
+    if (!isProductionBuild()) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('uptoskills_db_active_session');
+          localStorage.setItem('uptoskills_logged_out', 'true');
+        }
+      } catch {
+        // Ignore
       }
-    } catch {
-      // Ignore
     }
+    this.notifyListeners(null, reason);
+  }
+
+  public logout(token?: string, reason: 'logout' | 'expired' = 'logout'): void {
+    if (token) this.sessions.delete(token);
+    this.clearSessionInMemory(reason);
+    this.broadcastAuthEvent(reason);
   }
 
   public getUserById(id: string): UserRecord | undefined {
@@ -469,21 +628,25 @@ class DatabaseService {
 
   public updateUserProfile(id: string, updates: Pick<UserRecord, 'name' | 'email'>): boolean {
     const user = this.users.get(id);
-    if (!user) return false;
+    const active = this.getActiveSession();
     const name = updates.name.trim();
     const email = updates.email.trim().toLowerCase();
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
-    if (Array.from(this.users.values()).some(other => other.id !== id && other.email.toLowerCase() === email)) return false;
-    user.name = name;
-    user.email = email;
-    this.users.set(id, user);
-    for (const [token, session] of this.sessions) {
-      if (session.userId === id) this.sessions.set(token, { ...session, name, email });
+
+    if (user) {
+      if (Array.from(this.users.values()).some(other => other.id !== id && other.email.toLowerCase() === email)) {
+        return false;
+      }
+      user.name = name;
+      user.email = email;
+      this.users.set(id, user);
     }
-    const active = this.getActiveSession();
-    if (active?.userId === id) this.setActiveSession({ ...active, name, email });
+
+    if (active?.userId === id) {
+      this.setActiveSession({ ...active, name, email });
+    }
     this.saveToStorage();
-    return true;
+    return Boolean(user || active?.userId === id);
   }
 
   public getAllUsers(): UserRecord[] {

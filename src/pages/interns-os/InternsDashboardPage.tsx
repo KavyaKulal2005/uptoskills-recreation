@@ -81,6 +81,7 @@ export const InternsDashboardPage: React.FC = () => {
   const handleSubmitProof = async (taskId: string, proofUrl: string, notes: string) => {
     const result = await apiClient.submitTaskProofForCurrentUser(taskId, proofUrl, notes);
     if (result.success) setTasks(loadUserTasks());
+    return { success: result.success, error: result.error };
   };
 
   const quickActions = [

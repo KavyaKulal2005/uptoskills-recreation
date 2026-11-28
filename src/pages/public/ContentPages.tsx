@@ -17,6 +17,7 @@ import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { apiClient } from '../../services/apiClient';
 
 const SAMPLE_ARTICLES = [
   {
@@ -51,7 +52,7 @@ const SAMPLE_ARTICLES = [
 export const BlogPage: React.FC = () => (
   <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
     <PublicHeader />
-    <main className="flex-1 pt-[65px] pb-16">
+    <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
       <section className="py-16 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800 text-center">
         <div className="max-w-7xl mx-auto px-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold mb-4">
@@ -99,7 +100,7 @@ export const BlogPostPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
         <article className="max-w-4xl mx-auto px-4 pt-10">
           <Link to="/blog" className="text-xs text-gray-400 hover:text-white flex items-center gap-1 mb-6">
             ← Back to Articles
@@ -193,7 +194,7 @@ export const BlogShortsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] pb-16 flex items-center justify-center p-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16 flex items-center justify-center p-4">
         {/* Vertical short video player card */}
         <div className="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700/80 overflow-hidden shadow-2xl relative">
           <div className="h-[520px] bg-gradient-to-b from-blue-950 via-slate-900 to-black flex flex-col justify-between p-6 relative">
@@ -220,7 +221,7 @@ export const BlogShortsPage: React.FC = () => {
                 {currentShort.description}
               </p>
               <div className="text-[11px] text-amber-400 font-mono">
-                {isPlaying ? '▶ Playing Short Video...' : 'Tap to Play Snippet'}
+                {isPlaying ? 'â–¶ Playing Short Video...' : 'Tap to Play Snippet'}
               </div>
             </div>
 
@@ -296,7 +297,7 @@ export const HelpCenterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
         <section className="py-16 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800 text-center">
           <div className="max-w-7xl mx-auto px-4">
             <h1 className="text-3xl md:text-5xl font-extrabold text-white">Guides & Frequently Asked Questions</h1>
@@ -332,12 +333,35 @@ export const HelpCenterPage: React.FC = () => {
 };
 
 export const SupportPage: React.FC = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+
+  const handleInquiry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError('');
+    setSubmitting(true);
+    const res = await apiClient.submitInquiry('/api/support/inquiries', {
+      name: name.trim(),
+      email: email.trim(),
+      message: message.trim()
+    });
+    setSubmitting(false);
+    if (!res.success) {
+      setError(res.error || 'Could not submit inquiry right now.');
+      return;
+    }
+    setSent(true);
+  };
 
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" className="flex-1 pt-[65px] pb-16">
         <section className="py-16 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800 text-center">
           <div className="max-w-7xl mx-auto px-4">
             <h1 className="text-3xl md:text-5xl font-extrabold text-white">Contact & Support Desk</h1>
@@ -349,18 +373,18 @@ export const SupportPage: React.FC = () => {
 
         <section className="max-w-4xl mx-auto px-4 mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
           <Card className="p-6 md:p-8 space-y-4">
-            <h3 className="text-xl font-bold text-white border-b border-gray-800 pb-3">Get in Touch</h3>
+            <h2 className="text-xl font-bold text-white border-b border-gray-800 pb-3">Get in Touch</h2>
             <div className="space-y-3 text-xs md:text-sm text-gray-300">
               <div className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-orange-400 shrink-0" />
+                <MapPin className="w-4 h-4 text-orange-400 shrink-0" aria-hidden="true" />
                 <span>Palam, New Delhi - 110045, India</span>
               </div>
               <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-blue-400 shrink-0" />
+                <Mail className="w-4 h-4 text-blue-400 shrink-0" aria-hidden="true" />
                 <a href="mailto:info@uptoskills.com" className="hover:text-white">info@uptoskills.com</a>
               </div>
               <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-teal-400 shrink-0" />
+                <Phone className="w-4 h-4 text-teal-400 shrink-0" aria-hidden="true" />
                 <a href="tel:+919319772294" className="hover:text-white">+91-9319772294</a>
               </div>
             </div>
@@ -368,26 +392,36 @@ export const SupportPage: React.FC = () => {
 
           <Card className="p-6 md:p-8">
             {sent ? (
-              <div className="text-center py-8 space-y-3">
-                <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto" />
-                <h4 className="text-lg font-bold text-white">Message Logged!</h4>
-                <p className="text-xs text-gray-300">Your inquiry has been received by our local prototype support service.</p>
+              <div role="status" className="text-center py-8 space-y-3">
+                <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto" aria-hidden="true" />
+                <h3 className="text-lg font-bold text-white">Message Sent!</h3>
+                <p className="text-xs text-gray-300">Your inquiry has been submitted to the UpToSkills support desk.</p>
+                <Button type="button" variant="dark" size="sm" onClick={() => { setSent(false); setMessage(''); }}>
+                  Send Another Inquiry
+                </Button>
               </div>
             ) : (
-              <form onSubmit={e => { e.preventDefault(); setSent(true); }} className="space-y-3 text-xs">
+              <form onSubmit={handleInquiry} className="space-y-3 text-xs">
+                {error && (
+                  <div role="alert" className="p-3 rounded-lg bg-red-950/70 border border-red-800 text-red-200">
+                    {error}
+                  </div>
+                )}
                 <div>
-                  <label className="block text-gray-300 font-semibold mb-1">Your Name</label>
-                  <input type="text" required placeholder="Full name" className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500" />
+                  <label htmlFor="support-name" className="block text-gray-300 font-semibold mb-1">Your Name</label>
+                  <input id="support-name" type="text" required value={name} onChange={e => setName(e.target.value)} placeholder="Full name" className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500" />
                 </div>
                 <div>
-                  <label className="block text-gray-300 font-semibold mb-1">Email</label>
-                  <input type="email" required placeholder="name@email.com" className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500" />
+                  <label htmlFor="support-email" className="block text-gray-300 font-semibold mb-1">Email</label>
+                  <input id="support-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@email.com" className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500" />
                 </div>
                 <div>
-                  <label className="block text-gray-300 font-semibold mb-1">Message</label>
-                  <textarea rows={3} required placeholder="How can we help?" className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500 resize-none" />
+                  <label htmlFor="support-message" className="block text-gray-300 font-semibold mb-1">Message</label>
+                  <textarea id="support-message" rows={3} required value={message} onChange={e => setMessage(e.target.value)} placeholder="How can we help?" className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white outline-none focus:border-blue-500 resize-none" />
                 </div>
-                <Button type="submit" variant="primary-orange" size="sm" fullWidth>Send Inquiry</Button>
+                <Button type="submit" variant="primary-orange" size="sm" fullWidth disabled={submitting}>
+                  {submitting ? 'Sending...' : 'Send Inquiry'}
+                </Button>
               </form>
             )}
           </Card>
@@ -410,7 +444,7 @@ export const LegalPage: React.FC<{ policyType: 'terms' | 'privacy' | 'shipping' 
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
         <div className="max-w-4xl mx-auto px-4 pt-12">
           <h1 className="text-3xl md:text-4xl font-extrabold text-white border-b border-gray-800 pb-4">
             {titles[policyType]}
