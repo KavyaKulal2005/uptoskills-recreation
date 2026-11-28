@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Sparkles, Clock, CheckCircle2, Terminal } from 'lucide-react';
+import { Play, Sparkles, Clock, CheckCircle2 } from 'lucide-react';
 import { ARENA_DAILY_PROBLEM } from '../../data/mockData';
 import { Button } from '../common/Button';
 

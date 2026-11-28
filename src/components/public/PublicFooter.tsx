@@ -120,7 +120,7 @@ export const PublicFooter: React.FC = () => {
         {/* Bottom copyright & Theme Control */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
           <div>
-            © 2026 UptoSkills. All rights reserved. High-fidelity recreation workspace prototype.
+            © 2026 UptoSkills. All rights reserved. Career & Internship Workforce Platform.
           </div>
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <Link to="/privacy-policy" className="hover:text-gray-300">Privacy</Link>

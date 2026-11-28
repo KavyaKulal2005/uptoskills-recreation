@@ -1,5 +1,5 @@
 import React from 'react';
-import { Terminal, Code, Sparkles, Trophy } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
@@ -10,7 +10,7 @@ export const ArenaPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
         <section className="py-12 md:py-16 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800 text-center">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold mb-4">

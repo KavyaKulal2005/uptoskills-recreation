@@ -53,6 +53,14 @@ export const STATIC_ROUTE_TITLES: Record<string, string> = {
   '/verify': 'Verify Certificate | UptoSkills',
   '/login': 'Login | Uptoskills',
   '/register': 'Register | Uptoskills',
+  '/forgot-password': 'Forgot Password | Uptoskills',
+  '/reset-password': 'Reset Password | Uptoskills',
+  '/verify-email': 'Verify Email | Uptoskills',
+  '/dashboard': 'My Dashboard | Uptoskills',
+  '/assistant': 'UpToSkills AI Assistant | Uptoskills',
+  '/my-competitions': 'My Competitions | Uptoskills',
+  '/competitions': 'My Competitions | Uptoskills',
+  '/admin/knowledge-base': 'RAG Knowledge Base & Admin Console | Uptoskills',
 
   // Interns OS Workspace (Core)
   '/interns-os/dashboard': 'Dashboard | UpToSkills Interns OS',

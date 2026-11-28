@@ -10,8 +10,12 @@ export class InternsRagService {
     return kdOrchestrator.querySync(internQuery, history, 'interns_os');
   }
 
-  public async queryAsync(internQuery: string, history: ConversationMessage[] = []): Promise<RagResponse> {
-    return kdOrchestrator.query(internQuery, history, 'interns_os');
+  public async queryAsync(
+    internQuery: string,
+    history: ConversationMessage[] = [],
+    options?: { signal?: AbortSignal }
+  ): Promise<RagResponse> {
+    return kdOrchestrator.query(internQuery, history, 'interns_os', options);
   }
 }
 

@@ -12,7 +12,6 @@ import {
   Award,
   Crown,
   Share2,
-  ChevronDown,
   Search,
   Moon,
   Sun,
@@ -27,21 +26,23 @@ import {
 } from 'lucide-react';
 import { db } from '../../services/databaseService';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuthSession } from '../../context/AuthContext';
 import { apiClient } from '../../services/apiClient';
 import { SAMPLE_JOBS } from '../../data/mockData';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { OfficialResourcesSection } from '../../components/common/OfficialResourcesSection';
 
 export const UserDashboardPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'competitions' | 'jobs' | 'internships' | 'arena' | 'leagues'>('competitions');
+  const [activeTab, setActiveTab] = useState<'competitions'>('competitions');
   const [searchQuery, setSearchQuery] = useState('');
   const [eventType, setEventType] = useState('All Types');
   const [eventMode, setEventMode] = useState('All Modes');
   const [registrationRefresh, setRegistrationRefresh] = useState(0);
+  const [showNotifications, setShowNotifications] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const session = useMemo(() => db.getActiveSession(), []);
+  const { session } = useAuthSession();
   // ProtectedRoute ensures session is not null by the time this renders,
   // but we keep a safe fallback shape for type-safety
   const user = session ?? {
@@ -91,7 +92,7 @@ export const UserDashboardPage: React.FC = () => {
     { id: 'certificate', label: 'My Certificate', icon: Award, to: '/verify' },
     { id: 'awards', label: 'Awards', icon: Award, to: '/awards' },
     { id: 'subscription', label: 'Subscription', icon: Crown, to: '/subscription' },
-    { id: 'refer', label: 'Refer & Earn', icon: Share2, hasDropdown: true }
+    { id: 'refer', label: 'Refer & Earn', icon: Share2, to: '/refer-and-earn' }
   ];
 
   return (
@@ -103,33 +104,29 @@ export const UserDashboardPage: React.FC = () => {
             <BrandLogo className="w-[126px] sm:w-[145px]" priority />
           </Link>
 
-          {/* Desktop Nav dropdowns */}
+          {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center gap-1 text-sm text-gray-300 font-medium">
-            <button className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:text-white hover:bg-gray-800/60 transition-colors">
+            <Link to="/leagues" className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:text-white hover:bg-gray-800/60 transition-colors">
               <span>Learn & Earn</span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-            </button>
-            <button className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:text-white hover:bg-gray-800/60 transition-colors">
+            </Link>
+            <Link to="/homejobs" className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:text-white hover:bg-gray-800/60 transition-colors">
               <span>Jobs</span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-            </button>
-            <button className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-blue-400 bg-blue-950/40 border border-blue-800/50">
+            </Link>
+            <Link to="/events" className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-blue-400 bg-blue-950/40 border border-blue-800/50">
               <span>Compete</span>
-              <ChevronDown className="w-3.5 h-3.5 text-blue-400" />
-            </button>
-            <button className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:text-white hover:bg-gray-800/60 transition-colors">
+            </Link>
+            <Link to="/blog" className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:text-white hover:bg-gray-800/60 transition-colors">
               <span>Discover</span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-            </button>
+            </Link>
           </nav>
         </div>
 
         {/* Right user controls */}
         <div className="flex items-center gap-3">
           {/* Search Button */}
-          <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors" title="Search">
+          <Link to="/homejobs" className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors" title="Search Opportunities" aria-label="Search opportunities">
             <Search className="w-4 h-4" />
-          </button>
+          </Link>
 
           {/* Coins Widget */}
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-xs">
@@ -138,15 +135,45 @@ export const UserDashboardPage: React.FC = () => {
           </div>
 
           {/* Theme Toggle */}
-          <button onClick={toggleTheme} className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors" title="Toggle Theme">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+            title="Toggle Theme"
+          >
             {theme === 'dark' ? <Moon className="w-4 h-4 text-blue-400" /> : <Sun className="w-4 h-4 text-amber-400" />}
           </button>
 
           {/* Notifications */}
-          <button className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors relative" title="Notifications">
-            <Bell className="w-4 h-4" />
-            <span className="w-2 h-2 rounded-full bg-orange-500 absolute top-1.5 right-1.5"></span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowNotifications(prev => !prev)}
+              aria-label="View notifications"
+              aria-expanded={showNotifications}
+              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors relative"
+              title="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="w-2 h-2 rounded-full bg-orange-500 absolute top-1.5 right-1.5"></span>
+            </button>
+            {showNotifications && (
+              <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-[#1f2937] border border-gray-700 shadow-2xl p-3.5 z-50">
+                <div className="text-xs font-bold text-white">Notifications</div>
+                <p className="mt-1.5 text-[11px] text-gray-400">No new notifications.</p>
+                {isIntern && (
+                  <Link
+                    to="/interns-os/notifications"
+                    onClick={() => setShowNotifications(false)}
+                    className="mt-2.5 inline-block text-[11px] font-semibold text-blue-400 hover:underline"
+                  >
+                    Open Interns OS notifications
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Messages */}
           <Link to="/assistant" className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors" title="Open UpToSkills AI Assistant" aria-label="Open UpToSkills AI Assistant">
@@ -159,6 +186,11 @@ export const UserDashboardPage: React.FC = () => {
               <img
                 src={user.avatar}
                 alt={user.name}
+                width={32}
+                height={32}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 className="w-8 h-8 rounded-full border border-blue-500 object-cover"
               />
             ) : (
@@ -184,7 +216,12 @@ export const UserDashboardPage: React.FC = () => {
                 {user.avatar ? (
                   <img
                     src={user.avatar}
-                    alt="Avatar"
+                    alt=""
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                     className="w-10 h-10 rounded-full border border-blue-500/80 object-cover"
                   />
                 ) : (
@@ -249,7 +286,6 @@ export const UserDashboardPage: React.FC = () => {
                         {item.badge}
                       </span>
                     )}
-                    {item.hasDropdown && <ChevronDown className="w-3.5 h-3.5 text-gray-500" />}
                   </Link>
                 );
               })}
@@ -286,7 +322,7 @@ export const UserDashboardPage: React.FC = () => {
         </aside>
 
         {/* ================= COLUMN 2: CENTER MAIN CONTENT ================= */}
-        <main className="flex-1 p-4 lg:p-8 overflow-y-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 overflow-y-auto">
           <section aria-labelledby="assistant-portals-heading" className="mb-6 rounded-2xl border border-gray-800 bg-gray-900/70 p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -344,10 +380,11 @@ export const UserDashboardPage: React.FC = () => {
                 onChange={e => setEventType(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs text-gray-200 focus:outline-none focus:border-blue-500"
               >
-                <option>All Types</option>
-                <option>Hackathon</option>
-                <option>CTF Challenge</option>
-                <option>Algorithm Coding</option>
+                <option value="All Types">All Types</option>
+                <option value="Hackathon">Hackathon</option>
+                <option value="CTF">CTF Challenge</option>
+                <option value="Coding">Algorithm Coding</option>
+                <option value="Design">Design</option>
               </select>
             </div>
 

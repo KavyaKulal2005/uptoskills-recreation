@@ -6,8 +6,12 @@ export class PublicRagService {
    * Asynchronous query handler that checks live LLM provider first if configured,
    * otherwise delegates to the grounded local reasoning engine.
    */
-  public async queryAsync(userQuestion: string, history: ConversationMessage[] = []): Promise<RagResponse> {
-    return kdOrchestrator.query(userQuestion, history, 'public');
+  public async queryAsync(
+    userQuestion: string,
+    history: ConversationMessage[] = [],
+    options?: { signal?: AbortSignal }
+  ): Promise<RagResponse> {
+    return kdOrchestrator.query(userQuestion, history, 'public', options);
   }
 
   /**

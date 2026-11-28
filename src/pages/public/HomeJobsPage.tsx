@@ -1,14 +1,31 @@
-import React, { useState } from 'react';
-import { Search, Briefcase, Filter } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
 import { JobCard } from '../../components/public/JobCard';
 import { SAMPLE_JOBS } from '../../data/mockData';
 
+const CATEGORY_QUERY_MAP: Record<string, string> = {
+  it: 'SQL',
+  tech: 'Python',
+  sales: 'Sales',
+  finance: 'Financial'
+};
+
 export const HomeJobsPage: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') || '';
+  const urlCat = searchParams.get('cat') || '';
+  const initialQuery = urlSearch || CATEGORY_QUERY_MAP[urlCat.toLowerCase()] || '';
+  const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [typeFilter, setTypeFilter] = useState<'All' | 'Job' | 'Internship'>('All');
+
+  useEffect(() => {
+    const next = urlSearch || CATEGORY_QUERY_MAP[urlCat.toLowerCase()] || '';
+    if (next) setSearchTerm(next);
+  }, [urlSearch, urlCat]);
 
   const filtered = SAMPLE_JOBS.filter(job => {
     const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -22,7 +39,7 @@ export const HomeJobsPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px]">
         {/* Hero */}
         <section className="py-12 md:py-16 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

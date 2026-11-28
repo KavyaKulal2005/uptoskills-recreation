@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ArrowLeft, Home, ShieldAlert } from 'lucide-react';
+import { HelpCircle, Home, ShieldAlert } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
-import { Button } from '../../components/common/Button';
+import { getButtonClasses } from '../../components/common/Button';
 
 export const NotFoundPage: React.FC<{ isUnknownProtected?: boolean }> = ({ isUnknownProtected = false }) => {
   return (
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
-      <main className="flex-1 pt-[65px] flex items-center justify-center p-4 py-20 text-center">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] flex items-center justify-center p-4 py-20 text-center">
         <div className="max-w-md mx-auto space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-gray-800 border border-gray-700 flex items-center justify-center text-orange-400 mx-auto shadow-xl">
             {isUnknownProtected ? <ShieldAlert className="w-8 h-8 text-amber-400" /> : <HelpCircle className="w-8 h-8" />}
@@ -26,15 +26,12 @@ export const NotFoundPage: React.FC<{ isUnknownProtected?: boolean }> = ({ isUnk
           </p>
 
           <div className="pt-4 flex justify-center gap-3">
-            <Link to="/">
-              <Button variant="primary-blue" size="md" leftIcon={<Home className="w-4 h-4" />}>
-                Return to Homepage
-              </Button>
+            <Link to="/" className={getButtonClasses({ variant: 'primary-blue', size: 'md' })}>
+              <span className="inline-flex shrink-0"><Home className="w-4 h-4" /></span>
+              <span>Return to Homepage</span>
             </Link>
-            <Link to="/homejobs">
-              <Button variant="dark" size="md">
-                Browse Openings
-              </Button>
+            <Link to="/homejobs" className={getButtonClasses({ variant: 'dark', size: 'md' })}>
+              Browse Openings
             </Link>
           </div>
         </div>

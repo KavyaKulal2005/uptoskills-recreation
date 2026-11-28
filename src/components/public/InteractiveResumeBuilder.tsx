@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Download, Sparkles, Check } from 'lucide-react';
+import { Download, Sparkles, Check } from 'lucide-react';
 import { Button } from '../common/Button';
 
 export const InteractiveResumeBuilder: React.FC = () => {

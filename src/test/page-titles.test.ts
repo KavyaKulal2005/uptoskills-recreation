@@ -90,4 +90,11 @@ describe('CANONICAL PAGE TITLES SYSTEM AUDIT', () => {
     expect(getCanonicalTitle('/completely-unknown-page-route')).toBe('404 - Page Not Found | Uptoskills');
     expect(getCanonicalTitle('/random/nested/path/here')).toBe('404 - Page Not Found | Uptoskills');
   });
+
+  it('Resolves dashboard, assistant, admin, and public auth recovery routes', () => {
+    expect(getCanonicalTitle('/dashboard')).toBe('My Dashboard | Uptoskills');
+    expect(getCanonicalTitle('/assistant')).toBe('UpToSkills AI Assistant | Uptoskills');
+    expect(getCanonicalTitle('/admin/knowledge-base')).toBe('RAG Knowledge Base & Admin Console | Uptoskills');
+    expect(getCanonicalTitle('/forgot-password')).toBe('Forgot Password | Uptoskills');
+  });
 });

@@ -9,7 +9,7 @@ import { BrandLogo } from '../../components/common/BrandLogo';
 export const PublicAssistantPage: React.FC = () => (
   <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
     <PublicHeader />
-    <main className="flex-1 pt-[65px] px-4 py-16 sm:px-6">
+    <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] px-4 py-16 sm:px-6">
       <div className="max-w-5xl mx-auto min-h-[420px] flex flex-col items-center justify-center text-center">
         <BrandLogo className="w-[200px] mb-8" priority />
         <div className="flex items-center gap-2 text-blue-300 text-sm font-semibold mb-3">
