@@ -12,7 +12,6 @@ import {
   MessageSquare,
   Newspaper,
   Star,
-  Users,
   Video
 } from 'lucide-react';
 import { Card } from '../../components/common/Card';

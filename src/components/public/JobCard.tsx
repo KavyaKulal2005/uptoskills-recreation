@@ -41,7 +41,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onApply }) => {
           </div>
 
           {/* Job Title & Company */}
-          <Link to={`/jobdetail/${job.id}`} className="group-hover:text-blue-400 transition-colors">
+          <Link to={`/jobdetail/${encodeURIComponent(job.id)}`} className="group-hover:text-blue-400 transition-colors">
             <h3 className="text-lg font-bold text-white line-clamp-1">{job.title}</h3>
           </Link>
           <div className="text-sm font-medium text-gray-300 mt-1 flex items-center gap-2">
@@ -77,7 +77,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onApply }) => {
             <div className="text-sm font-bold text-orange-400">{job.salary}</div>
           </div>
           <div className="flex items-center gap-2">
-            <Link to={`/jobdetail/${job.id}`} className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800" title="View Details">
+            <Link to={`/jobdetail/${encodeURIComponent(job.id)}`} className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800" title="View Details">
               <ExternalLink className="w-4 h-4" />
             </Link>
             <Button

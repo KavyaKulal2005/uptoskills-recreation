@@ -10,8 +10,7 @@ import {
   User,
   Sparkles,
   ShieldAlert,
-  BookOpen,
-  HelpCircle,
+  ExternalLink,
   RotateCcw
 } from 'lucide-react';
 
@@ -54,7 +53,12 @@ export const InternsAssistantPage: React.FC = () => {
 
     try {
       const history = messages.map(m => ({ role: m.sender, content: m.text }));
-      const response = internsRagService.query(query, history);
+      let response;
+      try {
+        response = await internsRagService.queryAsync(query, history);
+      } catch {
+        response = internsRagService.query(query, history);
+      }
       const assistantMsg: ChatMessage = {
         id: `msg-${Date.now() + 1}`,
         sender: 'assistant',
@@ -152,8 +156,22 @@ export const InternsAssistantPage: React.FC = () => {
                       Internal Policy Citations:
                     </span>
                     {msg.citations.map((c, i) => (
-                      <div key={i} className="text-[11px] text-blue-300 bg-slate-900/60 p-2 rounded border border-slate-700">
-                        <span className="font-semibold">{c.title}</span> — <em>{c.excerpt}</em>
+                      <div key={i} className="text-[11px] text-blue-300 bg-slate-900/60 p-2 rounded border border-slate-700 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold">{c.title}</span>
+                          {c.sourceUrl && (
+                            <a
+                              href={c.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[10px] text-orange-300 hover:underline shrink-0"
+                            >
+                              <span>Source</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
+                          )}
+                        </div>
+                        <div className="text-slate-300"><em>{c.excerpt}</em></div>
                       </div>
                     ))}
                   </div>
@@ -196,12 +214,13 @@ export const InternsAssistantPage: React.FC = () => {
         <form onSubmit={handleSend} className="p-4 bg-slate-950 border-t border-slate-800 flex gap-3">
           <input
             type="text"
+            disabled={loading}
             placeholder="Ask about tasks, attendance, ratings, certificates..."
             value={input}
             onChange={e => setInput(e.target.value)}
-            className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+            className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 disabled:opacity-50"
           />
-          <Button variant="primary" type="submit" disabled={loading} className="text-xs px-4">
+          <Button variant="primary" type="submit" disabled={!input.trim() || loading} aria-label="Send message" className="text-xs px-4">
             <Send className="w-4 h-4" />
           </Button>
         </form>

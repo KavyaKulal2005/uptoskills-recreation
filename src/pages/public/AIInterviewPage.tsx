@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Mic, Video, Award, CheckCircle } from 'lucide-react';
+import { Sparkles, Mic, Video, Award } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';

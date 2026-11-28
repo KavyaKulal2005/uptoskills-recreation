@@ -5,44 +5,24 @@ import {
   ArrowRight,
   Trophy,
   Briefcase,
-  Target,
-  Code2,
   Users,
-  CheckCircle,
-  Star,
-  Building,
   GraduationCap,
-  Award,
-  Search,
   Home,
   Compass,
   Rocket,
   Headphones,
   ChevronLeft,
   ChevronRight,
-  Calendar,
-  MessageSquare,
-  Bell,
-  Coins
+  Calendar
 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { JobCard } from '../../components/public/JobCard';
-import { CompetitionCard } from '../../components/public/CompetitionCard';
-import { LeagueCard } from '../../components/public/LeagueCard';
-import { ArenaPreview } from '../../components/public/ArenaPreview';
 import { InteractiveMockInterview } from '../../components/public/InteractiveMockInterview';
 import { InteractiveAssessment } from '../../components/public/InteractiveAssessment';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
-import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
-import {
-  SAMPLE_JOBS,
-  SAMPLE_COMPETITIONS,
-  SAMPLE_LEAGUES,
-  LEADERBOARD_USERS,
-  TESTIMONIALS
-} from '../../data/mockData';
+import { getButtonClasses } from '../../components/common/Button';
+import { SAMPLE_JOBS } from '../../data/mockData';
 import { db } from '../../services/databaseService';
 
 export const HomePage: React.FC = () => {
@@ -151,24 +131,26 @@ export const HomePage: React.FC = () => {
                 {/* Hero CTAs */}
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   {isLoggedIn ? (
-                    <Link to="/dashboard">
-                      <Button variant="primary-blue" size="lg" isPill className="px-6 py-3 font-bold shadow-lg shadow-blue-900/40">
-                        Visit Dashboard
-                      </Button>
+                    <Link
+                      to="/dashboard"
+                      className={getButtonClasses({ variant: 'primary-blue', size: 'lg', isPill: true, className: 'px-6 py-3 font-bold shadow-lg shadow-blue-900/40' })}
+                    >
+                      Visit Dashboard
                     </Link>
                   ) : (
                     <Link to="/register">
-                      <Button variant="primary-blue" size="lg" isPill className="px-6 py-3 font-bold shadow-lg shadow-blue-900/40">
+                      <span className={getButtonClasses({ variant: 'primary-blue', size: 'lg', isPill: true, className: 'px-6 py-3 font-bold shadow-lg shadow-blue-900/40' })}>
                         Start My Journey
-                      </Button>
+                      </span>
                     </Link>
                   )}
 
-                  <Link to="/support">
-                    <Button variant="outline-teal" size="lg" isPill className="px-6 py-3 font-bold">
-                      <Users className="w-4 h-4 mr-2" />
-                      Contact Us
-                    </Button>
+                  <Link
+                    to="/support"
+                    className={getButtonClasses({ variant: 'outline-teal', size: 'lg', isPill: true, className: 'px-6 py-3 font-bold' })}
+                  >
+                    <Users className="w-4 h-4 mr-2" />
+                    Contact Us
                   </Link>
                 </div>
 
@@ -271,11 +253,12 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
 
-                <Link to="/subscription" className="shrink-0">
-                  <Button variant="primary-blue" size="md" isPill className="px-5 py-2.5 font-bold">
-                    <span>Explore Pro</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
+                <Link
+                  to="/subscription"
+                  className={`shrink-0 ${getButtonClasses({ variant: 'primary-blue', size: 'md', isPill: true, className: 'px-5 py-2.5 font-bold' })}`}
+                >
+                  <span>Explore Pro</span>
+                  <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Link>
               </div>
             </div>

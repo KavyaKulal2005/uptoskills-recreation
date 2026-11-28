@@ -8,17 +8,14 @@ import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 import {
   Calendar,
-  MapPin,
   Users,
   Trophy,
   Shield,
-  Sparkles,
   MessageSquare,
   ThumbsUp,
   Share2,
   CheckCircle,
-  Clock,
-  ArrowRight
+  Clock
 } from 'lucide-react';
 
 /* -------------------------------------------------------------
@@ -71,7 +68,7 @@ export const EventCommunityPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4">
             Event <span className="text-blue-400">Communities</span>
@@ -175,7 +172,7 @@ export const EventDetailPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-10 w-full">
         <div className="mb-4">
           <Link to="/events" className="text-xs text-blue-400 hover:text-blue-300">
             ← Back to All Events

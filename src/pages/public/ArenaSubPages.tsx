@@ -3,25 +3,20 @@ import { useParams, Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { Card } from '../../components/common/Card';
-import { Button } from '../../components/common/Button';
+import { Button, getButtonClasses } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import {
   Code,
   Terminal,
   Play,
-  CheckCircle,
-  HelpCircle,
   Zap,
   Flame,
   Search,
   ArrowRight,
-  BookOpen,
   Award,
-  Layers,
   Sparkles,
   RotateCcw,
-  Clock,
-  ShieldAlert
+  Clock
 } from 'lucide-react';
 
 /* -------------------------------------------------------------
@@ -47,7 +42,7 @@ export const ArenaTopicsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>
@@ -91,11 +86,12 @@ export const ArenaTopicsPage: React.FC = () => {
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed mb-4">{t.desc}</p>
               </div>
-              <Link to={`/arena/topics/${t.slug}`}>
-                <Button variant="secondary" className="w-full text-xs py-2 flex items-center justify-center gap-1.5">
-                  Explore Problems
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
+              <Link
+                to={`/arena/topics/${encodeURIComponent(t.slug)}`}
+                className={getButtonClasses({ variant: 'secondary', className: 'w-full text-xs py-2 flex items-center justify-center gap-1.5' })}
+              >
+                Explore Problems
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </Card>
           ))}
@@ -113,7 +109,7 @@ export const ArenaLeetCodeAlternativePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-4">
             <Zap className="w-3.5 h-3.5" />
@@ -126,15 +122,17 @@ export const ArenaLeetCodeAlternativePage: React.FC = () => {
             Stop solving into a vacuum. On UptoSkills Arena, every daily solve earns verifiable XP, Aura coins for tangible tech goodies, and leaderboard ranks tied to cash prizes.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Link to="/arena">
-              <Button variant="primary" className="text-xs py-2.5 px-6">
-                Try Today's Problem Free
-              </Button>
+            <Link
+              to="/arena"
+              className={getButtonClasses({ variant: 'primary', className: 'text-xs py-2.5 px-6' })}
+            >
+              Try Today's Problem Free
             </Link>
-            <Link to="/arena/topics">
-              <Button variant="secondary" className="text-xs py-2.5 px-6">
-                Browse Topics
-              </Button>
+            <Link
+              to="/arena/topics"
+              className={getButtonClasses({ variant: 'secondary', className: 'text-xs py-2.5 px-6' })}
+            >
+              Browse Topics
             </Link>
           </div>
         </div>
@@ -299,7 +297,7 @@ Consistency Streak Updated: +1 Day`);
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
           <Link to="/arena" className="hover:text-blue-400">Arena</Link>
           <span>/</span>

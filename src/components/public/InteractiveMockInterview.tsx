@@ -13,7 +13,6 @@ const QUESTIONS = [
 export const InteractiveMockInterview: React.FC = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
-  const [responseSubmitted, setResponseSubmitted] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -29,7 +28,6 @@ export const InteractiveMockInterview: React.FC = () => {
       }, 1500);
     } else {
       setIsRecording(false);
-      setResponseSubmitted(true);
       setFeedback("Great delivery! Clear pacing and structured response. Score: 88/100. Tip: Add one quantifiable metric for even higher impact.");
     }
   };
@@ -38,7 +36,6 @@ export const InteractiveMockInterview: React.FC = () => {
     if (currentIdx < QUESTIONS.length - 1) {
       setCurrentIdx(currentIdx + 1);
       setIsRecording(false);
-      setResponseSubmitted(false);
       setTranscript('');
       setFeedback(null);
     } else {
@@ -49,7 +46,6 @@ export const InteractiveMockInterview: React.FC = () => {
   const resetInterview = () => {
     setCurrentIdx(0);
     setIsRecording(false);
-    setResponseSubmitted(false);
     setTranscript('');
     setFeedback(null);
   };

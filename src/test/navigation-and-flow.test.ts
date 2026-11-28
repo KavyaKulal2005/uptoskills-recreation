@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { DESIGN_TOKENS } from '../tokens';
-import { ARENA_DAILY_PROBLEM } from '../data/mockData';
 
 describe('PHASE 8 — DESIGN TOKENS, RESPONSIVE RULES & WORKFLOWS', () => {
   it('Design tokens match M0.2 observed measurements', () => {

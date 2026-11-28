@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Sparkles, BookOpen, AlertCircle, ShieldAlert, RotateCcw, ExternalLink } from 'lucide-react';
+import { Bot, X, Send, BookOpen, AlertCircle, ShieldAlert, RotateCcw, ExternalLink } from 'lucide-react';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
 
@@ -47,7 +47,7 @@ export const InternsOSAIAssistant: React.FC = () => {
     setInput('');
   };
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const query = input.trim();
     if (!query || isTyping) return;
@@ -68,8 +68,15 @@ export const InternsOSAIAssistant: React.FC = () => {
     setInput('');
     setIsTyping(true);
 
-    void import('../../services/internsRagService').then(({ internsRagService }) => {
-      const ragResult = internsRagService.query(query, currentHistory);
+    try {
+      const { internsRagService } = await import('../../services/internsRagService');
+      let ragResult;
+      try {
+        ragResult = await internsRagService.queryAsync(query, currentHistory);
+      } catch {
+        // The server gateway is optional; the local intern handbook remains authoritative.
+        ragResult = internsRagService.query(query, currentHistory);
+      }
       setMessages(prev => [...prev, {
         id: String(Date.now() + 1),
         sender: 'assistant',
@@ -77,14 +84,16 @@ export const InternsOSAIAssistant: React.FC = () => {
         responseMeta: ragResult,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }]);
-    }).catch(() => {
+    } catch {
       setMessages(prev => [...prev, {
         id: String(Date.now() + 1),
         sender: 'assistant',
         text: 'The Interns OS knowledge service could not be loaded. Please try again in a moment.',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }]);
-    }).finally(() => setIsTyping(false));
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const renderFormattedText = (content: string) => {
@@ -209,12 +218,14 @@ export const InternsOSAIAssistant: React.FC = () => {
                       {msg.responseMeta.citations.map((c, i) => (
                         <div key={i} className="text-[11px] text-gray-400 bg-gray-900/80 p-2 rounded-lg border border-gray-800 space-y-0.5">
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-gray-200">{c.title}</span>
+                            <span className="font-semibold text-gray-200">
+                              {c.title}{c.section ? ` · ${c.section}` : ''}
+                            </span>
                             {c.sourceUrl && (
                               <a
                                 href={c.sourceUrl}
                                 target="_blank"
-                                rel="noreferrer"
+                                rel="noopener noreferrer"
                                 className="text-orange-400 hover:underline flex items-center gap-0.5 shrink-0"
                               >
                                 <span>Link</span>

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { CheckSquare, Filter, Plus } from 'lucide-react';
+import { CheckSquare } from 'lucide-react';
 import { Card } from '../../components/common/Card';
-import { Button } from '../../components/common/Button';
 import { TaskCard } from '../../components/interns-os/TaskCard';
 import { ProofSubmissionModal } from '../../components/interns-os/ProofSubmissionModal';
 import { InternTask } from '../../types';

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { Card } from '../../components/common/Card';
@@ -11,7 +10,6 @@ import {
   Copy,
   Check,
   FileCode,
-  ExternalLink,
   BookOpen,
   Briefcase,
   Calendar,
@@ -84,7 +82,7 @@ export const RssFeedsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="w-12 h-12 rounded-2xl bg-orange-500/10 text-orange-400 flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
             <Rss className="w-6 h-6" />

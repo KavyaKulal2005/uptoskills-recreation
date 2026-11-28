@@ -12,7 +12,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', priority =
     alt="UpToSkills — Let's Make Freshers Employable!"
     className={`block h-auto object-contain ${className}`}
     width={230}
-    height={73}
+    height={58}
     loading={priority ? 'eager' : 'lazy'}
     fetchPriority={priority ? 'high' : 'auto'}
     decoding="async"

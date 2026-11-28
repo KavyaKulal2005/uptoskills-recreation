@@ -4,7 +4,7 @@
  * leadership, contact channels, and public programs.
  */
 
-import { ragEngine, SearchMatch } from '../ragEngine';
+import { ragEngine } from '../ragEngine';
 import { RagResponse } from '../../../types';
 
 export class CompanyKnowledgeAgent {

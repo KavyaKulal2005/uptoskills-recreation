@@ -1,8 +1,7 @@
 import React from 'react';
-import { Users, Video, Mail, MessageSquare } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Users, Video, MessageSquare } from 'lucide-react';
 import { Card } from '../../components/common/Card';
-import { Badge } from '../../components/common/Badge';
-import { Button } from '../../components/common/Button';
 
 export const InternsTeamPage: React.FC = () => {
   const members = [
@@ -27,9 +26,13 @@ export const InternsTeamPage: React.FC = () => {
           </p>
         </div>
 
-        <Button variant="primary-blue" size="sm" leftIcon={<Video className="w-4 h-4" />}>
-          Join Daily Standup
-        </Button>
+        <Link
+          to="/interns-os/meetings"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white text-xs font-medium px-3 py-1.5 shadow-md shadow-blue-900/30 border border-blue-500/30"
+        >
+          <Video className="w-4 h-4" />
+          <span>Join Daily Standup</span>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -45,9 +48,9 @@ export const InternsTeamPage: React.FC = () => {
               <div className="text-[11px] text-gray-500 pt-1">{m.email}</div>
             </div>
             <div className="flex gap-1.5 text-gray-400">
-              <button className="p-2 rounded-lg bg-gray-800 hover:text-white" title="Message Member">
+              <Link to="/interns-os/discussions" className="p-2 rounded-lg bg-gray-800 hover:text-white" title={`Message ${m.name}`} aria-label={`Message ${m.name}`}>
                 <MessageSquare className="w-3.5 h-3.5" />
-              </button>
+              </Link>
             </div>
           </Card>
         ))}

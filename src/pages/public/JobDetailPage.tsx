@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  Briefcase,
   MapPin,
-  Users,
-  Calendar,
   CheckCircle,
-  Share2,
   ArrowLeft,
-  DollarSign,
   Building
 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';

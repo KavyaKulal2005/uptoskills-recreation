@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, Search, BookOpen, Trophy } from 'lucide-react';
+import { Target } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';

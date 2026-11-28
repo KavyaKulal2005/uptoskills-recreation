@@ -13,8 +13,15 @@ export const InternsAttendancePage: React.FC = () => {
   const [leaveSuccess, setLeaveSuccess] = useState(false);
   const [requestError, setRequestError] = useState('');
 
+  const closeLeaveModal = () => {
+    setLeaveModalOpen(false);
+    setLeaveSuccess(false);
+    setRequestError('');
+  };
+
   const handleLeaveSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setRequestError('');
     const session = authSessionService.getSession();
     const request = session.internId
       ? apiClient.createRequest(session.internId, session.name, 'leave', leaveReason, leaveDate, leaveDate)
@@ -24,6 +31,8 @@ export const InternsAttendancePage: React.FC = () => {
       return;
     }
     setLeaveSuccess(true);
+    setLeaveReason('');
+    setLeaveDate('');
     setTimeout(() => {
       setLeaveSuccess(false);
       setLeaveModalOpen(false);
@@ -93,7 +102,7 @@ export const InternsAttendancePage: React.FC = () => {
       </div>
 
       {/* Leave Modal */}
-      <Modal isOpen={leaveModalOpen} onClose={() => setLeaveModalOpen(false)} title="Request Planned Leave">
+      <Modal isOpen={leaveModalOpen} onClose={closeLeaveModal} title="Request Planned Leave">
         {leaveSuccess ? (
           <div className="text-center py-6 space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />

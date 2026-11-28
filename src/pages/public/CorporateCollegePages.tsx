@@ -4,15 +4,9 @@ import {
   GraduationCap,
   Users,
   CheckCircle,
-  Briefcase,
   Sparkles,
   Award,
-  Zap,
-  Gift,
-  Flame,
-  Calendar,
-  Trophy,
-  ArrowRight
+  Zap
 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';

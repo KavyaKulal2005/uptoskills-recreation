@@ -1,20 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
-import { Badge } from '../../components/common/Badge';
 import {
   ShieldCheck,
   Search,
   CheckCircle,
   XCircle,
-  Award,
-  Calendar,
-  User,
   QrCode,
-  FileCheck,
   Download
 } from 'lucide-react';
 
@@ -115,7 +110,7 @@ export const CertificateVerifyPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-4xl mx-auto px-4 py-12 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 pt-24 pb-12 w-full">
         <div className="text-center mb-10">
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
             <ShieldCheck className="w-6 h-6" />
@@ -200,7 +195,12 @@ export const CertificateVerifyPage: React.FC = () => {
                   <p className="text-xs text-emerald-300">
                     This credential was cryptographically validated against the UptoSkills central ledger.
                   </p>
-                  <Button variant="secondary" className="text-xs py-1.5 px-3 flex items-center gap-1">
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    onClick={() => window.print()}
+                    className="text-xs py-1.5 px-3 flex items-center gap-1"
+                  >
                     <Download className="w-3.5 h-3.5" />
                     Download PDF
                   </Button>

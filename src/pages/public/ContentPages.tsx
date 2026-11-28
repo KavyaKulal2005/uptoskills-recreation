@@ -7,12 +7,10 @@ import {
   Share2,
   ChevronDown,
   ChevronUp,
-  HelpCircle,
   Mail,
   Phone,
   MapPin,
-  CheckCircle,
-  ArrowRight
+  CheckCircle
 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
@@ -72,7 +70,7 @@ export const BlogPage: React.FC = () => (
           <Card key={art.slug} className="flex flex-col justify-between p-6 group hover:border-blue-500/50">
             <div>
               <div className="text-xs text-blue-400 font-bold uppercase tracking-wider mb-2">{art.category}</div>
-              <Link to={`/blog/${art.slug}`}>
+              <Link to={`/blog/${encodeURIComponent(art.slug)}`}>
                 <h3 className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors line-clamp-2">
                   {art.title}
                 </h3>
@@ -81,7 +79,7 @@ export const BlogPage: React.FC = () => (
             </div>
             <div className="mt-6 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400">
               <span>{art.date} · {art.readTime}</span>
-              <Link to={`/blog/${art.slug}`} className="text-orange-400 font-semibold hover:underline flex items-center gap-1">
+              <Link to={`/blog/${encodeURIComponent(art.slug)}`} className="text-orange-400 font-semibold hover:underline flex items-center gap-1">
                 Read →
               </Link>
             </div>

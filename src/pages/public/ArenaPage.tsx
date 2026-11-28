@@ -1,5 +1,5 @@
 import React from 'react';
-import { Terminal, Code, Sparkles, Trophy } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';

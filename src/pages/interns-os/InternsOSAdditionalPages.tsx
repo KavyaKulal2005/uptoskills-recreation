@@ -1,35 +1,25 @@
 import React, { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   Video,
   Calendar,
   Clock,
   ExternalLink,
   PlusCircle,
-  FileText,
   AlertCircle,
   CheckCircle2,
-  Clock3,
   Bell,
   MessageSquare,
   ThumbsUp,
   Share2,
   BookOpen,
-  HelpCircle,
-  Lightbulb,
-  Newspaper,
-  Briefcase,
   ShieldAlert,
   ArrowLeft,
   Mail,
   KeyRound,
-  Lock,
-  RefreshCw,
-  Search,
-  Filter
+  Lock
 } from 'lucide-react';
-import { Button } from '../../components/common/Button';
-import { Badge } from '../../components/common/Badge';
+import { Button, getButtonClasses } from '../../components/common/Button';
 
 // ==========================================
 // 1. IOS-30: Cohort Meetings (/interns-os/meetings)
@@ -79,10 +69,10 @@ export const InternsMeetingsPage: React.FC = () => {
           href="https://meet.google.com/new"
           target="_blank"
           rel="noopener noreferrer"
+          className={getButtonClasses({ variant: 'primary-orange', size: 'sm' })}
         >
-          <Button variant="primary-orange" size="sm" leftIcon={<PlusCircle className="w-4 h-4" />}>
-            Start Ad-Hoc Sync
-          </Button>
+          <span className="inline-flex shrink-0"><PlusCircle className="w-4 h-4" /></span>
+          <span>Start Ad-Hoc Sync</span>
         </a>
       </div>
 
@@ -292,7 +282,7 @@ export const InternsRequestsPage: React.FC = () => {
 // 3. IOS-38: Notifications (/interns-os/notifications)
 // ==========================================
 export const InternsNotificationsPage: React.FC = () => {
-  const notifications = [
+  const [notifications, setNotifications] = useState([
     {
       id: 1,
       title: 'Task Deliverable #103 Reviewed & Approved',
@@ -325,17 +315,34 @@ export const InternsNotificationsPage: React.FC = () => {
       read: true,
       desc: 'Practice 5 new dynamic programming and tree traversal challenges with automated unit test runner.'
     }
-  ];
+  ]);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  const markAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  };
+
+  const toggleRead = (id: number) => {
+    setNotifications(prev => prev.map(n => (n.id === id ? { ...n, read: !n.read } : n)));
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between pb-4 border-b border-gray-800">
         <div>
           <h2 className="text-xl md:text-2xl font-extrabold text-white">Notifications Inbox</h2>
-          <p className="text-xs md:text-sm text-gray-400">Activity updates, review notifications, and announcements.</p>
+          <p className="text-xs md:text-sm text-gray-400">
+            Activity updates, review notifications, and announcements{unreadCount > 0 ? ` · ${unreadCount} unread` : ''}.
+          </p>
         </div>
-        <button className="text-xs font-bold text-orange-400 hover:text-orange-300">
-          Mark All as Read
+        <button
+          type="button"
+          onClick={markAllRead}
+          disabled={unreadCount === 0}
+          className="text-xs font-bold text-orange-400 hover:text-orange-300 disabled:opacity-40 disabled:cursor-default"
+        >
+          {unreadCount === 0 ? 'All Read' : 'Mark All as Read'}
         </button>
       </div>
 
@@ -343,7 +350,8 @@ export const InternsNotificationsPage: React.FC = () => {
         {notifications.map((n) => (
           <div
             key={n.id}
-            className={`p-4 rounded-xl border transition-all ${
+            onClick={() => toggleRead(n.id)}
+            className={`p-4 rounded-xl border transition-all cursor-pointer ${
               !n.read ? 'bg-[#1f2937] border-orange-500/40 shadow-sm' : 'bg-[#1f2937]/60 border-gray-800'
             }`}
           >
@@ -375,6 +383,7 @@ export const InternsNotificationsPage: React.FC = () => {
 export const InternsSocialPage: React.FC = () => {
   const { tab = 'all' } = useParams();
   const [activeTab, setActiveTab] = useState(tab);
+  const [likedIds, setLikedIds] = useState<number[]>([]);
 
   const posts = [
     {
@@ -407,6 +416,9 @@ export const InternsSocialPage: React.FC = () => {
   ];
 
   const filtered = activeTab === 'all' ? posts : posts.filter((p) => p.tag === activeTab);
+  const togglePostLike = (id: number) => {
+    setLikedIds(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
+  };
 
   return (
     <div className="space-y-6">
@@ -449,15 +461,23 @@ export const InternsSocialPage: React.FC = () => {
             <p className="text-xs md:text-sm text-gray-200 leading-relaxed">{post.content}</p>
 
             <div className="flex items-center gap-6 pt-3 border-t border-gray-800 text-xs text-gray-400">
-              <button className="flex items-center gap-1.5 hover:text-orange-400 transition-colors">
+              <button
+                type="button"
+                onClick={() => togglePostLike(post.id)}
+                className={`flex items-center gap-1.5 transition-colors ${likedIds.includes(post.id) ? 'text-orange-400 font-semibold' : 'hover:text-orange-400'}`}
+              >
                 <ThumbsUp className="w-3.5 h-3.5" />
-                <span>{post.likes}</span>
+                <span>{post.likes + (likedIds.includes(post.id) ? 1 : 0)}</span>
               </button>
-              <button className="flex items-center gap-1.5 hover:text-blue-400 transition-colors">
+              <Link to="/interns-os/discussions" className="flex items-center gap-1.5 hover:text-blue-400 transition-colors">
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>{post.comments} comments</span>
-              </button>
-              <button className="flex items-center gap-1.5 hover:text-teal-400 transition-colors">
+              </Link>
+              <button
+                type="button"
+                onClick={() => navigator.clipboard?.writeText(window.location.href)}
+                className="flex items-center gap-1.5 hover:text-teal-400 transition-colors"
+              >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share</span>
               </button>
@@ -511,6 +531,41 @@ export const InternsKnowledgePage: React.FC = () => {
 // 6. IOS-08: Discussions (/interns-os/discussions)
 // ==========================================
 export const InternsDiscussionsPage: React.FC = () => {
+  const [questions, setQuestions] = useState([
+    {
+      id: 'q-1',
+      status: 'Answered',
+      author: 'Rohan Sharma',
+      time: '4 hours ago',
+      title: 'How to structure Vitest unit tests for async custom hooks?',
+      body: 'I am testing the usePageTitle hook and need to verify location transitions. What is the recommended setup?',
+      reply: 'Wrap the hook execution inside MemoryRouter or standard BrowserRouter inside renderHook, then assert on document.title after each render cycle.'
+    }
+  ]);
+  const [showAsk, setShowAsk] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newBody, setNewBody] = useState('');
+
+  const handleAsk = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newBody.trim()) return;
+    setQuestions(prev => [
+      {
+        id: `q-${Date.now()}`,
+        status: 'Open',
+        author: 'You',
+        time: 'Just now',
+        title: newTitle.trim(),
+        body: newBody.trim(),
+        reply: ''
+      },
+      ...prev
+    ]);
+    setNewTitle('');
+    setNewBody('');
+    setShowAsk(false);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between pb-4 border-b border-gray-800">
@@ -518,22 +573,63 @@ export const InternsDiscussionsPage: React.FC = () => {
           <h2 className="text-xl md:text-2xl font-extrabold text-white">Technical Discussions</h2>
           <p className="text-xs md:text-sm text-gray-400">Ask questions, troubleshoot code, and exchange peer solutions.</p>
         </div>
-        <Button variant="primary-orange" size="sm" leftIcon={<PlusCircle className="w-4 h-4" />}>
-          Ask Question
+        <Button variant="primary-orange" size="sm" onClick={() => setShowAsk(prev => !prev)} leftIcon={<PlusCircle className="w-4 h-4" />}>
+          {showAsk ? 'Close Form' : 'Ask Question'}
         </Button>
       </div>
 
-      <div className="p-5 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-emerald-400 px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800">Answered</span>
-          <span className="text-xs text-gray-400">Posted by Rohan Sharma • 4 hours ago</span>
-        </div>
-        <h3 className="text-base font-bold text-white">How to structure Vitest unit tests for async custom hooks?</h3>
-        <p className="text-xs text-gray-300">I am testing the usePageTitle hook and need to verify location transitions. What is the recommended setup?</p>
-        <div className="p-3 rounded-xl bg-gray-900/80 border border-gray-800 text-xs text-gray-300">
-          <span className="text-orange-400 font-bold block mb-1">Mentor Reply (Tech Lead):</span>
-          Wrap the hook execution inside MemoryRouter or standard BrowserRouter inside renderHook, then assert on document.title after each render cycle.
-        </div>
+      {showAsk && (
+        <form onSubmit={handleAsk} className="p-5 rounded-2xl bg-[#1f2937] border border-orange-500/40 space-y-3">
+          <div>
+            <label htmlFor="discussion-title" className="block text-xs font-bold text-gray-300 mb-1">Question Title</label>
+            <input
+              id="discussion-title"
+              type="text"
+              required
+              placeholder="e.g. How to configure CORS for local API proxy?"
+              value={newTitle}
+              onChange={e => setNewTitle(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
+            />
+          </div>
+          <div>
+            <label htmlFor="discussion-body" className="block text-xs font-bold text-gray-300 mb-1">Details</label>
+            <textarea
+              id="discussion-body"
+              rows={3}
+              required
+              placeholder="Describe what you tried and what error you encountered..."
+              value={newBody}
+              onChange={e => setNewBody(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white outline-none"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="dark" size="sm" onClick={() => setShowAsk(false)}>Cancel</Button>
+            <Button type="submit" variant="primary-orange" size="sm">Post Question</Button>
+          </div>
+        </form>
+      )}
+
+      <div className="space-y-4">
+        {questions.map(q => (
+          <div key={q.id} className="p-5 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className={`text-xs font-bold px-2 py-0.5 rounded border ${q.status === 'Answered' ? 'text-emerald-400 bg-emerald-950 border-emerald-800' : 'text-amber-400 bg-amber-950 border-amber-800'}`}>
+                {q.status}
+              </span>
+              <span className="text-xs text-gray-400">Posted by {q.author} • {q.time}</span>
+            </div>
+            <h3 className="text-base font-bold text-white">{q.title}</h3>
+            <p className="text-xs text-gray-300">{q.body}</p>
+            {q.reply && (
+              <div className="p-3 rounded-xl bg-gray-900/80 border border-gray-800 text-xs text-gray-300">
+                <span className="text-orange-400 font-bold block mb-1">Mentor Reply (Tech Lead):</span>
+                {q.reply}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -638,16 +734,16 @@ export const InternsInterviewPage: React.FC = () => {
         <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
           <h3 className="text-base font-bold text-white">AI Placement Simulator</h3>
           <p className="text-xs text-gray-300">Experience our 4-step AI video interview simulator with speech-to-text transcript and instant feedback rubric.</p>
-          <Link to="/ai-interview">
-            <Button variant="primary-blue" size="sm">Launch AI Simulator</Button>
+          <Link to="/ai-interview" className={getButtonClasses({ variant: 'primary-blue', size: 'sm' })}>
+            Launch AI Simulator
           </Link>
         </div>
 
         <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
           <h3 className="text-base font-bold text-white">Book Mentor Technical 1:1</h3>
           <p className="text-xs text-gray-300">Book a 45-minute live DSA and System Design mock interview with an industry tech lead.</p>
-          <Link to="/interns-os/requests">
-            <Button variant="primary-orange" size="sm">Request Mentor Slot</Button>
+          <Link to="/interns-os/requests" className={getButtonClasses({ variant: 'primary-orange', size: 'sm' })}>
+            Request Mentor Slot
           </Link>
         </div>
       </div>
@@ -673,8 +769,8 @@ export const InternsOpportunitiesPage: React.FC = () => {
         </div>
         <h3 className="text-lg font-bold text-white">Junior AI/ML Engineer — Partner FinTech Corp</h3>
         <p className="text-xs text-gray-300">High-performing interns with 90%+ rubric ratings are fast-tracked to final round executive interviews.</p>
-        <Link to="/homejobs">
-          <Button variant="primary-orange" size="sm">Explore Openings</Button>
+        <Link to="/homejobs" className={getButtonClasses({ variant: 'primary-orange', size: 'sm' })}>
+          Explore Openings
         </Link>
       </div>
     </div>
@@ -703,8 +799,8 @@ export const InternsForgotPasswordPage: React.FC = () => {
           <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
           <h4 className="text-sm font-bold text-white">Reset Link Sent</h4>
           <p className="text-xs text-gray-300">If an account exists for {email}, a password reset link has been dispatched.</p>
-          <Link to="/login">
-            <Button variant="primary-blue" size="sm">Return to Login</Button>
+          <Link to="/login" className={getButtonClasses({ variant: 'primary-blue', size: 'sm' })}>
+            Return to Login
           </Link>
         </div>
       ) : (
@@ -736,7 +832,24 @@ export const InternsForgotPasswordPage: React.FC = () => {
 // 12. IOS-04: Reset Password (/interns-os/reset-password)
 // ==========================================
 export const InternsResetPasswordPage: React.FC = () => {
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+
+  const handleReset = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setSuccess(true);
+  };
 
   return (
     <div className="max-w-md mx-auto py-12 space-y-6">
@@ -752,28 +865,42 @@ export const InternsResetPasswordPage: React.FC = () => {
         <div className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 text-center space-y-3">
           <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
           <h4 className="text-sm font-bold text-white">Password Updated</h4>
-          <p className="text-xs text-gray-300">Your password has been securely reset. You can now log in.</p>
-          <Link to="/login">
-            <Button variant="primary-orange" size="sm">Go to Login</Button>
+          <p className="text-xs text-gray-300">Your password update has been recorded in this prototype session. You can now log in.</p>
+          <Link to="/login" className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 px-3 py-1.5 text-xs font-medium text-white shadow-md">
+            Go to Login
           </Link>
         </div>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); setSuccess(true); }} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+        <form onSubmit={handleReset} className="p-6 rounded-2xl bg-[#1f2937] border border-gray-800 space-y-4">
+          {error && (
+            <div role="alert" className="p-2.5 rounded-lg bg-red-950/80 border border-red-700 text-red-300 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1">New Password</label>
+            <label htmlFor="reset-password" className="block text-xs font-bold text-gray-300 mb-1">New Password</label>
             <input
+              id="reset-password"
               type="password"
               required
-              placeholder="••••••••••••"
+              minLength={6}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="At least 6 characters"
               className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1">Confirm New Password</label>
+            <label htmlFor="reset-password-confirm" className="block text-xs font-bold text-gray-300 mb-1">Confirm New Password</label>
             <input
+              id="reset-password-confirm"
               type="password"
               required
-              placeholder="••••••••••••"
+              minLength={6}
+              value={confirmPassword}
+              onChange={e => setConfirmPassword(e.target.value)}
+              placeholder="Repeat password"
               className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none"
             />
           </div>
@@ -800,8 +927,8 @@ export const InternsVerifyEmailPage: React.FC = () => {
         Your email address has been verified for the UpToSkills 2026 Intern Workforce Platform.
       </p>
       <div className="pt-4">
-        <Link to="/interns-os/dashboard">
-          <Button variant="primary-orange" size="md">Proceed to Dashboard</Button>
+        <Link to="/interns-os/dashboard" className={getButtonClasses({ variant: 'primary-orange', size: 'md' })}>
+          Proceed to Dashboard
         </Link>
       </div>
     </div>
@@ -822,8 +949,8 @@ export const InternsClientErrorPage: React.FC = () => {
         This route handles client error diagnostic logs and telemetry in accordance with observed bundle error handlers.
       </p>
       <div className="pt-4 flex justify-center gap-3">
-        <Link to="/interns-os/dashboard">
-          <Button variant="primary-blue" size="sm">Return to Workspace</Button>
+        <Link to="/interns-os/dashboard" className={getButtonClasses({ variant: 'primary-blue', size: 'sm' })}>
+          Return to Workspace
         </Link>
       </div>
     </div>
@@ -866,10 +993,9 @@ export const InternsStaffRestrictedPage: React.FC<StaffRestrictedProps> = ({
       </div>
 
       <div className="pt-2 flex justify-center gap-3">
-        <Link to="/interns-os/dashboard">
-          <Button variant="primary-orange" size="md" leftIcon={<ArrowLeft className="w-4 h-4" />}>
-            Back to Intern Workspace
-          </Button>
+        <Link to="/interns-os/dashboard" className={getButtonClasses({ variant: 'primary-orange', size: 'md' })}>
+          <span className="inline-flex shrink-0"><ArrowLeft className="w-4 h-4" /></span>
+          <span>Back to Intern Workspace</span>
         </Link>
       </div>
     </div>

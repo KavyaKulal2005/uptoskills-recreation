@@ -158,7 +158,7 @@
 - **Session Objective:** Address final AI verification and reality check requirements. Transition assistant from opaque mock answers to transparent provider architecture (Local Grounded Engine with live LLM hookup), implement real web search integration, strengthen isolation and test coverage (71 tests), and finalize deployment/handoff package.
 - **Key Actions & Deliverables:**
   1. **Transparent AI Provider Architecture (`src/services/aiProvider.ts`):**
-     - Built extensible `aiProvider` interface supporting live Google Gemini API (`VITE_GEMINI_API_KEY`) with transparent status badge in the chat UI.
+     - Built extensible `aiProvider` interface supporting live Google Gemini API (`VITE_GEMINI_API_KEY`) with transparent status badge in the chat UI. **Superseded 27 November 2026:** the browser-exposed VITE key path was removed in favor of the server-side `/api/ai` gateway.
      - When an API key is provided, queries stream to the Gemini model; when absent, the system transparently indicates "Local Grounded Engine" mode rather than fabricating an active LLM.
   2. **Authentic Web Search Integration (`src/services/searchService.ts`):**
      - Implemented real web search queries via DuckDuckGo Instant Answer API with a 2.5s network timeout.

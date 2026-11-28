@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Upload, Link as LinkIcon, ShieldCheck } from 'lucide-react';
 import { InternTask } from '../../types';
 import { Modal } from '../common/Modal';
@@ -20,6 +20,16 @@ export const ProofSubmissionModal: React.FC<ProofSubmissionModalProps> = ({
   const [proofUrl, setProofUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && task) {
+      setProofUrl(task.proofUrl ?? '');
+      setNotes(task.proofNotes ?? '');
+      setSubmitted(false);
+    } else if (!isOpen) {
+      setSubmitted(false);
+    }
+  }, [task?.id, task?.proofUrl, task?.proofNotes, isOpen]);
 
   if (!task) return null;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, Award, TrendingUp, CheckCircle } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { db } from '../../services/databaseService';
 import { authSessionService } from '../../services/authSessionService';

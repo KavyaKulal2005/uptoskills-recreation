@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Briefcase, GraduationCap, ArrowRight, CheckCircle2, X } from 'lucide-react';
+import { Search, MapPin, Briefcase, CheckCircle2 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
 import { JobCard } from '../../components/public/JobCard';
-import { Button } from '../../components/common/Button';
+import { Button, getButtonClasses } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { SAMPLE_JOBS } from '../../data/mockData';
 
@@ -55,10 +55,11 @@ export const InternshipsPage: React.FC = () => {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a href="#open-positions">
-                    <Button variant="primary-orange" size="lg" className="shadow-lg shadow-orange-500/20 font-bold px-7">
-                      See Open Positions
-                    </Button>
+                  <a
+                    href="#open-positions"
+                    className={getButtonClasses({ variant: 'primary-orange', size: 'lg', className: 'shadow-lg shadow-orange-500/20 font-bold px-7' })}
+                  >
+                    See Open Positions
                   </a>
                   <Button
                     variant="dark"

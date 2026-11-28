@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ArrowLeft, Home, ShieldAlert } from 'lucide-react';
+import { HelpCircle, Home, ShieldAlert } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
-import { Button } from '../../components/common/Button';
+import { getButtonClasses } from '../../components/common/Button';
 
 export const NotFoundPage: React.FC<{ isUnknownProtected?: boolean }> = ({ isUnknownProtected = false }) => {
   return (
@@ -26,15 +26,12 @@ export const NotFoundPage: React.FC<{ isUnknownProtected?: boolean }> = ({ isUnk
           </p>
 
           <div className="pt-4 flex justify-center gap-3">
-            <Link to="/">
-              <Button variant="primary-blue" size="md" leftIcon={<Home className="w-4 h-4" />}>
-                Return to Homepage
-              </Button>
+            <Link to="/" className={getButtonClasses({ variant: 'primary-blue', size: 'md' })}>
+              <span className="inline-flex shrink-0"><Home className="w-4 h-4" /></span>
+              <span>Return to Homepage</span>
             </Link>
-            <Link to="/homejobs">
-              <Button variant="dark" size="md">
-                Browse Openings
-              </Button>
+            <Link to="/homejobs" className={getButtonClasses({ variant: 'dark', size: 'md' })}>
+              Browse Openings
             </Link>
           </div>
         </div>

@@ -1,10 +1,9 @@
 import React from 'react';
-import { Rocket, Trophy, Calendar, Users, CheckCircle, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Rocket } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
 import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
 
 export const StartupthonPage: React.FC = () => {
   return (

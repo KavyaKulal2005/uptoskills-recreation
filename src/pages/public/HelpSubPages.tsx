@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
@@ -8,15 +8,9 @@ import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 import {
   Search,
-  BookOpen,
   HelpCircle,
   ChevronDown,
-  ChevronUp,
-  Zap,
-  Award,
-  Sparkles,
-  ArrowRight,
-  Code
+  ChevronUp
 } from 'lucide-react';
 
 /* -------------------------------------------------------------
@@ -143,7 +137,7 @@ export const HelpSearchPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-5xl mx-auto px-4 py-12 w-full">
+      <main className="flex-1 max-w-5xl mx-auto px-4 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>
@@ -237,7 +231,7 @@ export const HelpGuidesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>
@@ -334,7 +328,7 @@ export const HelpFaqsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-4xl mx-auto px-4 py-12 w-full">
+      <main className="flex-1 max-w-4xl mx-auto px-4 pt-24 pb-12 w-full">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
           <Link to="/" className="hover:text-blue-400">Home</Link>
           <span>/</span>

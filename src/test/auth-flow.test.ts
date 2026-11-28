@@ -36,6 +36,7 @@ describe('public entry and authentication flow', () => {
     expect(getPostLoginDestination('candidate')).toBe('/dashboard');
     expect(getPostLoginDestination('admin')).toBe('/admin/knowledge-base');
     expect(getPostLoginDestination('candidate', { pathname: '//outside.example' })).toBe('/dashboard');
+    expect(getPostLoginDestination('candidate', { pathname: '/\\outside.example' })).toBe('/dashboard');
   });
 
   it('protects dashboard roles and isolates each intern task and request', () => {

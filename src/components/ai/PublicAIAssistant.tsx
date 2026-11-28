@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Sparkles, BookOpen, AlertCircle, ShieldCheck, RotateCcw, ExternalLink, Search, Cpu } from 'lucide-react';
+import { Bot, X, Send, BookOpen, AlertCircle, ShieldCheck, RotateCcw, ExternalLink, Cpu } from 'lucide-react';
 import { aiProvider } from '../../services/aiProvider';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
@@ -24,9 +24,17 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     }
   ]);
   const [isTyping, setIsTyping] = useState(false);
+  const [providerStatus, setProviderStatus] = useState(() => aiProvider.getStatus());
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const providerStatus = aiProvider.getStatus();
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void aiProvider.refreshStatus()
+      .then(status => { if (active) setProviderStatus(status); })
+      .catch(() => { /* Provider status is optional; local engine remains available. */ });
+    return () => { active = false; };
+  }, [isOpen]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -175,14 +183,18 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                   <span className="truncate">UpToSkills AI Guide</span>
-                  <span title={providerStatus.mode === 'live-llm' ? 'Live Gemini AI' : 'Grounded Local Engine'} className="shrink-0">
+                  <span title={providerStatus.mode === 'live-llm' ? `${providerStatus.providerName} · ${providerStatus.model}` : 'Local grounded retrieval engine (no provider key in the browser)'} className="shrink-0">
                     <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[10px] text-gray-400">
                   <Cpu className="w-3 h-3 text-emerald-400 shrink-0" />
                   <span className="truncate">
-                    {providerStatus.mode === 'live-llm' ? 'Live Gemini API Cloud' : 'Local Grounded Engine'}
+                    {providerStatus.mode === 'live-llm'
+                      ? providerStatus.configuredProviders > 1
+                        ? `Server AI · ${providerStatus.configuredProviders} providers`
+                        : `Server AI · ${providerStatus.providerName}`
+                      : 'Local Grounded Engine'}
                   </span>
                 </div>
               </div>
@@ -235,12 +247,14 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                       {msg.responseMeta.citations.map((c, i) => (
                         <div key={i} className="text-[11px] text-gray-400 bg-gray-900/80 p-2 rounded-lg border border-gray-800 space-y-0.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-gray-200 truncate">{c.title}</span>
+                            <span className="font-semibold text-gray-200 truncate">
+                              {c.title}{c.section ? ` · ${c.section}` : ''}
+                            </span>
                             {c.sourceUrl && (
                               <a
                                 href={c.sourceUrl}
                                 target="_blank"
-                                rel="noreferrer"
+                                rel="noopener noreferrer"
                                 className="text-blue-400 hover:underline flex items-center gap-0.5 shrink-0"
                               >
                                 <span>Verify</span>

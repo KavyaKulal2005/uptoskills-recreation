@@ -37,8 +37,6 @@ function parseCSV(text: string) {
 describe('ROUTE COMPLETENESS AUDIT — 45 PUBLIC STATIC ROUTES & INTERNS OS', () => {
   const ROOT = path.resolve(__dirname, '../..');
   const publicRoutesCSV = path.join(ROOT, 'docs/m0/manifests/public-routes.csv');
-  const internOpsRoutesCSV = path.join(ROOT, 'docs/m0/manifests/internops-routes.csv');
-  const dynamicRoutesCSV = path.join(ROOT, 'docs/m0/manifests/public-dynamic-routes.csv');
   const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
 
   it('Verifies that public-routes.csv contains exactly 45 verified static routes', () => {

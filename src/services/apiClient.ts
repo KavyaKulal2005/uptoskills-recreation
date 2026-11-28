@@ -7,7 +7,7 @@
  * connection telemetry (never masks failure).
  */
 
-import { db, UserRecord, SessionRecord, TaskRecord, InternRequestRecord, CompetitionRecord, DynamicKnowledgeDoc } from './databaseService';
+import { db, SessionRecord, TaskRecord, InternRequestRecord, CompetitionRecord } from './databaseService';
 
 export interface BackendHealthInfo {
   isOnline: boolean;
@@ -39,6 +39,8 @@ class ApiClient {
     try {
       const res = await fetch(`${this.baseUrl}/api/health`, {
         method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -78,6 +80,7 @@ class ApiClient {
     try {
       const res = await fetch(`${this.baseUrl}/api/auth/register`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password: passwordRaw, role })
       });
@@ -105,6 +108,7 @@ class ApiClient {
     try {
       const res = await fetch(`${this.baseUrl}/api/auth/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password: passwordRaw })
       });
@@ -134,6 +138,7 @@ class ApiClient {
       try {
         await fetch(`${this.baseUrl}/api/auth/logout`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Authorization': `Bearer ${session.token}` }
         });
       } catch {
@@ -163,6 +168,7 @@ class ApiClient {
 
     try {
       const res = await fetch(`${this.baseUrl}/api/tasks`, {
+        credentials: 'include',
         headers: { Authorization: `Bearer ${session.token}`, Accept: 'application/json' }
       });
       if (res.ok) {
@@ -206,6 +212,7 @@ class ApiClient {
     try {
       const res = await fetch(`${this.baseUrl}/api/tasks/${encodeURIComponent(taskId)}/proof`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           Authorization: `Bearer ${session.token}`,
           'Content-Type': 'application/json'
@@ -249,7 +256,7 @@ class ApiClient {
     return db.getRequestsByIntern(session.internId);
   }
 
-  public createRequest(internId: string, internName: string, type: any, reason: string, startDate?: string, endDate?: string) {
+  public createRequest(internId: string, _internName: string, type: any, reason: string, startDate?: string, endDate?: string) {
     const session = db.getActiveSession();
     if (!session?.internId || session.internId !== internId || session.role !== 'intern') return null;
     return db.createRequest(session.internId, session.name, type, reason, startDate, endDate);

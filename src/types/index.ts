@@ -135,12 +135,34 @@ export interface ConversationMessage {
   content: string;
 }
 
+export interface RagCitation {
+  title: string;
+  sourceUrl: string;
+  excerpt: string;
+  /** Human-readable section heading when the evidence came from a chunked document. */
+  section?: string;
+  docId?: string;
+  chunkId?: string;
+  /** Hybrid retrieval score for diagnostics; not shown as a confidence claim. */
+  score?: number;
+}
+
+export interface RagProviderInfo {
+  id: string;
+  name: string;
+  mode: 'cloud' | 'local';
+}
+
 export interface RagResponse {
   answer: string;
-  citations: Array<{ title: string; sourceUrl: string; excerpt: string }>;
+  citations: RagCitation[];
   confidence: number;
   grounded: boolean;
   blocked?: boolean;
   sourceType?: 'conversational' | 'general-knowledge' | 'uptoskills-verified' | 'workflow-guide' | 'policy-clarification';
   suggestedFollowUps?: string[];
+  /** The provider that actually produced the final answer, when known. */
+  provider?: RagProviderInfo;
+  model?: string;
+  fallbackUsed?: boolean;
 }
