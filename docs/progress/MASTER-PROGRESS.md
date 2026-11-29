@@ -1,9 +1,22 @@
 # Master Progress — UPToSkills Platform & Interns OS Recreation
 
-- **As of:** 27 November 2026 (Asia/Kolkata)
+- **As of:** 29 November 2026 (Asia/Kolkata)
 - **Workspace:** `C:\Users\SAMSUNG USER\OneDrive\Documents\Default Project\uptoskills-recreation`
-- **Current Phase:** Security, provider-independent AI gateway, grounded RAG, and assistant isolation hardening complete for the prototype. Production deployment remains pending explicit approval.
+- **Current Phase:** PR #1 integrated into `master` and deployed to Vercel as a static frontend. Backend API, PostgreSQL, and live AI provider hosting remain pending.
 - **Target Repository:** `C:\UpToSkills-V2` (**STRICTLY UNTOUCHED & READ-ONLY**)
+
+---
+
+## 29 November 2026 Integration and Deployment Checkpoint
+
+- **Git:** PR #1 merged into `master` with merge commit `5973706ff469180432dc554273fed6e4b8099b98`. Feature branches were retained, not deleted.
+- **Verification:** 25 test files and 198 / 198 tests pass; frontend and server TypeScript checks pass; `npm run build` succeeds.
+- **Vercel:** The `uptoskills-recreation` project deployed the merge commit successfully. Production HTML asset hashes match the local build of the integrated commit. The homepage loads.
+- **Backend blocker:** The Vercel project is a static frontend. `server/index.ts` is a long-running Node server, `.vercelignore` excludes `server/`, and `vercel.json` returns `404` for `/api/*`. Live authentication, database, and AI endpoints are unavailable until the API is hosted separately and `VITE_API_BASE_URL` is configured.
+- **Collaboration:** Added `CONTRIBUTING.md`, `docs/OWNERSHIP.md`, `docs/DEVELOPMENT.md`, `docs/DATABASE.md`, `docs/AI_INTEGRATION.md`, `docs/DEPLOYMENT.md`, `docs/HANDOVER.md`, and GitHub pull-request/issue templates.
+- **Not done:** Final QA, live provider verification, live PostgreSQL verification, production auth testing, security review, and accessibility certification.
+
+The 27 November checkpoint below is retained for traceability. Where metrics conflict, the 29 November checkpoint and `docs/HANDOVER.md` take precedence.
 
 ---
 

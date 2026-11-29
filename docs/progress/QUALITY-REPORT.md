@@ -1,11 +1,33 @@
 # Quality Report — UPToSkills Platform & Interns OS Recreation
 
-**As of:** 27 November 2026 (Asia/Kolkata)
-**Scope:** Full QA, visual fidelity, security hardening, server-side AI gateway, grounded RAG, and assistant isolation. Historical 21 November metrics are retained below for traceability.
+**As of:** 29 November 2026 (Asia/Kolkata)
+**Scope:** Integrated frontend/backend foundation, deployment readiness, security hardening, server-side AI gateway, grounded RAG, and assistant isolation. Historical metrics are retained below for traceability.
 
 ---
 
-## 0. Current Security / AI / RAG Verification (27 November 2026)
+## 0. Current Verification (29 November 2026)
+
+| Check | Result | Notes |
+|---|---|---|
+| Full Vitest suite | **PASS — 198 / 198** | 25 test files |
+| Frontend TypeScript | **PASS — 0 errors** | `npm run typecheck` |
+| Server TypeScript | **PASS — 0 errors** | `npm run typecheck:server` |
+| Production build | **PASS — 0 errors** | `npm run build` |
+| Dependency audit | **PASS — 0 vulnerabilities** | `npm audit` |
+| Vercel deployment | **PASS — Ready** | Merge commit `5973706` |
+| Production homepage | **PASS — HTTP 200** | Asset hashes match the integrated build |
+| Production API | **BLOCKED — HTTP 404** | Static frontend; API not hosted |
+| Live provider/database test | **NOT RUN** | No credentials or database provisioned |
+
+This is deployment-readiness verification, not final QA. Live authentication,
+database CRUD, AI providers, RAG, cross-user isolation, rate limits, responsive
+behavior, security, and accessibility remain to be tested separately.
+
+Full deployment state: `docs/HANDOVER.md` and `docs/DEPLOYMENT.md`.
+
+---
+
+## 1. Historical Security / AI / RAG Verification (27 November 2026)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -17,7 +39,7 @@
 | AI gateway fallback | **PASS** | Bounded retry, cooldown, truthful attempts, 502/503 on exhausted providers |
 | Interns OS authorization | **PASS** | Authentication + role check + mandatory evidence |
 | RAG permissions | **PASS** | Public, Interns OS, shared, and admin audiences isolated |
-| Live provider/deployment test | **NOT RUN** | No credentials configured; no deployment performed |
+| Live provider/deployment test | **NOT RUN** | No credentials configured at that checkpoint |
 
 Full report: `docs/progress/SECURITY-AI-RAG-HARDENING-2026-11-27.md`.
 

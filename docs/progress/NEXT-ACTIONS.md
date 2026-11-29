@@ -1,30 +1,54 @@
 # Next Actions & Final Readiness Status
 
-**Updated:** 27 November 2026 (Asia/Kolkata)
-**Status:** Prototype implementation and security/AI/RAG hardening verified. Production deployment remains blocked on explicit approval and a server hosting decision.
+**Updated:** 29 November 2026 (Asia/Kolkata)
+**Status:** Frontend and application foundation are integrated on `master` and
+deployed to Vercel as a static frontend. The backend API, PostgreSQL database,
+and AI provider gateway are not hosted, so live authentication and API-backed
+features remain blocked.
 
 ---
 
-## 0. Current Hardening Status (27 November 2026)
+## 0. Current Status (29 November 2026)
 
-**Verified:** 158 / 158 tests pass across 20 test files; `npm run build` succeeds with 0 TypeScript errors.
+**Verified:** 25 test files and 198 / 198 tests pass; frontend and server
+TypeScript checks pass with 0 errors; `npm run build` succeeds; the Vercel
+production deployment for the merge commit completed successfully and the
+homepage loads.
 
-**Completed in this checkpoint:**
-- Server-side scrypt password hashing, hashed session tokens, authorization checks, rate limits, allowlist CORS, bounded JSON bodies, and security headers.
-- Provider-independent AI gateway with free/local provider enforcement, timeout, bounded retry, cooldown, fallback, and truthful provider reporting.
-- Browser AI client reduced to gateway calls only; all browser-exposed provider keys removed.
-- Real section-aware RAG chunking, deterministic local embeddings, BM25 plus cosine retrieval, permission filtering, deduplication, and retrieval-derived citations.
-- Static regression test preventing browser key exposure or direct provider endpoints.
+**Completed:**
+- PR #1 merged into `master`.
+- Vercel Git integration deploys `master` automatically.
+- Production build asset hashes match the local build of the integrated commit.
+- Server-side scrypt password hashing, hashed session tokens, authorization
+  checks, rate limits, allowlist CORS, bounded JSON bodies, and security headers.
+- Provider-independent AI gateway with free/local provider enforcement, timeout,
+  bounded retry, cooldown, fallback, and truthful provider reporting.
+- Browser AI client reduced to gateway calls only; all browser-exposed provider
+  keys removed.
+- Local section-aware RAG retrieval with permission filtering and citations.
+- Static regression test preventing browser key exposure or direct provider
+  endpoints.
+- Collaboration, ownership, API, database, AI, deployment, and handover docs.
 
 **Remaining before production:**
-1. Decide and approve server hosting (Vercel function or separate API deployment). The current `vercel.json` is a static SPA and cannot serve `/api/*`.
-2. Move evidence retrieval or evidence signing server-side; the current API trusts client-supplied excerpts.
-3. Replace browser-only legacy-hash demo authentication or disable it in production.
-4. Use shared storage for sessions and rate limits when running more than one server instance.
-5. Live-verify each free provider/model and document current quotas.
-6. Add a Content-Security-Policy and evaluate HttpOnly cookie sessions with CSRF protection.
+1. Choose and approve a host for the long-running Node API. The Vercel project is
+   a static frontend and `vercel.json` returns `404` for `/api/*`.
+2. Provision PostgreSQL and apply `server/db/schema.sql`.
+3. Configure server secrets on the API host and set `VITE_API_BASE_URL` in
+   Vercel; extend the CSP `connect-src` to the API origin.
+4. Configure cross-site cookies (`COOKIE_SECURE=1`, `COOKIE_SAMESITE=None`) and
+   `CORS_ORIGINS`.
+5. Move evidence retrieval or evidence signing server-side; the current API
+   trusts client-supplied excerpts.
+6. Remove the browser-only legacy-hash demo auth fallback.
+7. Use shared storage for sessions and rate limits when running more than one
+   server instance.
+8. Live-verify each free provider/model and document current quotas.
+9. Run the separate comprehensive QA session after the backend is deployed.
 
-See `docs/progress/SECURITY-AI-RAG-HARDENING-2026-11-27.md` for full evidence and limitations.
+See `docs/HANDOVER.md` and `docs/DEPLOYMENT.md` for the current state and exact
+blocker sequence. See `docs/progress/SECURITY-AI-RAG-HARDENING-2026-11-27.md`
+for the earlier hardening evidence and limitations.
 
 ---
 
