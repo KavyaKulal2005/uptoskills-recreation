@@ -18,6 +18,7 @@
 
 import http from 'http';
 import { postgresService } from './db/postgres';
+export { postgresService } from './db/postgres';
 import { AIRouter, createDefaultAIRouter } from './ai/router';
 import { buildSystemPrompt, EvidenceItem } from './ai/prompts';
 import {
@@ -1100,11 +1101,6 @@ export function createServer(options: ServerOptions = {}): http.Server {
   return server;
 }
 
-if (process.env.NODE_ENV !== 'test') {
-  const server = createServer();
-  server.listen(PORT, async () => {
-    console.log(`[UpToSkills API] Server listening on http://localhost:${PORT}`);
-    const migrationResult = await postgresService.runMigrations();
-    console.log(`[UpToSkills DB] ${migrationResult.message}`);
-  });
-}
+// Server startup is intentionally kept out of this module so it can be imported
+// by serverless bundles without opening a listening socket. Use server/run.ts
+// (or `npm run server`) to start the standalone HTTP server.
