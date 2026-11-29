@@ -2,8 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "buildCommand": "npm run build:frontend",
+  "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
+  "functions": {
+    "api/[...path].ts": {
+      "includeFiles": "dist-server/**"
+    }
+  },
   "framework": "vite",
   "cleanUrls": true,
   "routes": [

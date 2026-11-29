@@ -76,7 +76,7 @@ describe('AI security boundary', () => {
   });
 
   it('keeps server password hashing and session-token protections in place', () => {
-    const security = fs.readFileSync(path.join(ROOT, 'api/server/security.ts'), 'utf8');
+    const security = fs.readFileSync(path.join(ROOT, 'server/security.ts'), 'utf8');
 
     expect(security).toContain('crypto.scryptSync');
     expect(security).toContain('crypto.timingSafeEqual');

@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 
 const { Pool } = pg;
-const MODULE_DIRECTORY = path.resolve(process.cwd(), 'api', 'server', 'db');
+const MODULE_DIRECTORY = path.resolve(process.cwd(), 'server', 'db');
 
 export interface PostgresConnectionStatus {
   connected: boolean;
