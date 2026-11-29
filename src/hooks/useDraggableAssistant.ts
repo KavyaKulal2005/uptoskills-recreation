@@ -40,7 +40,9 @@ export interface DraggableAssistant {
   resetPosition: () => void;
 }
 
-function viewportSize(): { width: number; height: number } {
+interface Size { width: number; height: number }
+
+function viewportSize(): Size {
   if (typeof window === 'undefined') return { width: 0, height: 0 };
   return { width: window.innerWidth, height: window.innerHeight };
 }
@@ -50,6 +52,8 @@ function viewportSize(): { width: number; height: number } {
  *
  * - The chosen position survives refreshes and route changes via localStorage.
  * - The widget is clamped to the viewport on resize and when it changes size.
+ * - When the launcher/panel dimensions change, the previous top-left position
+ *   is translated so the same visual corner is preserved before clamping.
  * - The drag handle is a real button; Arrow keys move it and Home resets it.
  * - A click that did not move the widget is still treated as an activation by
  *   the caller through consumeDrag().
@@ -66,16 +70,18 @@ export function useDraggableAssistant({
   const positionRef = useRef<AssistantPosition | null>(null);
   const [position, setPosition] = useState<AssistantPosition | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const previousElementSizeRef = useRef<{ width: number; height: number } | null>(null);
+  const previousElementSizeRef = useRef<Size | null>(null);
 
-  positionRef.current = position;
+  const applyPosition = useCallback((next: AssistantPosition | null) => {
+    // Keep the ref in sync immediately so repeated reclamp/drag callbacks in
+    // the same frame never recompute from a stale React state value.
+    positionRef.current = next;
+    setPosition(next);
+  }, []);
 
-  const elementSize = useCallback((): { width: number; height: number } => {
+  const elementSize = useCallback((): Size => {
     const rect = containerRef.current?.getBoundingClientRect();
-    return {
-      width: rect?.width ?? 0,
-      height: rect?.height ?? 0
-    };
+    return { width: rect?.width ?? 0, height: rect?.height ?? 0 };
   }, []);
 
   useLayoutEffect(() => {
@@ -87,9 +93,9 @@ export function useDraggableAssistant({
     const next = stored
       ? clampAssistantPosition(stored, viewportSize(), element, ASSISTANT_MIN_MARGIN)
       : defaultAssistantPosition(viewportSize(), element, margin);
-    setPosition(next);
     previousElementSizeRef.current = { width: element.width, height: element.height };
-  }, [elementSize, margin, storageKey]);
+    applyPosition(next);
+  }, [applyPosition, elementSize, margin, storageKey]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -97,26 +103,27 @@ export function useDraggableAssistant({
     const reclamp = () => {
       const element = elementSize();
       if (element.width === 0 || element.height === 0) return;
-      setPosition(current => {
-        if (!current) {
-          previousElementSizeRef.current = { width: element.width, height: element.height };
-          return current;
-        }
-        const previous = previousElementSizeRef.current;
-        let candidate = current;
-        if (previous && (previous.width !== element.width || previous.height !== element.height)) {
-          // Preserve the widget's visual anchor (typically its bottom-right
-          // corner) when its dimensions change, e.g. launcher -> panel.
-          candidate = {
-            left: current.left + (previous.width - element.width),
-            top: current.top + (previous.height - element.height)
-          };
-        }
-        const next = clampAssistantPosition(candidate, viewportSize(), element, ASSISTANT_MIN_MARGIN);
+
+      const current = positionRef.current;
+      if (!current) {
         previousElementSizeRef.current = { width: element.width, height: element.height };
-        if (next.left === current.left && next.top === current.top) return current;
-        return next;
-      });
+        return;
+      }
+
+      const previous = previousElementSizeRef.current;
+      let candidate = current;
+      if (previous && (previous.width !== element.width || previous.height !== element.height)) {
+        // Preserve the widget's visual anchor when launcher/panel dimensions
+        // change, or when a responsive breakpoint changes its dimensions.
+        candidate = {
+          left: current.left + (previous.width - element.width),
+          top: current.top + (previous.height - element.height)
+        };
+      }
+
+      const next = clampAssistantPosition(candidate, viewportSize(), element, ASSISTANT_MIN_MARGIN);
+      previousElementSizeRef.current = { width: element.width, height: element.height };
+      applyPosition(next);
     };
 
     window.addEventListener('resize', reclamp);
@@ -133,7 +140,7 @@ export function useDraggableAssistant({
       window.removeEventListener('orientationchange', reclamp);
       observer?.disconnect();
     };
-  }, [elementSize]);
+  }, [applyPosition, elementSize]);
 
   useEffect(() => {
     if (!isDragging || typeof window === 'undefined') return;
@@ -156,7 +163,7 @@ export function useDraggableAssistant({
         ASSISTANT_MIN_MARGIN
       );
       drag.latest = next;
-      setPosition(next);
+      applyPosition(next);
     };
 
     const endDrag = (event: PointerEvent) => {
@@ -179,7 +186,7 @@ export function useDraggableAssistant({
       window.removeEventListener('pointerup', endDrag);
       window.removeEventListener('pointercancel', endDrag);
     };
-  }, [elementSize, isDragging, storageKey]);
+  }, [applyPosition, elementSize, isDragging, storageKey]);
 
   const startDrag = useCallback((event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0 && event.pointerType !== 'touch') return;
@@ -218,7 +225,7 @@ export function useDraggableAssistant({
       const element = elementSize();
       if (element.width === 0 || element.height === 0) return;
       const next = defaultAssistantPosition(viewportSize(), element, margin);
-      setPosition(next);
+      applyPosition(next);
       clearStoredAssistantPosition(storageKey);
       return;
     }
@@ -244,17 +251,17 @@ export function useDraggableAssistant({
       element,
       ASSISTANT_MIN_MARGIN
     );
-    setPosition(next);
+    applyPosition(next);
     storeAssistantPosition(storageKey, next);
-  }, [elementSize, keyboardStep, margin, storageKey]);
+  }, [applyPosition, elementSize, keyboardStep, margin, storageKey]);
 
   const resetPosition = useCallback(() => {
     const element = elementSize();
     if (element.width === 0 || element.height === 0) return;
     const next = defaultAssistantPosition(viewportSize(), element, margin);
-    setPosition(next);
+    applyPosition(next);
     clearStoredAssistantPosition(storageKey);
-  }, [elementSize, margin, storageKey]);
+  }, [applyPosition, elementSize, margin, storageKey]);
 
   return {
     containerRef,
