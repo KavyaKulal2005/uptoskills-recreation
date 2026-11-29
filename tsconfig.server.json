@@ -13,6 +13,6 @@
     "isolatedModules": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server/**/*.ts"],
-  "exclude": ["server/**/*.test.ts"]
+  "include": ["api/_server/**/*.ts"],
+  "exclude": ["api/_server/**/*.test.ts"]
 }

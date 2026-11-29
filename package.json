@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "tsx --env-file-if-exists=.env server/index.ts",
-    "server:dev": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "server": "tsx --env-file-if-exists=.env api/_server/index.ts",
+    "server:dev": "tsx watch --env-file-if-exists=.env api/_server/index.ts",
     "build": "npm run build:frontend",
     "build:frontend": "tsc --noEmit && vite build",
     "build:full": "tsc --noEmit && npm run typecheck:server && vite build",
@@ -14,8 +14,8 @@
     "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:server": "vitest run server",
-    "test:all": "vitest run src server",
+    "test:server": "vitest run api/_server",
+    "test:all": "vitest run src api/_server",
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm test && npm run build:frontend",
     "verify:full": "npm run typecheck:server && npm test && npm run build:full"

@@ -5,7 +5,7 @@ import { db } from '../services/databaseService';
 import { apiClient } from '../services/apiClient';
 import { ragEngine } from '../services/ai/ragEngine';
 import { kdOrchestrator } from '../services/ai/agents/kdOrchestrator';
-import { postgresService } from '../../server/db/postgres';
+import { postgresService } from '../../api/_server/db/postgres';
 
 describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
   beforeEach(() => {
@@ -21,7 +21,7 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
   // ==========================================================================
   describe('1. PostgreSQL Specification & Telemetry Verification', () => {
     it('PostgreSQL schema.sql exists and defines all 6 core relational tables', () => {
-      const schemaPath = path.resolve(process.cwd(), 'server/db/schema.sql');
+      const schemaPath = path.resolve(process.cwd(), 'api/_server/db/schema.sql');
       expect(fs.existsSync(schemaPath)).toBe(true);
 
       const ddl = fs.readFileSync(schemaPath, 'utf-8');
@@ -34,7 +34,7 @@ describe('PHASE 2: REAL-WORLD POSTGRESQL, AUTH & RAG BENCHMARK AUDIT', () => {
     });
 
     it('PostgreSQL schema enforces relational integrity, indexes and foreign keys', () => {
-      const schemaPath = path.resolve(process.cwd(), 'server/db/schema.sql');
+      const schemaPath = path.resolve(process.cwd(), 'api/_server/db/schema.sql');
       const ddl = fs.readFileSync(schemaPath, 'utf-8');
 
       // Check foreign key constraint on sessions

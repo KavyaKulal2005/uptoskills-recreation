@@ -11,10 +11,9 @@
 import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 
 const { Pool } = pg;
-const MODULE_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
+const MODULE_DIRECTORY = path.resolve(process.cwd(), 'api', '_server', 'db');
 
 export interface PostgresConnectionStatus {
   connected: boolean;
