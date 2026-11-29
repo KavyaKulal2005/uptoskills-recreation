@@ -24,7 +24,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -79,7 +79,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -101,7 +101,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -123,7 +123,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -145,7 +145,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -167,7 +167,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -189,7 +189,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -211,7 +211,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -233,7 +233,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -255,7 +255,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -277,7 +277,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":920,\"top\":192,\"width\":430,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":928,\"top\":200,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -310,7 +310,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -332,7 +332,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -354,7 +354,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -376,7 +376,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -398,7 +398,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -420,7 +420,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -442,7 +442,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -464,7 +464,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -486,7 +486,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -508,7 +508,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -530,7 +530,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -552,7 +552,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -574,7 +574,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -596,7 +596,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -618,7 +618,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -640,7 +640,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -662,7 +662,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -684,7 +684,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":910,\"top\":192,\"width\":440,\"height\":560,\"right\":1350,\"bottom\":752} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -739,7 +739,7 @@
       "viewport": "1366x768",
       "position": "top-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":8,\"width\":430,\"height\":560,\"right\":972,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -750,7 +750,7 @@
       "viewport": "1366x768",
       "position": "top-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":8,\"width\":430,\"height\":560,\"right\":972,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -761,7 +761,7 @@
       "viewport": "1366x768",
       "position": "top-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "420,8 -> 420,8",
+      "actual": "542,8 -> 542,8",
       "status": "PASS",
       "evidence": null
     },
@@ -805,7 +805,7 @@
       "viewport": "1366x768",
       "position": "left-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":8,\"width\":430,\"height\":560,\"right\":438,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":8,\"top\":115,\"width\":430,\"height\":560,\"right\":438,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -816,7 +816,7 @@
       "viewport": "1366x768",
       "position": "left-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":8,\"width\":430,\"height\":560,\"right\":438,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":8,\"top\":115,\"width\":430,\"height\":560,\"right\":438,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -827,7 +827,7 @@
       "viewport": "1366x768",
       "position": "left-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "8,8 -> 8,8",
+      "actual": "8,115 -> 8,115",
       "status": "PASS",
       "evidence": null
     },
@@ -838,7 +838,7 @@
       "viewport": "1366x768",
       "position": "centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":115,\"width\":430,\"height\":560,\"right\":972,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -849,7 +849,7 @@
       "viewport": "1366x768",
       "position": "centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":115,\"width\":430,\"height\":560,\"right\":972,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -860,7 +860,7 @@
       "viewport": "1366x768",
       "position": "centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "420,8 -> 420,8",
+      "actual": "542,115 -> 542,115",
       "status": "PASS",
       "evidence": null
     },
@@ -871,7 +871,7 @@
       "viewport": "1366x768",
       "position": "right-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":928,\"top\":8,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":928,\"top\":115,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -882,7 +882,7 @@
       "viewport": "1366x768",
       "position": "right-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":928,\"top\":8,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":928,\"top\":115,\"width\":430,\"height\":560,\"right\":1358,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -893,7 +893,7 @@
       "viewport": "1366x768",
       "position": "right-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "928,8 -> 928,8",
+      "actual": "928,115 -> 928,115",
       "status": "PASS",
       "evidence": null
     },
@@ -937,7 +937,7 @@
       "viewport": "1366x768",
       "position": "bottom-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":200,\"width\":430,\"height\":560,\"right\":850,\"bottom\":760} inViewport=true",
+      "actual": "{\"left\":542,\"top\":200,\"width\":430,\"height\":560,\"right\":972,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -948,7 +948,7 @@
       "viewport": "1366x768",
       "position": "bottom-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":200,\"width\":430,\"height\":560,\"right\":850,\"bottom\":760} inViewport=true",
+      "actual": "{\"left\":542,\"top\":200,\"width\":430,\"height\":560,\"right\":972,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -959,7 +959,7 @@
       "viewport": "1366x768",
       "position": "bottom-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "420,200 -> 420,200",
+      "actual": "542,200 -> 542,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1003,7 +1003,7 @@
       "viewport": "1366x768",
       "position": "grid-tl",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":37,\"top\":8,\"width\":430,\"height\":560,\"right\":467,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":159,\"top\":8,\"width\":430,\"height\":560,\"right\":589,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1014,7 +1014,7 @@
       "viewport": "1366x768",
       "position": "grid-tl-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":37,\"top\":8,\"width\":430,\"height\":560,\"right\":467,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":159,\"top\":8,\"width\":430,\"height\":560,\"right\":589,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1025,7 +1025,7 @@
       "viewport": "1366x768",
       "position": "grid-tl",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "37,8 -> 37,8",
+      "actual": "159,8 -> 159,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1036,7 +1036,7 @@
       "viewport": "1366x768",
       "position": "grid-tc",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":8,\"width\":430,\"height\":560,\"right\":972,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1047,7 +1047,7 @@
       "viewport": "1366x768",
       "position": "grid-tc-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":8,\"width\":430,\"height\":560,\"right\":972,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1058,7 +1058,7 @@
       "viewport": "1366x768",
       "position": "grid-tc",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "420,8 -> 420,8",
+      "actual": "542,8 -> 542,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1069,7 +1069,7 @@
       "viewport": "1366x768",
       "position": "grid-tr",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":8,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":925,\"top\":8,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1080,7 +1080,7 @@
       "viewport": "1366x768",
       "position": "grid-tr-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":8,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":925,\"top\":8,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1091,7 +1091,7 @@
       "viewport": "1366x768",
       "position": "grid-tr",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "803,8 -> 803,8",
+      "actual": "925,8 -> 925,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1102,7 +1102,7 @@
       "viewport": "1366x768",
       "position": "grid-ml",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":37,\"top\":8,\"width\":430,\"height\":560,\"right\":467,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":159,\"top\":115,\"width\":430,\"height\":560,\"right\":589,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1113,7 +1113,7 @@
       "viewport": "1366x768",
       "position": "grid-ml-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":37,\"top\":8,\"width\":430,\"height\":560,\"right\":467,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":159,\"top\":115,\"width\":430,\"height\":560,\"right\":589,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1124,7 +1124,7 @@
       "viewport": "1366x768",
       "position": "grid-ml",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "37,8 -> 37,8",
+      "actual": "159,115 -> 159,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1135,7 +1135,7 @@
       "viewport": "1366x768",
       "position": "grid-mc",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":115,\"width\":430,\"height\":560,\"right\":972,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1146,7 +1146,7 @@
       "viewport": "1366x768",
       "position": "grid-mc-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":8,\"width\":430,\"height\":560,\"right\":850,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":542,\"top\":115,\"width\":430,\"height\":560,\"right\":972,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1157,7 +1157,7 @@
       "viewport": "1366x768",
       "position": "grid-mc",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "420,8 -> 420,8",
+      "actual": "542,115 -> 542,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1168,7 +1168,7 @@
       "viewport": "1366x768",
       "position": "grid-mr",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":8,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":925,\"top\":115,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1179,7 +1179,7 @@
       "viewport": "1366x768",
       "position": "grid-mr-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":8,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":925,\"top\":115,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1190,7 +1190,7 @@
       "viewport": "1366x768",
       "position": "grid-mr",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "803,8 -> 803,8",
+      "actual": "925,115 -> 925,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1201,7 +1201,7 @@
       "viewport": "1366x768",
       "position": "grid-bl",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":37,\"top\":74,\"width\":430,\"height\":560,\"right\":467,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":159,\"top\":200,\"width\":430,\"height\":560,\"right\":589,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1212,7 +1212,7 @@
       "viewport": "1366x768",
       "position": "grid-bl-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":37,\"top\":74,\"width\":430,\"height\":560,\"right\":467,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":159,\"top\":200,\"width\":430,\"height\":560,\"right\":589,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1223,7 +1223,7 @@
       "viewport": "1366x768",
       "position": "grid-bl",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "37,74 -> 37,74",
+      "actual": "159,200 -> 159,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1234,7 +1234,7 @@
       "viewport": "1366x768",
       "position": "grid-bc",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":74,\"width\":430,\"height\":560,\"right\":850,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":542,\"top\":200,\"width\":430,\"height\":560,\"right\":972,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1245,7 +1245,7 @@
       "viewport": "1366x768",
       "position": "grid-bc-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":420,\"top\":74,\"width\":430,\"height\":560,\"right\":850,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":542,\"top\":200,\"width\":430,\"height\":560,\"right\":972,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1256,7 +1256,7 @@
       "viewport": "1366x768",
       "position": "grid-bc",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "420,74 -> 420,74",
+      "actual": "542,200 -> 542,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1267,7 +1267,7 @@
       "viewport": "1366x768",
       "position": "grid-br",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":200,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1278,7 +1278,7 @@
       "viewport": "1366x768",
       "position": "grid-br-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":200,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1289,7 +1289,7 @@
       "viewport": "1366x768",
       "position": "grid-br",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "803,74 -> 803,74",
+      "actual": "925,200 -> 925,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1333,7 +1333,7 @@
       "viewport": "1366x768",
       "position": "top-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":8,\"width\":440,\"height\":560,\"right\":997,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1344,7 +1344,7 @@
       "viewport": "1366x768",
       "position": "top-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":8,\"width\":440,\"height\":560,\"right\":997,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1355,7 +1355,7 @@
       "viewport": "1366x768",
       "position": "top-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "450,8 -> 450,8",
+      "actual": "557,8 -> 557,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1399,7 +1399,7 @@
       "viewport": "1366x768",
       "position": "left-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":8,\"width\":440,\"height\":560,\"right\":448,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":8,\"top\":115,\"width\":440,\"height\":560,\"right\":448,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1410,7 +1410,7 @@
       "viewport": "1366x768",
       "position": "left-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":8,\"width\":440,\"height\":560,\"right\":448,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":8,\"top\":115,\"width\":440,\"height\":560,\"right\":448,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1421,7 +1421,7 @@
       "viewport": "1366x768",
       "position": "left-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "8,8 -> 8,8",
+      "actual": "8,115 -> 8,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1432,7 +1432,7 @@
       "viewport": "1366x768",
       "position": "centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":115,\"width\":440,\"height\":560,\"right\":997,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1443,7 +1443,7 @@
       "viewport": "1366x768",
       "position": "centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":115,\"width\":440,\"height\":560,\"right\":997,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1454,7 +1454,7 @@
       "viewport": "1366x768",
       "position": "centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "450,8 -> 450,8",
+      "actual": "557,115 -> 557,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1465,7 +1465,7 @@
       "viewport": "1366x768",
       "position": "right-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":918,\"top\":8,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":918,\"top\":115,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1476,7 +1476,7 @@
       "viewport": "1366x768",
       "position": "right-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":918,\"top\":8,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":918,\"top\":115,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1487,7 +1487,7 @@
       "viewport": "1366x768",
       "position": "right-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "918,8 -> 918,8",
+      "actual": "918,115 -> 918,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1531,7 +1531,7 @@
       "viewport": "1366x768",
       "position": "bottom-centre",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":200,\"width\":440,\"height\":560,\"right\":890,\"bottom\":760} inViewport=true",
+      "actual": "{\"left\":557,\"top\":200,\"width\":440,\"height\":560,\"right\":997,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1542,7 +1542,7 @@
       "viewport": "1366x768",
       "position": "bottom-centre-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":200,\"width\":440,\"height\":560,\"right\":890,\"bottom\":760} inViewport=true",
+      "actual": "{\"left\":557,\"top\":200,\"width\":440,\"height\":560,\"right\":997,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1553,7 +1553,7 @@
       "viewport": "1366x768",
       "position": "bottom-centre",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "450,200 -> 450,200",
+      "actual": "557,200 -> 557,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1597,7 +1597,7 @@
       "viewport": "1366x768",
       "position": "grid-tl",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":67,\"top\":8,\"width\":440,\"height\":560,\"right\":507,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":174,\"top\":8,\"width\":440,\"height\":560,\"right\":614,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1608,7 +1608,7 @@
       "viewport": "1366x768",
       "position": "grid-tl-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":67,\"top\":8,\"width\":440,\"height\":560,\"right\":507,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":174,\"top\":8,\"width\":440,\"height\":560,\"right\":614,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1619,7 +1619,7 @@
       "viewport": "1366x768",
       "position": "grid-tl",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "67,8 -> 67,8",
+      "actual": "174,8 -> 174,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1630,7 +1630,7 @@
       "viewport": "1366x768",
       "position": "grid-tc",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":8,\"width\":440,\"height\":560,\"right\":997,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1641,7 +1641,7 @@
       "viewport": "1366x768",
       "position": "grid-tc-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":8,\"width\":440,\"height\":560,\"right\":997,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1652,7 +1652,7 @@
       "viewport": "1366x768",
       "position": "grid-tc",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "450,8 -> 450,8",
+      "actual": "557,8 -> 557,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1663,7 +1663,7 @@
       "viewport": "1366x768",
       "position": "grid-tr",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":8,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":918,\"top\":8,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1674,7 +1674,7 @@
       "viewport": "1366x768",
       "position": "grid-tr-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":8,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":918,\"top\":8,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":568} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1685,7 +1685,7 @@
       "viewport": "1366x768",
       "position": "grid-tr",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "833,8 -> 833,8",
+      "actual": "918,8 -> 918,8",
       "status": "PASS",
       "evidence": null
     },
@@ -1696,7 +1696,7 @@
       "viewport": "1366x768",
       "position": "grid-ml",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":67,\"top\":8,\"width\":440,\"height\":560,\"right\":507,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":174,\"top\":115,\"width\":440,\"height\":560,\"right\":614,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1707,7 +1707,7 @@
       "viewport": "1366x768",
       "position": "grid-ml-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":67,\"top\":8,\"width\":440,\"height\":560,\"right\":507,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":174,\"top\":115,\"width\":440,\"height\":560,\"right\":614,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1718,7 +1718,7 @@
       "viewport": "1366x768",
       "position": "grid-ml",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "67,8 -> 67,8",
+      "actual": "174,115 -> 174,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1729,7 +1729,7 @@
       "viewport": "1366x768",
       "position": "grid-mc",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":115,\"width\":440,\"height\":560,\"right\":997,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1740,7 +1740,7 @@
       "viewport": "1366x768",
       "position": "grid-mc-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":8,\"width\":440,\"height\":560,\"right\":890,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":557,\"top\":115,\"width\":440,\"height\":560,\"right\":997,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1751,7 +1751,7 @@
       "viewport": "1366x768",
       "position": "grid-mc",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "450,8 -> 450,8",
+      "actual": "557,115 -> 557,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1762,7 +1762,7 @@
       "viewport": "1366x768",
       "position": "grid-mr",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":8,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":918,\"top\":115,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1773,7 +1773,7 @@
       "viewport": "1366x768",
       "position": "grid-mr-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":8,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":568} inViewport=true",
+      "actual": "{\"left\":918,\"top\":115,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":675} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1784,7 +1784,7 @@
       "viewport": "1366x768",
       "position": "grid-mr",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "833,8 -> 833,8",
+      "actual": "918,115 -> 918,115",
       "status": "PASS",
       "evidence": null
     },
@@ -1795,7 +1795,7 @@
       "viewport": "1366x768",
       "position": "grid-bl",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":67,\"top\":74,\"width\":440,\"height\":560,\"right\":507,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":174,\"top\":200,\"width\":440,\"height\":560,\"right\":614,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1806,7 +1806,7 @@
       "viewport": "1366x768",
       "position": "grid-bl-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":67,\"top\":74,\"width\":440,\"height\":560,\"right\":507,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":174,\"top\":200,\"width\":440,\"height\":560,\"right\":614,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1817,7 +1817,7 @@
       "viewport": "1366x768",
       "position": "grid-bl",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "67,74 -> 67,74",
+      "actual": "174,200 -> 174,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1828,7 +1828,7 @@
       "viewport": "1366x768",
       "position": "grid-bc",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":74,\"width\":440,\"height\":560,\"right\":890,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":557,\"top\":200,\"width\":440,\"height\":560,\"right\":997,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1839,7 +1839,7 @@
       "viewport": "1366x768",
       "position": "grid-bc-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":450,\"top\":74,\"width\":440,\"height\":560,\"right\":890,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":557,\"top\":200,\"width\":440,\"height\":560,\"right\":997,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1850,7 +1850,7 @@
       "viewport": "1366x768",
       "position": "grid-bc",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "450,74 -> 450,74",
+      "actual": "557,200 -> 557,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1861,7 +1861,7 @@
       "viewport": "1366x768",
       "position": "grid-br",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1872,7 +1872,7 @@
       "viewport": "1366x768",
       "position": "grid-br-reopen",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":918,\"top\":200,\"width\":440,\"height\":560,\"right\":1358,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -1883,7 +1883,7 @@
       "viewport": "1366x768",
       "position": "grid-br",
       "expected": "panel position unchanged after close/reopen",
-      "actual": "833,74 -> 833,74",
+      "actual": "918,200 -> 918,200",
       "status": "PASS",
       "evidence": null
     },
@@ -1916,7 +1916,7 @@
       "viewport": "320x568",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":85,\"top\":514,\"width\":227,\"height\":46,\"right\":312,\"bottom\":560}",
+      "actual": "{\"left\":85,\"top\":494,\"width\":227,\"height\":46,\"right\":312,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -1960,7 +1960,7 @@
       "viewport": "360x640",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":125,\"top\":586,\"width\":227,\"height\":46,\"right\":352,\"bottom\":632}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -1993,7 +1993,7 @@
       "viewport": "375x667",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":359,\"height\":560,\"right\":367,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":99,\"width\":359,\"height\":560,\"right\":367,\"bottom\":659} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2004,7 +2004,7 @@
       "viewport": "375x667",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":140,\"top\":588,\"width\":227,\"height\":46,\"right\":367,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2015,7 +2015,7 @@
       "viewport": "375x667",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":359,\"height\":560,\"right\":367,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":99,\"width\":359,\"height\":560,\"right\":367,\"bottom\":659} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2037,7 +2037,7 @@
       "viewport": "390x844",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":374,\"height\":560,\"right\":382,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":276,\"width\":374,\"height\":560,\"right\":382,\"bottom\":836} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2048,7 +2048,7 @@
       "viewport": "390x844",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":155,\"top\":588,\"width\":227,\"height\":46,\"right\":382,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2059,7 +2059,7 @@
       "viewport": "390x844",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":374,\"height\":560,\"right\":382,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":237,\"width\":374,\"height\":560,\"right\":382,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2081,7 +2081,7 @@
       "viewport": "414x896",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":398,\"height\":560,\"right\":406,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":328,\"width\":398,\"height\":560,\"right\":406,\"bottom\":888} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2092,7 +2092,7 @@
       "viewport": "414x896",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":179,\"top\":588,\"width\":227,\"height\":46,\"right\":406,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2103,7 +2103,7 @@
       "viewport": "414x896",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":398,\"height\":560,\"right\":406,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":237,\"width\":398,\"height\":560,\"right\":406,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2125,7 +2125,7 @@
       "viewport": "430x932",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":414,\"height\":560,\"right\":422,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":331,\"width\":414,\"height\":560,\"right\":422,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2136,7 +2136,7 @@
       "viewport": "430x932",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":195,\"top\":588,\"width\":227,\"height\":46,\"right\":422,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2147,7 +2147,7 @@
       "viewport": "430x932",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":8,\"top\":74,\"width\":414,\"height\":560,\"right\":422,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":8,\"top\":237,\"width\":414,\"height\":560,\"right\":422,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2169,7 +2169,7 @@
       "viewport": "480x960",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":42,\"top\":74,\"width\":430,\"height\":560,\"right\":472,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":42,\"top\":331,\"width\":430,\"height\":560,\"right\":472,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2180,7 +2180,7 @@
       "viewport": "480x960",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":245,\"top\":588,\"width\":227,\"height\":46,\"right\":472,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2191,7 +2191,7 @@
       "viewport": "480x960",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":32,\"top\":74,\"width\":440,\"height\":560,\"right\":472,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2213,7 +2213,7 @@
       "viewport": "600x800",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":162,\"top\":74,\"width\":430,\"height\":560,\"right\":592,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":162,\"top\":232,\"width\":430,\"height\":560,\"right\":592,\"bottom\":792} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2224,7 +2224,7 @@
       "viewport": "600x800",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":365,\"top\":588,\"width\":227,\"height\":46,\"right\":592,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2235,7 +2235,7 @@
       "viewport": "600x800",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":152,\"top\":74,\"width\":440,\"height\":560,\"right\":592,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":232,\"width\":440,\"height\":560,\"right\":454,\"bottom\":792} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2257,7 +2257,7 @@
       "viewport": "768x1024",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":330,\"top\":74,\"width\":430,\"height\":560,\"right\":760,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":330,\"top\":331,\"width\":430,\"height\":560,\"right\":760,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2268,7 +2268,7 @@
       "viewport": "768x1024",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":533,\"top\":588,\"width\":227,\"height\":46,\"right\":760,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2279,7 +2279,7 @@
       "viewport": "768x1024",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":320,\"top\":74,\"width\":440,\"height\":560,\"right\":760,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2301,7 +2301,7 @@
       "viewport": "820x1180",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":382,\"top\":74,\"width\":430,\"height\":560,\"right\":812,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":382,\"top\":331,\"width\":430,\"height\":560,\"right\":812,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2312,7 +2312,7 @@
       "viewport": "820x1180",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":585,\"top\":588,\"width\":227,\"height\":46,\"right\":812,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2323,7 +2323,7 @@
       "viewport": "820x1180",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":372,\"top\":74,\"width\":440,\"height\":560,\"right\":812,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2345,7 +2345,7 @@
       "viewport": "1024x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":586,\"top\":74,\"width\":430,\"height\":560,\"right\":1016,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":586,\"top\":200,\"width\":430,\"height\":560,\"right\":1016,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2356,7 +2356,7 @@
       "viewport": "1024x768",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":789,\"top\":588,\"width\":227,\"height\":46,\"right\":1016,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2367,7 +2367,7 @@
       "viewport": "1024x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":576,\"top\":74,\"width\":440,\"height\":560,\"right\":1016,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":200,\"width\":440,\"height\":560,\"right\":454,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2389,7 +2389,7 @@
       "viewport": "1280x720",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":842,\"top\":152,\"width\":430,\"height\":560,\"right\":1272,\"bottom\":712} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2400,7 +2400,7 @@
       "viewport": "1280x720",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":1045,\"top\":588,\"width\":227,\"height\":46,\"right\":1272,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2411,7 +2411,7 @@
       "viewport": "1280x720",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":832,\"top\":74,\"width\":440,\"height\":560,\"right\":1272,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":152,\"width\":440,\"height\":560,\"right\":454,\"bottom\":712} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2433,7 +2433,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":200,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2444,7 +2444,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":1046,\"top\":588,\"width\":227,\"height\":46,\"right\":1273,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2455,7 +2455,7 @@
       "viewport": "1366x768",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":200,\"width\":440,\"height\":560,\"right\":454,\"bottom\":760} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2477,7 +2477,7 @@
       "viewport": "1440x900",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":331,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2488,7 +2488,7 @@
       "viewport": "1440x900",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":1046,\"top\":588,\"width\":227,\"height\":46,\"right\":1273,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2499,7 +2499,7 @@
       "viewport": "1440x900",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2521,7 +2521,7 @@
       "viewport": "1600x900",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":331,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2532,7 +2532,7 @@
       "viewport": "1600x900",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":1046,\"top\":588,\"width\":227,\"height\":46,\"right\":1273,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2543,7 +2543,7 @@
       "viewport": "1600x900",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2565,7 +2565,7 @@
       "viewport": "1920x1080",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":331,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2576,7 +2576,7 @@
       "viewport": "1920x1080",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":1046,\"top\":588,\"width\":227,\"height\":46,\"right\":1273,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2587,7 +2587,7 @@
       "viewport": "1920x1080",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2609,7 +2609,7 @@
       "viewport": "2560x1440",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":803,\"top\":74,\"width\":430,\"height\":560,\"right\":1233,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":925,\"top\":331,\"width\":430,\"height\":560,\"right\":1355,\"bottom\":891} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2620,7 +2620,7 @@
       "viewport": "2560x1440",
       "position": "default",
       "expected": "launcher fully inside viewport",
-      "actual": "{\"left\":1046,\"top\":588,\"width\":227,\"height\":46,\"right\":1273,\"bottom\":634}",
+      "actual": "{\"left\":121,\"top\":494,\"width\":227,\"height\":46,\"right\":348,\"bottom\":540}",
       "status": "PASS",
       "evidence": null
     },
@@ -2631,7 +2631,7 @@
       "viewport": "2560x1440",
       "position": "default",
       "expected": "fully inside viewport with controls accessible",
-      "actual": "{\"left\":833,\"top\":74,\"width\":440,\"height\":560,\"right\":1273,\"bottom\":634} inViewport=true",
+      "actual": "{\"left\":14,\"top\":237,\"width\":440,\"height\":560,\"right\":454,\"bottom\":797} inViewport=true",
       "status": "PASS",
       "evidence": null
     },
@@ -2994,7 +2994,7 @@
       "viewport": "1366x768",
       "position": "n/a",
       "expected": "public storage unchanged by intern drag",
-      "actual": "{\"left\":669,\"top\":200} | {\"left\":669,\"top\":200}",
+      "actual": "null | null",
       "status": "PASS",
       "evidence": null
     }

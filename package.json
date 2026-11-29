@@ -19,6 +19,7 @@
     "test:server": "vitest run server",
     "test:all": "vitest run src server",
     "test:assistant-audit": "node tools/assistant-position-browser-audit.cjs",
+    "test:assistant-persistence": "node tools/assistant-position-persistence-test.cjs",
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm test && npm run build:frontend",
     "verify:full": "npm run typecheck:server && npm test && npm run build:full"

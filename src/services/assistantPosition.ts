@@ -112,3 +112,94 @@ export function clearStoredAssistantPosition(storageKey: string): void {
     // Ignore storage failures.
   }
 }
+
+/**
+ * Stable anchor persistence.
+ *
+ * The widget's top-left coordinate depends on its current dimensions, so it is
+ * a poor value to persist. Instead we store the viewport coordinate of the
+ * widget's centre. That anchor is independent of whether the launcher or the
+ * expanded panel is rendered, so open/close transitions cannot drift it.
+ */
+
+export interface AssistantAnchor {
+  x: number;
+  y: number;
+}
+
+export const ASSISTANT_ANCHOR_VERSION = 2;
+
+export function assistantAnchorStorageKey(scope: 'public' | 'interns_os'): string {
+  return `${assistantPositionStorageKey(scope)}_anchor_v2`;
+}
+
+function finiteCoordinate(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+export function parseAssistantAnchor(raw: string | null | undefined): AssistantAnchor | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { v?: unknown; x?: unknown; y?: unknown };
+    if (parsed?.v !== ASSISTANT_ANCHOR_VERSION) return null;
+    const x = finiteCoordinate(parsed.x);
+    const y = finiteCoordinate(parsed.y);
+    if (x === null || y === null) return null;
+    return { x, y };
+  } catch {
+    return null;
+  }
+}
+
+export function readStoredAssistantAnchor(storageKey: string): AssistantAnchor | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return parseAssistantAnchor(localStorage.getItem(storageKey));
+  } catch {
+    return null;
+  }
+}
+
+export function storeAssistantAnchor(storageKey: string, anchor: AssistantAnchor): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(storageKey, JSON.stringify({ v: ASSISTANT_ANCHOR_VERSION, x: anchor.x, y: anchor.y }));
+  } catch {
+    // Storage can be unavailable in private browsing or restricted embeds.
+  }
+}
+
+export function clearStoredAssistantAnchor(storageKey: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.removeItem(storageKey);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+export function anchorFromRect(rect: { left: number; top: number; width: number; height: number }): AssistantAnchor {
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+export function anchorFromTopLeft(position: AssistantPosition, element: ElementSize): AssistantAnchor {
+  return { x: position.left + element.width / 2, y: position.top + element.height / 2 };
+}
+
+export function positionFromAnchor(
+  anchor: AssistantAnchor,
+  element: ElementSize,
+  viewport: ViewportSize,
+  margin = ASSISTANT_MIN_MARGIN
+): AssistantPosition {
+  return clampAssistantPosition(
+    { left: anchor.x - element.width / 2, top: anchor.y - element.height / 2 },
+    viewport,
+    element,
+    margin
+  );
+}
+
+export function defaultAssistantAnchor(viewport: ViewportSize, element: ElementSize, margin = ASSISTANT_EDGE_MARGIN): AssistantAnchor {
+  return anchorFromTopLeft(defaultAssistantPosition(viewport, element, margin), element);
+}

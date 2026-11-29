@@ -8,7 +8,12 @@ import {
   readStoredAssistantPosition,
   storeAssistantPosition,
   clearStoredAssistantPosition,
-  assistantPositionStorageKey
+  assistantPositionStorageKey,
+  anchorFromTopLeft,
+  positionFromAnchor,
+  parseAssistantAnchor,
+  storeAssistantAnchor,
+  readStoredAssistantAnchor
 } from '../services/assistantPosition';
 
 describe('movable assistant position', () => {
@@ -52,6 +57,34 @@ describe('movable assistant position', () => {
       expect(readStoredAssistantPosition(storageKey)).toEqual({ left: 120, top: 240 });
       clearStoredAssistantPosition(storageKey);
       expect(readStoredAssistantPosition(storageKey)).toBeNull();
+    } finally {
+      (globalThis as any).localStorage = previous;
+    }
+  });
+
+  it('derives the same anchor for launcher and panel dimensions', () => {
+    const launcher = { width: 187, height: 46 };
+    const panel = { width: 430, height: 560 };
+    const launcherTopLeft = { left: 300, top: 300 };
+    const anchor = anchorFromTopLeft(launcherTopLeft, launcher);
+    const panelTopLeft = positionFromAnchor(anchor, panel, { width: 1366, height: 768 }, ASSISTANT_MIN_MARGIN);
+    expect(anchorFromTopLeft(panelTopLeft, panel)).toEqual(anchor);
+  });
+
+  it('round-trips a persisted anchor independently of widget dimensions', () => {
+    const store = new Map<string, string>();
+    const previous = (globalThis as any).localStorage;
+    (globalThis as any).localStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+      removeItem: (key: string) => store.delete(key)
+    };
+    try {
+      const key = 'uptoskills_assistant_position_public_anchor_v2';
+      const anchor = { x: 320, y: 480 };
+      storeAssistantAnchor(key, anchor);
+      expect(readStoredAssistantAnchor(key)).toEqual(anchor);
+      expect(parseAssistantAnchor(store.get(key) ?? null)).toEqual(anchor);
     } finally {
       (globalThis as any).localStorage = previous;
     }

@@ -2,13 +2,17 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import {
   ASSISTANT_EDGE_MARGIN,
   ASSISTANT_MIN_MARGIN,
+  AssistantAnchor,
   AssistantPosition,
-  assistantPositionStorageKey,
+  anchorFromRect,
+  anchorFromTopLeft,
+  assistantAnchorStorageKey,
   clampAssistantPosition,
-  clearStoredAssistantPosition,
-  defaultAssistantPosition,
-  readStoredAssistantPosition,
-  storeAssistantPosition
+  clearStoredAssistantAnchor,
+  defaultAssistantAnchor,
+  positionFromAnchor,
+  readStoredAssistantAnchor,
+  storeAssistantAnchor
 } from '../services/assistantPosition';
 
 export type AssistantScope = 'public' | 'interns_os';
@@ -42,6 +46,8 @@ export interface DraggableAssistant {
 
 interface Size { width: number; height: number }
 
+type ReclampReason = 'size' | 'viewport';
+
 function viewportSize(): Size {
   if (typeof window === 'undefined') return { width: 0, height: 0 };
   return { width: window.innerWidth, height: window.innerHeight };
@@ -50,31 +56,30 @@ function viewportSize(): Size {
 /**
  * Makes a fixed-position assistant draggable with pointer and keyboard input.
  *
- * - The chosen position survives refreshes and route changes via localStorage.
- * - The widget is clamped to the viewport on resize and when it changes size.
- * - When the launcher/panel dimensions change, the previous top-left position
- *   is translated so the same visual corner is preserved before clamping.
- * - The drag handle is a real button; Arrow keys move it and Home resets it.
- * - A click that did not move the widget is still treated as an activation by
- *   the caller through consumeDrag().
+ * The user's last intentionally chosen location is stored as a viewport-space
+ * centre anchor. That anchor is deliberately independent of the widget's
+ * current dimensions, so switching between the launcher and the expanded
+ * panel, opening, closing, rerendering or navigating never changes it. Only
+ * an intentional drag/keyboard move writes a new anchor, plus a viewport
+ * resize when safe clamping requires a boundary correction.
  */
 export function useDraggableAssistant({
   scope,
   margin = ASSISTANT_EDGE_MARGIN,
   keyboardStep = 16
 }: UseDraggableAssistantOptions): DraggableAssistant {
-  const storageKey = assistantPositionStorageKey(scope);
+  const anchorStorageKey = assistantAnchorStorageKey(scope);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const movedRef = useRef(false);
   const positionRef = useRef<AssistantPosition | null>(null);
+  const anchorRef = useRef<AssistantAnchor | null>(null);
   const [position, setPosition] = useState<AssistantPosition | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const previousElementSizeRef = useRef<Size | null>(null);
 
   const applyPosition = useCallback((next: AssistantPosition | null) => {
-    // Keep the ref in sync immediately so repeated reclamp/drag callbacks in
-    // the same frame never recompute from a stale React state value.
+    // Keep refs in sync immediately so repeated reclamp/drag callbacks in the
+    // same frame never recompute from a stale React state value.
     positionRef.current = next;
     setPosition(next);
   }, []);
@@ -84,63 +89,62 @@ export function useDraggableAssistant({
     return { width: rect?.width ?? 0, height: rect?.height ?? 0 };
   }, []);
 
-  useLayoutEffect(() => {
-    if (typeof window === 'undefined') return;
+  const commitAnchor = useCallback((anchor: AssistantAnchor) => {
+    anchorRef.current = anchor;
+    storeAssistantAnchor(anchorStorageKey, anchor);
+  }, [anchorStorageKey]);
+
+  const syncFromAnchor = useCallback((reason: ReclampReason) => {
     const element = elementSize();
     if (element.width === 0 || element.height === 0) return;
 
-    const stored = readStoredAssistantPosition(storageKey);
-    const next = stored
-      ? clampAssistantPosition(stored, viewportSize(), element, ASSISTANT_MIN_MARGIN)
-      : defaultAssistantPosition(viewportSize(), element, margin);
-    previousElementSizeRef.current = { width: element.width, height: element.height };
+    let anchor = anchorRef.current;
+    if (!anchor) {
+      const stored = readStoredAssistantAnchor(anchorStorageKey);
+      anchor = stored ?? defaultAssistantAnchor(viewportSize(), element, margin);
+      anchorRef.current = anchor;
+      if (!stored) storeAssistantAnchor(anchorStorageKey, anchor);
+    }
+
+    const next = positionFromAnchor(anchor, element, viewportSize(), ASSISTANT_MIN_MARGIN);
     applyPosition(next);
-  }, [applyPosition, elementSize, margin, storageKey]);
+
+    // A viewport size change may force a boundary correction. Persist only
+    // that legitimate correction, never a launcher/panel dimension change.
+    if (reason === 'viewport') {
+      const clampedAnchor = anchorFromTopLeft(next, element);
+      if (Math.abs(clampedAnchor.x - anchor.x) > 0.5 || Math.abs(clampedAnchor.y - anchor.y) > 0.5) {
+        commitAnchor(clampedAnchor);
+      }
+    }
+  }, [applyPosition, anchorStorageKey, commitAnchor, elementSize, margin]);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+    syncFromAnchor('size');
+  }, [syncFromAnchor]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const reclamp = () => {
-      const element = elementSize();
-      if (element.width === 0 || element.height === 0) return;
+    const onViewportChange = () => syncFromAnchor('viewport');
+    const onSizeChange = () => syncFromAnchor('size');
 
-      const current = positionRef.current;
-      if (!current) {
-        previousElementSizeRef.current = { width: element.width, height: element.height };
-        return;
-      }
-
-      const previous = previousElementSizeRef.current;
-      let candidate = current;
-      if (previous && (previous.width !== element.width || previous.height !== element.height)) {
-        // Preserve the widget's visual anchor when launcher/panel dimensions
-        // change, or when a responsive breakpoint changes its dimensions.
-        candidate = {
-          left: current.left + (previous.width - element.width),
-          top: current.top + (previous.height - element.height)
-        };
-      }
-
-      const next = clampAssistantPosition(candidate, viewportSize(), element, ASSISTANT_MIN_MARGIN);
-      previousElementSizeRef.current = { width: element.width, height: element.height };
-      applyPosition(next);
-    };
-
-    window.addEventListener('resize', reclamp);
-    window.addEventListener('orientationchange', reclamp);
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('orientationchange', onViewportChange);
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
-      observer = new ResizeObserver(reclamp);
+      observer = new ResizeObserver(onSizeChange);
       observer.observe(containerRef.current);
     }
 
     return () => {
-      window.removeEventListener('resize', reclamp);
-      window.removeEventListener('orientationchange', reclamp);
+      window.removeEventListener('resize', onViewportChange);
+      window.removeEventListener('orientationchange', onViewportChange);
       observer?.disconnect();
     };
-  }, [applyPosition, elementSize]);
+  }, [syncFromAnchor]);
 
   useEffect(() => {
     if (!isDragging || typeof window === 'undefined') return;
@@ -171,7 +175,8 @@ export function useDraggableAssistant({
       if (!drag || event.pointerId !== drag.pointerId) return;
 
       if (drag.moved) {
-        storeAssistantPosition(storageKey, drag.latest);
+        // Only an intentional drag writes the user's chosen anchor.
+        commitAnchor(anchorFromTopLeft(drag.latest, elementSize()));
       }
       dragRef.current = null;
       setIsDragging(false);
@@ -186,7 +191,7 @@ export function useDraggableAssistant({
       window.removeEventListener('pointerup', endDrag);
       window.removeEventListener('pointercancel', endDrag);
     };
-  }, [applyPosition, elementSize, isDragging, storageKey]);
+  }, [applyPosition, commitAnchor, elementSize, isDragging]);
 
   const startDrag = useCallback((event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0 && event.pointerType !== 'touch') return;
@@ -224,9 +229,8 @@ export function useDraggableAssistant({
       event.preventDefault();
       const element = elementSize();
       if (element.width === 0 || element.height === 0) return;
-      const next = defaultAssistantPosition(viewportSize(), element, margin);
-      applyPosition(next);
-      clearStoredAssistantPosition(storageKey);
+      commitAnchor(defaultAssistantAnchor(viewportSize(), element, margin));
+      syncFromAnchor('size');
       return;
     }
 
@@ -244,7 +248,12 @@ export function useDraggableAssistant({
     const element = elementSize();
     if (element.width === 0 || element.height === 0) return;
 
-    const current = positionRef.current ?? defaultAssistantPosition(viewportSize(), element, margin);
+    const current = positionRef.current ?? positionFromAnchor(
+      anchorRef.current ?? defaultAssistantAnchor(viewportSize(), element, margin),
+      element,
+      viewportSize(),
+      ASSISTANT_MIN_MARGIN
+    );
     const next = clampAssistantPosition(
       { left: current.left + dx, top: current.top + dy },
       viewportSize(),
@@ -252,16 +261,16 @@ export function useDraggableAssistant({
       ASSISTANT_MIN_MARGIN
     );
     applyPosition(next);
-    storeAssistantPosition(storageKey, next);
-  }, [applyPosition, elementSize, keyboardStep, margin, storageKey]);
+    commitAnchor(anchorFromTopLeft(next, element));
+  }, [applyPosition, commitAnchor, elementSize, keyboardStep, margin, syncFromAnchor]);
 
   const resetPosition = useCallback(() => {
     const element = elementSize();
     if (element.width === 0 || element.height === 0) return;
-    const next = defaultAssistantPosition(viewportSize(), element, margin);
-    applyPosition(next);
-    clearStoredAssistantPosition(storageKey);
-  }, [applyPosition, elementSize, margin, storageKey]);
+    clearStoredAssistantAnchor(anchorStorageKey);
+    anchorRef.current = defaultAssistantAnchor(viewportSize(), element, margin);
+    syncFromAnchor('size');
+  }, [anchorStorageKey, elementSize, margin, syncFromAnchor]);
 
   return {
     containerRef,
