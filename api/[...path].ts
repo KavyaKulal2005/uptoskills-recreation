@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { createServer } from './_server/index';
-import { postgresService } from './_server/db/postgres';
+import { createServer } from './server/index';
+import { postgresService } from './server/db/postgres';
 
 let server: any;
 let migrationPromise: Promise<void> | null = null;
