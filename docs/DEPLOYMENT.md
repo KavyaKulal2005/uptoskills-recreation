@@ -21,8 +21,9 @@ The Vercel project deploys the **static frontend only**:
   project successfully.
 
 `.vercelignore` excludes `server/`, `docs/`, tests, and local evidence from the
-upload. `vercel.json` returns `404` for `/api/*` and rewrites other paths to
-`index.html` for the SPA.
+upload. `vercel.json` rewrites every non-`/api` path to `index.html` for the
+SPA. Requests under `/api/*` are not rewritten and return Vercel's default
+`404`, because no API is hosted on Vercel.
 
 ## Verified deployment state
 
@@ -89,7 +90,8 @@ Evidence:
 - `server/index.ts` is a long-running native Node HTTP server, not a Vercel
   serverless function.
 - `.vercelignore` excludes `server/` from the Vercel upload.
-- `vercel.json` explicitly returns `404` for `/api/*`.
+- `vercel.json` does not rewrite `/api/*`; those requests return Vercel's default
+  `404` because no API is hosted on Vercel.
 - The production build has no `VITE_API_BASE_URL`; it matches a local build made
   without that variable.
 - `https://uptoskills-recreation.vercel.app/api/health` returns `404`.

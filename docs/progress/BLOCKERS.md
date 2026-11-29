@@ -6,7 +6,7 @@
 
 | Area | Blocker | Current handling | Evidence needed to unblock |
 |---|---|---|---|
-| Backend hosting | The Vercel project deploys a static frontend. `server/index.ts` is a long-running Node HTTP server; `.vercelignore` excludes `server/` and `vercel.json` returns `404` for `/api/*`. | The live site loads, but authentication and API-backed features are unavailable. The local API is tested separately. | Approved API host, deployed server process, and `VITE_API_BASE_URL` configured in Vercel. |
+| Backend hosting | The Vercel project deploys a static frontend. `server/index.ts` is a long-running Node HTTP server; `.vercelignore` excludes `server/` and `vercel.json` does not rewrite `/api/*`, so those requests return Vercel's default `404`. | The live site loads, but authentication and API-backed features are unavailable. The local API is tested separately. | Approved API host, deployed server process, and `VITE_API_BASE_URL` configured in Vercel. |
 | Production database | No PostgreSQL instance is provisioned. | The server uses an in-memory fallback locally and reports `offline_fallback` honestly. | A managed PostgreSQL instance, `DATABASE_URL` in the API host secret store, and a verified schema migration. |
 | Live AI providers | No GLM, Gemini, Groq, OpenRouter, or Ollama credential is configured. | Status endpoints report unconfigured providers. The local RAG fallback answers without claiming a live provider. | Authorized free-tier keys or a reachable Ollama instance, plus a controlled request. |
 | Production email | Password reset and email verification token flows exist, but no email provider is integrated. | Tokens are generated and validated locally; delivery is not claimed. | An approved transactional email provider and delivery tests. |
