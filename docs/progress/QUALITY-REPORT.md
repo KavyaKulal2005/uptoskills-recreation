@@ -14,7 +14,7 @@
 | Server TypeScript | **PASS — 0 errors** | `npm run typecheck:server` |
 | Production build | **PASS — 0 errors** | `npm run build` |
 | Dependency audit | **PASS — 0 vulnerabilities** | `npm audit` |
-| Vercel deployment | **PASS — Ready** | Merge commit `5973706` |
+| Vercel deployment | **PASS — Ready** | Implementation merge `5973706`; docs merge `508a7ff` |
 | Production homepage | **PASS — HTTP 200** | Asset hashes match the integrated build |
 | Production API | **BLOCKED — HTTP 404** | Static frontend; API not hosted |
 | Live provider/database test | **NOT RUN** | No credentials or database provisioned |
