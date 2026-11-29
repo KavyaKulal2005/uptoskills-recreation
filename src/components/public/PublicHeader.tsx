@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
   Menu,
   X,
-  Sparkles,
   GraduationCap,
   Briefcase,
   Trophy,
-  HelpCircle,
   Moon,
   Sun,
   Search,
@@ -16,36 +14,40 @@ import {
   MessageSquare,
   LogIn,
   Coins,
-  Building,
   User,
-  LogOut,
-  ExternalLink
+  LogOut
 } from 'lucide-react';
-import { Button } from '../common/Button';
 import { useTheme } from '../../context/ThemeContext';
-import { db } from '../../services/databaseService';
+import { useAuthSession } from '../../context/AuthContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { SkipLink } from '../common/SkipLink';
 
 export const PublicHeader: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-
-  const [user, setUser] = useState(() => db.getActiveSession());
-
-  // Keep session state in sync with location updates
-  React.useEffect(() => {
-    setUser(db.getActiveSession());
-  }, [location.pathname]);
+  const { session: user } = useAuthSession();
 
   const closeDropdowns = () => {
     setActiveDropdown(null);
     setUserDropdownOpen(false);
+    setNotificationsOpen(false);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeDropdowns();
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,13 +59,13 @@ export const PublicHeader: React.FC = () => {
   const handleLogout = async () => {
     const { apiClient } = await import('../../services/apiClient');
     await apiClient.logout();
-    setUser(null);
     closeDropdowns();
     navigate('/');
   };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 h-[65px] bg-[#111827] border-b border-[#1f2937] shadow-md">
+      <SkipLink />
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={closeDropdowns}>
@@ -77,27 +79,32 @@ export const PublicHeader: React.FC = () => {
             className="hidden md:flex flex-1 max-w-md items-center relative"
           >
             <div className="relative w-full">
+              <label htmlFor="header-search-input" className="sr-only">Search opportunities, profiles, and leagues</label>
               <input
+                id="header-search-input"
                 type="text"
                 placeholder="Search for opportunities, profiles, leagues..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#1f2937]/90 border border-gray-700/80 text-xs sm:text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-inner"
               />
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             </div>
           </form>
         ) : (
           /* Desktop Navigation Links when guest */
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1 xl:gap-2">
             {/* Leagues Dropdown */}
             <div className="relative" onMouseLeave={closeDropdowns}>
               <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={activeDropdown === 'leagues'}
                 onClick={() => setActiveDropdown(activeDropdown === 'leagues' ? null : 'leagues')}
                 className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-md hover:bg-gray-800/30 transition-colors"
               >
                 <span>Leagues</span>
-                <ChevronDown className="w-4 h-4 text-gray-400" />
+                <ChevronDown className="w-4 h-4 text-gray-400" aria-hidden="true" />
               </button>
               {activeDropdown === 'leagues' && (
                 <div className="absolute top-full left-0 mt-1 w-56 rounded-xl bg-[#1f2937] border border-gray-700 shadow-xl p-2 z-50">
@@ -210,11 +217,12 @@ export const PublicHeader: React.FC = () => {
               {/* Coins Counter */}
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-xs">
                 <Coins className="w-3.5 h-3.5 text-amber-400" />
-                <span>80</span>
+                <span>{user.coins ?? 0}</span>
               </div>
 
               {/* Theme Toggle Button */}
               <button
+                type="button"
                 onClick={toggleTheme}
                 aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
                 className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
@@ -224,13 +232,35 @@ export const PublicHeader: React.FC = () => {
               </button>
 
               {/* Notification Bell */}
-              <button
-                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors relative"
-                title="Notifications"
-              >
-                <Bell className="w-4 h-4" />
-                <span className="w-2 h-2 rounded-full bg-orange-500 absolute top-1.5 right-1.5"></span>
-              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotificationsOpen(prev => !prev);
+                    setUserDropdownOpen(false);
+                  }}
+                  aria-label="View notifications"
+                  aria-expanded={notificationsOpen}
+                  className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors relative"
+                  title="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  <span className="w-2 h-2 rounded-full bg-orange-500 absolute top-1.5 right-1.5"></span>
+                </button>
+                {notificationsOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-[#1f2937] border border-gray-700 shadow-2xl p-3.5 z-50">
+                    <div className="text-xs font-bold text-white">Notifications</div>
+                    <p className="mt-1.5 text-[11px] text-gray-400">No new notifications right now.</p>
+                    <Link
+                      to={user.role === 'intern' || user.role === 'admin' ? '/interns-os/notifications' : '/dashboard'}
+                      onClick={closeDropdowns}
+                      className="mt-2.5 inline-block text-[11px] font-semibold text-blue-400 hover:underline"
+                    >
+                      {user.role === 'intern' || user.role === 'admin' ? 'Open notification center' : 'Go to dashboard'}
+                    </Link>
+                  </div>
+                )}
+              </div>
 
               {/* Chat Icon */}
               <Link
@@ -245,11 +275,17 @@ export const PublicHeader: React.FC = () => {
               {/* Profile Avatar Dropdown */}
               <div className="relative" onMouseLeave={() => setUserDropdownOpen(false)}>
                 <button
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  type="button"
+                  onClick={() => {
+                    setUserDropdownOpen(!userDropdownOpen);
+                    setNotificationsOpen(false);
+                  }}
+                  aria-label="Open account menu"
+                  aria-expanded={userDropdownOpen}
                   className="flex items-center gap-1.5 p-1 rounded-full hover:ring-2 hover:ring-blue-500 transition-all"
                 >
                   {user.avatar ? (
-                    <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full border border-blue-500 object-cover" />
+                    <img src={user.avatar} alt={user.name} width={32} height={32} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="w-8 h-8 rounded-full border border-blue-500 object-cover" />
                   ) : (
                     <span className="w-8 h-8 rounded-full border border-blue-500 bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white text-xs font-bold">
                       {user.name.charAt(0).toUpperCase()}
@@ -280,6 +316,7 @@ export const PublicHeader: React.FC = () => {
                         <span>Interns OS Portal</span>
                       </Link>
                       <button
+                        type="button"
                         onClick={handleLogout}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-red-400 hover:bg-red-950/30 hover:text-red-300 text-left"
                       >
@@ -292,38 +329,51 @@ export const PublicHeader: React.FC = () => {
               </div>
             </>
           ) : (
-            /* If Guest: Controls from Screenshot 1 */
+            /* If Guest: Controls */
             <>
-              {/* Search Modal Trigger */}
               <button
+                type="button"
                 onClick={() => navigate('/homejobs')}
+                aria-label="Search opportunities"
                 className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
                 title="Search Opportunities"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4" aria-hidden="true" />
               </button>
 
-              {/* Login Button Pill with Arrow (Matching Screenshot 1) */}
-              <Link to="/login">
-                <button className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-colors">
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Login</span>
-                  <ChevronDown className="w-3 h-3 ml-0.5" />
-                </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              >
+                {theme === 'dark' ? <Moon className="w-4 h-4 text-blue-400" aria-hidden="true" /> : <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />}
+              </button>
+
+              <Link
+                to="/login"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Login</span>
               </Link>
             </>
           )}
 
           {/* For Enterprise Button (Present in ALL Screenshots 1, 2, 3) */}
-          <Link to="/forcorporate">
-            <button className="px-4 py-1.5 rounded-full bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-md shadow-orange-600/30 transition-colors whitespace-nowrap">
-              For Enterprise
-            </button>
+          <Link
+            to="/forcorporate"
+            className="hidden sm:inline-flex px-4 py-1.5 rounded-full bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-md shadow-orange-600/30 transition-colors whitespace-nowrap"
+          >
+            For Enterprise
           </Link>
 
           {/* Mobile Hamburger Toggle */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
             className="lg:hidden p-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
             aria-label="Toggle navigation menu"
           >

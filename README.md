@@ -1,80 +1,196 @@
-# UpToSkills Recreation — Local Prototype Workspace
+# UpToSkills Recreation
 
-**Status:** M0.1 desktop reconciliation is complete. Public responsive evidence is the next milestone. No application implementation has started.  
-**Created:** 21 November 2026  
-**Scope:** Local, read-only recreation prototype using public evidence and synthetic data.
+UpToSkills Recreation is an ongoing recreation and improvement project for the UpToSkills public platform and the Interns OS portal. It includes the public website, authentication and role-aware UI, Interns OS workspace screens, AI assistant interfaces, local grounded RAG support, an optional Node/PostgreSQL backend, and frontend/backend integration tests.
 
-## What this workspace is
+## Project objectives
 
-This workspace holds the evidence and planning artifacts for recreating:
+- Recreate and improve the UpToSkills public platform.
+- Maintain the Interns OS portal experience.
+- Provide functional dashboards and user-facing workflows.
+- Integrate AI assistant experiences through server-side provider configuration.
+- Maintain responsive, accessible and secure frontend behavior.
 
-1. The UpToSkills public website.
-2. The UpToSkills Interns OS, limited to routes and features the intern can legitimately access.
-3. Two separate AI/RAG assistants, added later.
+## Existing components
 
-## What this workspace is not
+The repository currently contains:
 
-- It is not a company deployment.
-- It is not an authorization to access private data, bypass authentication, or use production credentials.
-- It is not a claim that Gate 0 or Gate 1 has passed.
-- It is not a place for real intern records, PII, or confidential company data.
+- Public website routes for jobs, internships, job fairs, leagues, arena, events, hackathons, Startupthon, AI interview/assessment/resume tools, corporate and college pages, blog, shorts, RSS, help center, legal pages and certificate verification.
+- Authentication and registration UI with protected-route behavior.
+- Candidate dashboard and Interns OS workspace pages.
+- Two AI assistant interfaces: public and Interns OS.
+- A movable assistant widget with drag, keyboard movement, persistence and reset.
+- Optional Node HTTP API with authentication, tasks, AI gateway, inquiries, requests and competition endpoints.
+- PostgreSQL adapter and schema.
+- Local lexical RAG fallback and AI agent orchestration.
+- Frontend and backend tests.
 
-## Boundary with governance documentation
+## Technology stack
 
-The governance and audit documents remain in:
+### Frontend
+- React 18
+- TypeScript
+- Vite 6
+- Tailwind CSS
+- React Router 7
 
-`C:\UpToSkills-V2`
+### Backend
+- Node.js
+- TypeScript via tsx
+- Native Node HTTP server
 
-Those files are **read-only** for this project. They include the audit, reports 01–07, and the Gate 0 reconciliation package. Do not edit, move, or overwrite them.
+### Database
+- PostgreSQL adapter using `pg`
+- SQL schema in `server/db/schema.sql`
+- Offline fallback when PostgreSQL is unavailable
 
-## Workspace map
+### AI / LLM
+- Server-side provider gateway
+- GLM as the configured primary provider
+- Optional Gemini, Groq, OpenRouter and Ollama providers
+- Provider keys remain server-side
 
-```text
-uptoskills-recreation/
-├── README.md
-├── docs/
-│   └── m0/
-│       ├── 00-M0-SUMMARY.md
-│       ├── 01-public-route-inventory.md
-│       ├── 02-internops-route-inventory.md
-│       ├── 03-internops-feature-inventory.md
-│       ├── 04-design-token-evidence-template.md
-│       ├── 05-asset-inventory-template.md
-│       ├── 06-unknown-deviation-register.md
-│       ├── 07-capture-procedure.md
-│       ├── manifests/
-│       └── templates/
-├── reference/
-│   ├── public/
-│   │   ├── _evidence/          Public sitemap, robots, manifest snapshots
-│   │   ├── _manifest/          Capture manifests
-│   │   ├── _dynamic/           Dynamic route-pattern placeholders
-│   │   └── <route>/<viewport>/ Screenshot/DOM/style capture folders
-│   └── internops/
-│       ├── _manifest/
-│       └── <route>/<viewport>/
-└── assets/
-    └── inventory/
+### RAG
+- Local lexical RAG engine
+- Public and Interns OS RAG services
+- Agent orchestration and response quality handling
+- Production ingestion, embeddings and indexing are not part of this repository's completed scope
+
+### Authentication
+- Bearer-token and HttpOnly-cookie session support
+- scrypt password hashing
+- Session expiry and logout handling
+
+### Testing and quality
+- Vitest
+- Frontend and backend tests
+- TypeScript type checking
+- Dependency audit
+
+### Build and deployment
+- Vite production build
+- Vercel static SPA configuration
+- Optional local full-stack mode
+
+### Development tools
+- npm
+- tsx
+- PostCSS
+- Autoprefixer
+
+## Project status
+
+### Implemented
+- Frontend routes, components, dashboards and responsive layouts
+- Authentication and registration UI
+- Movable AI assistants
+- Backend application foundation and API endpoints
+- PostgreSQL adapter and schema
+- AI provider gateway and GLM configuration
+- Local RAG fallback
+- Tests, type checking and production build
+
+### Implemented but awaiting integration or verification
+- Live GLM provider smoke testing
+- Live PostgreSQL CRUD verification
+- Production deployment smoke testing
+- Formal accessibility certification
+- Formal security review
+
+### Pending
+- Production RAG ingestion and indexing
+- Dataset preparation and model training
+- Production AI/ML infrastructure
+
+### Not verified
+- Live database connectivity
+- Live AI provider connectivity
+- Live Vercel deployment
+
+## Installation
+
+```powershell
+npm install
+Copy-Item .env.example .env
 ```
 
-## Evidence rules
+## Local development
 
-1. **Observed** means directly seen in a rendered page, response, or public artifact.
-2. **Published** means listed in a sitemap or robots policy, not that the page works.
-3. **Client artifact** means a route string or chunk name in a public bundle. It does not prove access or backend support.
-4. **UNKNOWN** means the evidence does not establish the fact. Do not replace it with a plausible guess.
-5. **Synthetic data only** for future prototype records.
-6. **Public inspection is read-only.** No forms, payments, uploads, messages, or AI prompts that create records.
-7. **No authenticated Interns OS access** is claimed unless the user provides authorized evidence.
+Frontend only:
 
-## M0 reading order
+```powershell
+npm run dev
+```
 
-1. `docs/m0/00-M0-SUMMARY.md`
-2. `docs/m0/01-public-route-inventory.md`
-3. `docs/m0/02-internops-route-inventory.md`
-4. `docs/m0/06-unknown-deviation-register.md`
-5. `docs/m0/07-capture-procedure.md`
+Full stack:
 
-## Current evidence checkpoint
+```powershell
+npm run server
+npm run dev
+```
 
-All 45 static public routes, `/login`, `/register`, and eight public dynamic patterns have desktop, tablet (`768×1024`), and mobile (`390×844`) captures. See `docs/progress/NEXT-ACTIONS.md` for the responsive design-system extraction task and remaining access-limited routes.
+Vite proxies `/api` to `http://localhost:5000` in development.
+
+## Verification
+
+```powershell
+npm run typecheck
+npm run typecheck:server
+npm test
+npm run build
+npm audit
+```
+
+Latest verified results:
+
+| Check | Result |
+|---|---|
+| Frontend TypeScript | PASS, 0 errors |
+| Server TypeScript | PASS, 0 errors |
+| Tests | PASS, 25 files, 198/198 tests |
+| Production build | PASS, 0 errors |
+| Dependency audit | PASS, 0 vulnerabilities |
+
+PostgreSQL and GLM live integration were not available during the latest verification.
+
+## Environment configuration
+
+Use `.env.example` as the template. Never commit `.env` or real credentials.
+
+Important rules:
+- Do not prefix secrets with `VITE_`.
+- Keep provider API keys server-side.
+- Configure PostgreSQL through `DATABASE_URL` or individual `PG*` variables.
+- Configure GLM through `GLM_API_KEY`, `GLM_MODEL` and `GLM_BASE_URL`.
+
+## Security
+
+- No provider secrets are stored in browser source.
+- Authentication uses server-side session handling.
+- CORS is allowlist-based.
+- Inputs are validated on the server.
+- Formal penetration testing and security approval are still pending.
+
+## Documentation
+
+- `docs/Frontend_SRS.md` - frontend requirements
+- `docs/FINAL_TL_HANDOVER.md` - frontend handover
+- `docs/API_CONTRACT.md` - API contract
+- `ENVIRONMENT_SETUP.md` - setup guide
+- `TEST_AND_VERIFICATION_REPORT.md` - verification evidence
+- `COMPLETION_REPORT.md` - completion summary
+
+## Future work
+
+- Live GLM smoke testing
+- Live PostgreSQL verification
+- Production deployment verification
+- Full route-by-route visual fidelity audit
+- Formal accessibility and security review
+- Performance benchmarking
+- Production RAG and AI/ML integration by the responsible teammates
+
+## Git state
+
+Current branch: `feat/fullstack-foundation-handover`
+
+The latest frontend and application-foundation work has been committed and pushed to the feature branch. It has not been merged to `master` or deployed to production.

@@ -1,9 +1,23 @@
 # Master Progress — UPToSkills Platform & Interns OS Recreation
 
-**As of:** 21 November 2026 (Asia/Kolkata)  
-**Workspace:** `C:\Users\SAMSUNG USER\OneDrive\Documents\Default Project\uptoskills-recreation`  
-**Current Phase:** Full QA, Visual Fidelity Audit, Code Splitting, Page Title Synchronization, InternOps 47-Route Accounting & Defect Repair Completed.  
-**Target Repository:** `C:\UpToSkills-V2` (**STRICTLY UNTOUCHED & READ-ONLY**)  
+- **As of:** 27 November 2026 (Asia/Kolkata)
+- **Workspace:** `C:\Users\SAMSUNG USER\OneDrive\Documents\Default Project\uptoskills-recreation`
+- **Current Phase:** Security, provider-independent AI gateway, grounded RAG, and assistant isolation hardening complete for the prototype. Production deployment remains pending explicit approval.
+- **Target Repository:** `C:\UpToSkills-V2` (**STRICTLY UNTOUCHED & READ-ONLY**)
+
+---
+
+## 27 November 2026 Hardening Checkpoint
+
+- **Verified test suite:** 158 / 158 tests passing across 20 test files.
+- **Verified build:** `npm run build` (`tsc` for the client, `tsc -p tsconfig.server.json` for the server, then Vite) succeeds with 0 TypeScript errors.
+- **Server security:** scrypt password hashing with per-user salts and transparent legacy migration; cryptographically random session tokens stored as SHA-256 hashes; role-aware authorization; generic login failures; proof URL validation; per-IP rate limits; allowlist CORS; bounded JSON bodies; security headers.
+- **AI gateway:** `GET /api/ai/status` and `POST /api/ai/chat`; Gemini/Groq/OpenRouter/Ollama adapters; OpenRouter `:free` enforcement; bounded timeout, retry, cooldown, and fallback; no fabricated answer on failure; Interns OS requires authentication and retrieved evidence.
+- **Browser boundary:** no provider keys or direct provider calls in browser code; the client uses only the server gateway and falls back to the local grounded engine. This is enforced by `src/test/ai-security-boundary.test.ts`.
+- **RAG:** section-aware overlapping chunks, deterministic local 256-dimensional embeddings, BM25 plus cosine retrieval, document deduplication, public/Interns OS/admin permission filtering, and section-level citations derived from retrieval.
+- **Known limitations:** evidence provenance is still client-supplied; browser-only demo accounts still use a legacy hash; rate limits/cooldowns are process-local; providers were not live-verified; the static Vercel configuration cannot serve the Node API. See `docs/progress/SECURITY-AI-RAG-HARDENING-2026-11-27.md`.
+
+The historical metrics below describe earlier checkpoints and are retained for traceability. Where they conflict with this checkpoint, this section and the hardening document take precedence.
 
 ---
 
@@ -54,7 +68,7 @@
   - Comprehensive general-purpose technical and career QA (AI, ML, Python, Interview preparation, Resume creation, Frontend vs Backend, Cloud Computing, Professional Email drafts, Docker, Git, SQL vs NoSQL, and Web Dev Roadmap).
   - Multi-turn context resolution supporting contextual references across consecutive conversation turns.
   - Built `searchService.ts`: authentic, non-fabricated web search service supporting live lookup and verified search links (`uptoskills.com`, Google, DuckDuckGo) for real-time verification.
-  - Built `aiProvider.ts`: transparent AI provider abstraction that detects live LLM API keys (`VITE_GEMINI_API_KEY`) and falls back safely to the local grounded engine when keys are absent, with honest status indicator badges in the UI.
+  - Built `aiProvider.ts` as a server-gateway client. The earlier browser-side `VITE_GEMINI_API_KEY` approach was removed on 27 November 2026 because Vite exposes `VITE_*` values to the browser.
   - Frontend polish matching live site `/intern-with-uptoskills` hero section, value prop callouts, and orange announcement banner linking directly to Interns OS.
   - Deployment configuration added in `vercel.json` with client-side SPA rewrites, security headers, and asset caching.
 
@@ -65,9 +79,9 @@
 | Category | Verified Result | Notes |
 |---|---|---|
 | **TypeScript Compilation** | PASS (0 errors) | `npx tsc --noEmit` exits with code 0 cleanly |
-| **Production Bundle** | PASS (0 errors) | `vite build` generated `dist/` (253 kB JS, 61 kB CSS) in 10.9s |
-| **Bundle Chunking** | PASS (No warnings) | Monolithic 517 kB bundle split into 70+ async chunks |
-| **Automated Vitest Suites** | PASS (71 / 71 tests) | 9 suites: routes, titles, code-splitting, themes, workflows, RAG, conversational intelligence, search |
+| **Production Bundle** | PASS (0 errors) | `vite build` generated `dist/` (214.87 kB JS, 72.08 kB CSS) in 16.14s |
+| **Bundle Chunking** | PASS (No warnings) | Route-level async chunks preserved |
+| **Automated Vitest Suites** | PASS (158 / 158 tests) | 20 suites including server security, AI gateway, RAG chunking/permissions, and the browser security boundary |
 | **Page Title Parity** | PASS (100% routes) | All 45 static routes + dynamic + Interns OS sync titles |
 | **InternOps 47 Routes** | PASS (47 / 47 accounted) | Core features + extensions + staff authorization shells |
 | **Local Server Delivery** | PASS | Node SPA server active on ports 3000 & 3001 |

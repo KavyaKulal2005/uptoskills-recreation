@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export interface ModalProps {
@@ -9,6 +9,21 @@ export interface ModalProps {
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'textarea:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(',');
+
+const getFocusableElements = (container: HTMLElement): HTMLElement[] =>
+  Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(element => {
+    if (element.hasAttribute('disabled') || element.getAttribute('aria-hidden') === 'true') return false;
+    return element.getClientRects().length > 0;
+  });
+
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
@@ -16,21 +31,82 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'md'
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+
+  // Keep the latest close handler without re-running the focus lifecycle on
+  // every parent render (inline onClose callbacks change identity often).
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) onClose();
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = 'hidden';
+
+    const focusFirstElement = () => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = getFocusableElements(dialog);
+      (focusable[0] ?? dialog).focus();
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
+
+    const frame = window.requestAnimationFrame(focusFirstElement);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+
+      const focusable = getFocusableElements(dialog);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus();
+        return;
+      }
+
+      if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+
+      const previous = previouslyFocusedRef.current;
+      if (previous && document.contains(previous)) {
+        previous.focus();
+      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -52,18 +128,23 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Dialog box */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 w-full ${maxWidthClasses[maxWidth]} rounded-2xl bg-[#1f2937] border border-gray-700 p-6 shadow-2xl transition-all`}
+        aria-label={title ? undefined : 'Dialog'}
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
+        className={`relative z-10 w-full ${maxWidthClasses[maxWidth]} rounded-2xl bg-[#1f2937] border border-gray-700 p-6 shadow-2xl transition-all focus:outline-none`}
       >
         <div className="flex items-center justify-between pb-4 border-b border-gray-700">
-          {title && <h3 className="text-xl font-bold text-white">{title}</h3>}
+          {title && <h3 id={titleId} className="text-xl font-bold text-white">{title}</h3>}
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors ml-auto"
+            className="rounded-lg p-1 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors ml-auto focus:outline-none focus:ring-2 focus:ring-orange-500"
             aria-label="Close dialog"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         <div className="mt-4">{children}</div>

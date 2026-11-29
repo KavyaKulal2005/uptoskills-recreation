@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Target, Search, BookOpen, Trophy } from 'lucide-react';
+import { Target } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
@@ -18,7 +18,7 @@ export const LeaguesPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
         <section className="py-12 md:py-16 bg-gradient-to-b from-gray-900 to-[#111827] border-b border-gray-800 text-center">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-xs font-bold mb-4">

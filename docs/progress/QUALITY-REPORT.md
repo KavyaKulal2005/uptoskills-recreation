@@ -1,11 +1,29 @@
 # Quality Report — UPToSkills Platform & Interns OS Recreation
 
-**As of:** 21 November 2026 (Asia/Kolkata)  
-**Scope:** Full QA, Visual Fidelity Audit, Completeness & Defect Repair, Automated Testing, Code Splitting, Page Title Synchronization, and Multi-Viewport Playwright Verification (70 Runs).
+**As of:** 27 November 2026 (Asia/Kolkata)
+**Scope:** Full QA, visual fidelity, security hardening, server-side AI gateway, grounded RAG, and assistant isolation. Historical 21 November metrics are retained below for traceability.
 
 ---
 
-## 1. Test Execution & Results
+## 0. Current Security / AI / RAG Verification (27 November 2026)
+
+| Check | Result | Notes |
+|---|---|---|
+| Full Vitest suite | **PASS — 158 / 158** | 20 test files, 10.60 s |
+| TypeScript / production build | **PASS — 0 errors** | client + server type checks; 1,659 modules, 14.15 s |
+| Browser secret boundary | **PASS** | No provider key, `import.meta.env`, or direct provider endpoint in browser sources |
+| Server password hashing | **PASS** | scrypt with per-user salts and legacy migration |
+| Session token storage | **PASS** | Random 32-byte tokens; SHA-256 hash at rest |
+| AI gateway fallback | **PASS** | Bounded retry, cooldown, truthful attempts, 502/503 on exhausted providers |
+| Interns OS authorization | **PASS** | Authentication + role check + mandatory evidence |
+| RAG permissions | **PASS** | Public, Interns OS, shared, and admin audiences isolated |
+| Live provider/deployment test | **NOT RUN** | No credentials configured; no deployment performed |
+
+Full report: `docs/progress/SECURITY-AI-RAG-HARDENING-2026-11-27.md`.
+
+---
+
+## 1. Historical Test Execution & Results (21 November 2026)
 
 | Test Category | Suite File | Tests Run | Result | Notes |
 |---|---|---|---|---|

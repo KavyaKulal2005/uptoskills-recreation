@@ -1,5 +1,15 @@
 # Blockers and Open Dependencies
 
+## Security, AI, and deployment blockers
+
+| Area | Blocker | Current handling | Evidence needed to unblock |
+|---|---|---|---|
+| Production AI gateway | `vercel.json` is a static SPA and rewrites all paths to `index.html`; it cannot serve `/api/ai/*`. | The deployed static app uses the local grounded engine. The server gateway is tested locally only. | Explicit approval and choice of serverless function or separate API hosting. |
+| Live free-provider verification | No provider credentials are configured; model availability and quotas were not tested. | Status reports configuration and recorded outcomes honestly, not a live probe. | Authorized free-tier keys or a local Ollama instance, plus a controlled health check. |
+| Evidence provenance | The API validates evidence shape/URLs but trusts client-supplied excerpts. | Interns OS still requires evidence and is authenticated; citations are rendered from retrieval. | Server-side retrieval or signed evidence tokens. |
+| Browser demo auth | `databaseService.ts` still uses a legacy toy hash for browser-only fallback accounts. | Production server authentication uses scrypt; the demo fallback is documented as unsafe for production. | Remove fallback auth or replace it with a secure browser-safe alternative. |
+| Multi-instance state | Rate limits, cooldowns, and in-memory sessions are process-local. | Suitable for a single local server process. | Shared session/rate-limit store (for example Redis) before horizontal scaling. |
+
 ## Access-dependent blockers
 
 | Area | Blocker | Current handling | Evidence needed to unblock |

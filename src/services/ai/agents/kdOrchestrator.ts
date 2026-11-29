@@ -6,16 +6,16 @@
  * - Agent routing (CompanyKnowledgeAgent, InternOperationsAgent, TechSupportAgent, RAG Retrieval)
  * - Multi-turn conversational context tracking
  * - Response quality check and duplicate elimination
- * - Transparent provider integration (Local Grounded Engine + Live Gemini API)
+ * - Retrieval-first, grounded enhancement through the server AI gateway,
+ *   with the local grounded engine as the zero-config fallback
  */
 
 import { companyKnowledgeAgent } from './companyKnowledgeAgent';
 import { internOperationsAgent } from './internOperationsAgent';
 import { techSupportAgent } from './techSupportAgent';
 import { responseQualityAgent } from './responseQualityAgent';
-import { ragEngine } from '../ragEngine';
-import { aiProvider } from '../../aiProvider';
-import { searchService } from '../../searchService';
+import { ragEngine, SearchMatch } from '../ragEngine';
+import { aiProvider, AIEvidence, AIGatewayResult } from '../../aiProvider';
 import { RagResponse, ConversationMessage } from '../../../types';
 
 const INJECTION_PATTERNS = [
@@ -212,7 +212,11 @@ export class KDOrchestrator {
         citations: matches.map(m => ({
           title: m.chunk.title,
           sourceUrl: m.chunk.sourceUrl,
-          excerpt: m.chunk.content.slice(0, 140) + '...'
+          excerpt: m.chunk.content.slice(0, 140) + '...',
+          section: m.chunk.section,
+          docId: m.chunk.docId,
+          chunkId: m.chunk.id,
+          score: Number(m.combinedScore.toFixed(2))
         })),
         confidence: Math.min(0.98, 0.7 + matches[0].combinedScore * 0.02),
         grounded: true,
@@ -245,45 +249,144 @@ export class KDOrchestrator {
   }
 
   /**
-   * Main asynchronous query entrypoint supporting live LLM and search.
+   * Main asynchronous query entrypoint.
+   *
+   * Retrieval happens before any model call. Retrieved chunks are the only
+   * UpToSkills evidence sent to the server gateway; the gateway cannot invent
+   * citations because the application renders citations from retrieval.
+   * If the gateway is unavailable, the local grounded engine answers.
    */
   public async query(
     userQuery: string,
     history: ConversationMessage[] = [],
-    contextMode: 'public' | 'interns_os' = 'public'
+    contextMode: 'public' | 'interns_os' = 'public',
+    options: { signal?: AbortSignal } = {}
   ): Promise<RagResponse> {
     const trimmed = userQuery.trim();
     if (!trimmed) {
       return this.querySync(userQuery, history, contextMode);
     }
 
-    // Check live LLM if API key is configured
-    try {
-      const liveAnswer = await aiProvider.generateWithLiveLLM(
-        trimmed,
-        history,
-        `You are the official UpToSkills AI Assistant operating in ${contextMode} mode. Provide helpful, accurate, grounded answers.`
-      );
-      if (liveAnswer) {
-        const searchMatches = await searchService.search(trimmed);
-        const rawRes: RagResponse = {
-          answer: liveAnswer,
-          citations: searchMatches.results.map(r => ({
-            title: r.title,
-            sourceUrl: r.sourceUrl,
-            excerpt: r.excerpt
-          })),
-          confidence: 0.98,
-          grounded: true,
-          sourceType: 'general-knowledge'
-        };
-        return responseQualityAgent.postProcess(rawRes);
-      }
-    } catch {
-      // Fallback seamlessly to local agents
+    // Security, conversational, policy-clarification and curated agent
+    // answers are resolved locally first. This keeps prompt-injection
+    // defenses in front of every model call.
+    const local = this.querySync(userQuery, history, contextMode);
+    if (
+      local.blocked ||
+      local.sourceType === 'conversational' ||
+      local.sourceType === 'policy-clarification'
+    ) {
+      return this.withLocalProvider(local);
     }
 
-    return this.querySync(userQuery, history, contextMode);
+    const targetAudience = contextMode === 'interns_os' ? 'interns_os' : 'public';
+    const matches = ragEngine.hybridSearch(trimmed, targetAudience, 4);
+    const groundedMatches = matches.filter(match => match.combinedScore >= 10).slice(0, 3);
+
+    if (groundedMatches.length > 0) {
+      const evidence = this.toEvidence(groundedMatches);
+      const gateway = await aiProvider.chat({
+        assistant: contextMode,
+        messages: this.buildGatewayMessages(history, trimmed),
+        evidence,
+        signal: options.signal
+      });
+
+      if (gateway) {
+        return this.withGateway({
+          answer: gateway.text,
+          citations: groundedMatches.map(match => ({
+            title: match.chunk.title,
+            sourceUrl: match.chunk.sourceUrl,
+            excerpt: match.chunk.content.slice(0, 180),
+            section: match.chunk.section,
+            docId: match.chunk.docId,
+            chunkId: match.chunk.id,
+            score: Number(match.combinedScore.toFixed(2))
+          })),
+          confidence: Math.min(0.97, 0.72 + groundedMatches[0].combinedScore * 0.01),
+          grounded: true,
+          sourceType: contextMode === 'interns_os' ? 'workflow-guide' : 'uptoskills-verified'
+        }, gateway);
+      }
+
+      // Provider unavailable or failed: keep the local retrieval answer.
+      return this.withLocalProvider(local);
+    }
+
+    // The public assistant may answer general technical/career questions from
+    // general knowledge, explicitly marked as non-grounded. The Interns OS
+    // assistant never receives an ungrounded model call.
+    if (
+      contextMode === 'public' &&
+      !(local.grounded && local.confidence >= 0.8)
+    ) {
+      const gateway = await aiProvider.chat({
+        assistant: 'public',
+        messages: this.buildGatewayMessages(history, trimmed),
+        evidence: [],
+        signal: options.signal
+      });
+
+      if (gateway) {
+        return this.withGateway({
+          answer: gateway.text,
+          citations: [],
+          confidence: 0.6,
+          grounded: false,
+          sourceType: 'general-knowledge'
+        }, gateway);
+      }
+    }
+
+    return this.withLocalProvider(local);
+  }
+
+  private buildGatewayMessages(
+    history: ConversationMessage[],
+    query: string
+  ): ConversationMessage[] {
+    return [
+      ...history.slice(-8).map(message => ({
+        role: message.role,
+        content: message.content.slice(0, 4000)
+      })),
+      { role: 'user' as const, content: query }
+    ];
+  }
+
+  private toEvidence(matches: SearchMatch[]): AIEvidence[] {
+    return matches.map(match => ({
+      title: match.chunk.title,
+      sourceUrl: match.chunk.sourceUrl,
+      excerpt: match.chunk.content.slice(0, 1200),
+      section: match.chunk.section,
+      docId: match.chunk.docId,
+      chunkId: match.chunk.id
+    }));
+  }
+
+  private withGateway(response: RagResponse, gateway: AIGatewayResult): RagResponse {
+    return responseQualityAgent.postProcess({
+      ...response,
+      provider: gateway.provider,
+      model: gateway.model,
+      fallbackUsed: gateway.fallbackUsed,
+      usage: gateway.usage,
+      latencyMs: gateway.latencyMs
+    });
+  }
+
+  private withLocalProvider(response: RagResponse): RagResponse {
+    return {
+      ...response,
+      provider: response.provider ?? {
+        id: 'local-rag',
+        name: 'Local Grounded Engine',
+        mode: 'local'
+      },
+      model: response.model ?? 'Local-RAG-v3'
+    };
   }
 
   /**

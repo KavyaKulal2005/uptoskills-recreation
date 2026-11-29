@@ -5,16 +5,18 @@ interface BrandLogoProps {
   priority?: boolean;
 }
 
-/** The supplied UpToSkills wordmark, kept at its original aspect ratio. */
+/** The supplied UpToSkills wordmark, kept at its original aspect ratio with light-mode backdrop support. */
 export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', priority = false }) => (
-  <img
-    src="/brand/uptoskills-logo.png"
-    alt="UpToSkills — Let's Make Freshers Employable!"
-    className={`block h-auto object-contain ${className}`}
-    width={230}
-    height={73}
-    loading={priority ? 'eager' : 'lazy'}
-    fetchPriority={priority ? 'high' : 'auto'}
-    decoding="async"
-  />
+  <span className="brand-logo-frame inline-flex items-center shrink-0">
+    <img
+      src="/brand/uptoskills-logo.png"
+      alt="UpToSkills — Let's Make Freshers Employable!"
+      className={`block h-auto object-contain ${className}`}
+      width={230}
+      height={58}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding="async"
+    />
+  </span>
 );

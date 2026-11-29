@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Briefcase, GraduationCap, ArrowRight, CheckCircle2, X } from 'lucide-react';
+import { Search, MapPin, Briefcase, CheckCircle2 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { PublicAIAssistant } from '../../components/ai/PublicAIAssistant';
 import { JobCard } from '../../components/public/JobCard';
-import { Button } from '../../components/common/Button';
+import { Button, getButtonClasses } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { SAMPLE_JOBS } from '../../data/mockData';
 
@@ -28,7 +28,7 @@ export const InternshipsPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px]">
         {/* Top Banner Linking to Interns OS */}
         <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 py-2.5 px-4 text-center text-xs sm:text-sm font-semibold text-white flex items-center justify-center gap-1.5 shadow-md">
           <span>Already an intern?</span>
@@ -55,10 +55,11 @@ export const InternshipsPage: React.FC = () => {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a href="#open-positions">
-                    <Button variant="primary-orange" size="lg" className="shadow-lg shadow-orange-500/20 font-bold px-7">
-                      See Open Positions
-                    </Button>
+                  <a
+                    href="#open-positions"
+                    className={getButtonClasses({ variant: 'primary-orange', size: 'lg', className: 'shadow-lg shadow-orange-500/20 font-bold px-7' })}
+                  >
+                    See Open Positions
                   </a>
                   <Button
                     variant="dark"

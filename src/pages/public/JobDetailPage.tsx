@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  Briefcase,
   MapPin,
-  Users,
-  Calendar,
   CheckCircle,
-  Share2,
   ArrowLeft,
-  DollarSign,
   Building
 } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
@@ -18,20 +13,44 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 import { SAMPLE_JOBS } from '../../data/mockData';
+import { apiClient } from '../../services/apiClient';
+import { sanitizeHttpUrl } from '../../services/runtimeConfig';
 
 export const JobDetailPage: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>();
   const [applyModalOpen, setApplyModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [applyError, setApplyError] = useState('');
   const [applicantName, setApplicantName] = useState('');
   const [applicantEmail, setApplicantEmail] = useState('');
+  const [portfolioUrl, setPortfolioUrl] = useState('');
 
   // Fallback to job-59273745 if id not matched
   const job = SAMPLE_JOBS.find(j => j.id === jobId) || SAMPLE_JOBS[0];
 
-  const handleApplySubmit = (e: React.FormEvent) => {
+  const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!applicantName || !applicantEmail) return;
+    if (submitting) return;
+    setApplyError('');
+
+    if (portfolioUrl.trim() && !sanitizeHttpUrl(portfolioUrl)) {
+      setApplyError('Portfolio URL must start with http:// or https://.');
+      return;
+    }
+
+    setSubmitting(true);
+    const res = await apiClient.applyToJob(job.id, {
+      name: applicantName.trim(),
+      email: applicantEmail.trim(),
+      note: portfolioUrl.trim() ? `Portfolio: ${portfolioUrl.trim()}` : undefined
+    });
+    setSubmitting(false);
+
+    if (!res.success) {
+      setApplyError(res.error || 'Could not submit application right now.');
+      return;
+    }
     setSubmitted(true);
   };
 
@@ -39,7 +58,7 @@ export const JobDetailPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-gray-100 flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 pt-[65px] pb-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[65px] pb-16">
         {/* Breadcrumb banner */}
         <div className="bg-gray-900 border-b border-gray-800 py-3.5 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs text-gray-400">
@@ -187,15 +206,16 @@ export const JobDetailPage: React.FC = () => {
         onClose={() => {
           setApplyModalOpen(false);
           setSubmitted(false);
+          setApplyError('');
         }}
         title={`Apply for ${job.title}`}
       >
         {submitted ? (
-          <div className="text-center py-6 space-y-3">
-            <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto" />
+          <div role="status" className="text-center py-6 space-y-3">
+            <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto" aria-hidden="true" />
             <h4 className="text-lg font-bold text-white">Application Received!</h4>
             <p className="text-sm text-gray-300">
-              Your application for <strong className="text-white">{job.company}</strong> has been logged in your local prototype session.
+              Your application for <strong className="text-white">{job.company}</strong> has been submitted.
             </p>
             <Button variant="dark" size="sm" onClick={() => setApplyModalOpen(false)}>
               Close
@@ -203,9 +223,15 @@ export const JobDetailPage: React.FC = () => {
           </div>
         ) : (
           <form onSubmit={handleApplySubmit} className="space-y-4">
+            {applyError && (
+              <div role="alert" className="p-3 rounded-lg bg-red-950/70 border border-red-800 text-xs text-red-200">
+                {applyError}
+              </div>
+            )}
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">Your Full Name</label>
+              <label htmlFor="apply-full-name" className="block text-xs font-semibold text-gray-300 mb-1">Your Full Name</label>
               <input
+                id="apply-full-name"
                 type="text"
                 required
                 placeholder="Enter full name"
@@ -215,8 +241,9 @@ export const JobDetailPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
+              <label htmlFor="apply-email" className="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
               <input
+                id="apply-email"
                 type="email"
                 required
                 placeholder="name@college.edu"
@@ -226,9 +253,12 @@ export const JobDetailPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">GitHub / Portfolio URL</label>
+              <label htmlFor="apply-portfolio" className="block text-xs font-semibold text-gray-300 mb-1">GitHub / Portfolio URL</label>
               <input
+                id="apply-portfolio"
                 type="url"
+                value={portfolioUrl}
+                onChange={e => setPortfolioUrl(e.target.value)}
                 placeholder="https://github.com/my-profile"
                 className="w-full px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-sm text-white focus:outline-none focus:border-blue-500"
               />
@@ -237,8 +267,8 @@ export const JobDetailPage: React.FC = () => {
               <Button type="button" variant="ghost" size="sm" onClick={() => setApplyModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary-blue" size="sm">
-                Submit Application
+              <Button type="submit" variant="primary-blue" size="sm" disabled={submitting}>
+                {submitting ? 'Submitting...' : 'Submit Application'}
               </Button>
             </div>
           </form>

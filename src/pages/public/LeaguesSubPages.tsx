@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { Card } from '../../components/common/Card';
-import { Button } from '../../components/common/Button';
+import { Button, getButtonClasses } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 import {
@@ -12,20 +12,13 @@ import {
   Flame,
   Zap,
   CheckCircle,
-  HelpCircle,
   Gift,
   ArrowRight,
   Shield,
-  Star,
-  Users,
   Search,
   MessageSquare,
   ThumbsUp,
-  Share2,
-  Calendar,
-  Layers,
-  BookOpen,
-  Sparkles
+  Share2
 } from 'lucide-react';
 
 /* -------------------------------------------------------------
@@ -59,7 +52,7 @@ export const LeaguesAllPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="mb-4">
           <Link to="/leagues" className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium">
             ← Back to Leagues Overview
@@ -132,11 +125,12 @@ export const LeaguesAllPage: React.FC = () => {
                   <span>{league.enrolled} Enrolled</span>
                 </div>
               </div>
-              <Link to={`/leagues/${league.id}/view`} className="w-full">
-                <Button variant="primary" className="w-full text-xs py-2.5 flex items-center justify-center gap-2">
-                  Start League
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
+              <Link
+                to={`/leagues/${encodeURIComponent(league.id)}/view`}
+                className={getButtonClasses({ variant: 'primary', className: 'w-full text-xs py-2.5 flex items-center justify-center gap-2' })}
+              >
+                Start League
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </Card>
           ))}
@@ -154,7 +148,7 @@ export const LeaguesHallOfFamePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4">
             <Trophy className="w-3.5 h-3.5" />
@@ -315,7 +309,7 @@ export const LeaguesHowItWorksPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4">
             How to win <span className="text-emerald-400">₹10,000 a month</span>
@@ -324,11 +318,11 @@ export const LeaguesHowItWorksPage: React.FC = () => {
             Every rule and every number, in one place. It starts with a single lesson.
           </p>
           <div className="mt-6 flex justify-center gap-4">
-            <Link to="/leagues/all">
-              <Button variant="primary" className="text-xs">Start a League</Button>
+            <Link to="/leagues/all" className={getButtonClasses({ variant: 'primary', className: 'text-xs' })}>
+              Start a League
             </Link>
-            <Link to="/leagues/hall-of-fame">
-              <Button variant="secondary" className="text-xs">Live Leaderboard</Button>
+            <Link to="/leagues/hall-of-fame" className={getButtonClasses({ variant: 'secondary', className: 'text-xs' })}>
+              Live Leaderboard
             </Link>
           </div>
         </div>
@@ -447,7 +441,7 @@ export const LeaguesClaimPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-3xl mx-auto px-4 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-3xl mx-auto px-4 pt-24 pb-12 w-full">
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-4 border border-amber-500/20">
             <Gift className="w-7 h-7" />
@@ -540,7 +534,7 @@ export const LeaguesProRewardsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-4">
             Elite Pro <span className="text-amber-400">Rewards</span>
@@ -638,7 +632,7 @@ export const LeaguesCommunityPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-extrabold text-white">Global Community</h1>
@@ -774,7 +768,7 @@ export const LeagueDetailViewPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <PublicHeader />
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 w-full">
         <div className="mb-4">
           <Link to="/leagues/all" className="text-xs text-blue-400 hover:text-blue-300">
             ← Back to All Leagues

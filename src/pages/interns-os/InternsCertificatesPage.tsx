@@ -9,10 +9,10 @@ export const InternsCertificatesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-          <Award className="w-6 h-6 text-orange-400" />
+        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <Award className="w-6 h-6 text-orange-400" aria-hidden="true" />
           <span>Verified Credentials & Certificates</span>
-        </h2>
+        </h1>
         <p className="text-xs text-gray-400 mt-1">
           Certificates issued to your account will appear here with their verification details.
         </p>

@@ -1,11 +1,34 @@
 # Next Actions & Final Readiness Status
 
-**Updated:** 21 November 2026 (Asia/Kolkata)  
-**Status:** ALL PHASES (1 THROUGH 11) FULLY COMPLETE & VERIFIED — Ready for Official Documentation Ingestion & Presentation.
+**Updated:** 27 November 2026 (Asia/Kolkata)
+**Status:** Prototype implementation and security/AI/RAG hardening verified. Production deployment remains blocked on explicit approval and a server hosting decision.
 
 ---
 
-## 1. Final Acceptance Summary
+## 0. Current Hardening Status (27 November 2026)
+
+**Verified:** 158 / 158 tests pass across 20 test files; `npm run build` succeeds with 0 TypeScript errors.
+
+**Completed in this checkpoint:**
+- Server-side scrypt password hashing, hashed session tokens, authorization checks, rate limits, allowlist CORS, bounded JSON bodies, and security headers.
+- Provider-independent AI gateway with free/local provider enforcement, timeout, bounded retry, cooldown, fallback, and truthful provider reporting.
+- Browser AI client reduced to gateway calls only; all browser-exposed provider keys removed.
+- Real section-aware RAG chunking, deterministic local embeddings, BM25 plus cosine retrieval, permission filtering, deduplication, and retrieval-derived citations.
+- Static regression test preventing browser key exposure or direct provider endpoints.
+
+**Remaining before production:**
+1. Decide and approve server hosting (Vercel function or separate API deployment). The current `vercel.json` is a static SPA and cannot serve `/api/*`.
+2. Move evidence retrieval or evidence signing server-side; the current API trusts client-supplied excerpts.
+3. Replace browser-only legacy-hash demo authentication or disable it in production.
+4. Use shared storage for sessions and rate limits when running more than one server instance.
+5. Live-verify each free provider/model and document current quotas.
+6. Add a Content-Security-Policy and evaluate HttpOnly cookie sessions with CSRF protection.
+
+See `docs/progress/SECURITY-AI-RAG-HARDENING-2026-11-27.md` for full evidence and limitations.
+
+---
+
+## 1. Historical Final Acceptance Summary (21 November 2026)
 
 1. **AI Assistant Intelligence & General QA (Phases 1 & 2):**
    - Natural conversational behavior for greetings, farewells, thanks, status, and identity.

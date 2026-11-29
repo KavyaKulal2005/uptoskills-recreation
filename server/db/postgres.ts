@@ -11,8 +11,10 @@
 import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 const { Pool } = pg;
+const MODULE_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 
 export interface PostgresConnectionStatus {
   connected: boolean;
@@ -127,7 +129,7 @@ export class PostgresService {
     }
 
     try {
-      const schemaPath = path.resolve(__dirname, 'schema.sql');
+      const schemaPath = path.resolve(MODULE_DIRECTORY, 'schema.sql');
       if (!fs.existsSync(schemaPath)) {
         return { success: false, message: `schema.sql file not found at ${schemaPath}` };
       }
