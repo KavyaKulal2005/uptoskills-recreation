@@ -66,6 +66,7 @@ export function useDraggableAssistant({
   const positionRef = useRef<AssistantPosition | null>(null);
   const [position, setPosition] = useState<AssistantPosition | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const previousElementSizeRef = useRef<{ width: number; height: number } | null>(null);
 
   positionRef.current = position;
 
@@ -87,6 +88,7 @@ export function useDraggableAssistant({
       ? clampAssistantPosition(stored, viewportSize(), element, ASSISTANT_MIN_MARGIN)
       : defaultAssistantPosition(viewportSize(), element, margin);
     setPosition(next);
+    previousElementSizeRef.current = { width: element.width, height: element.height };
   }, [elementSize, margin, storageKey]);
 
   useEffect(() => {
@@ -96,8 +98,22 @@ export function useDraggableAssistant({
       const element = elementSize();
       if (element.width === 0 || element.height === 0) return;
       setPosition(current => {
-        if (!current) return current;
-        const next = clampAssistantPosition(current, viewportSize(), element, ASSISTANT_MIN_MARGIN);
+        if (!current) {
+          previousElementSizeRef.current = { width: element.width, height: element.height };
+          return current;
+        }
+        const previous = previousElementSizeRef.current;
+        let candidate = current;
+        if (previous && (previous.width !== element.width || previous.height !== element.height)) {
+          // Preserve the widget's visual anchor (typically its bottom-right
+          // corner) when its dimensions change, e.g. launcher -> panel.
+          candidate = {
+            left: current.left + (previous.width - element.width),
+            top: current.top + (previous.height - element.height)
+          };
+        }
+        const next = clampAssistantPosition(candidate, viewportSize(), element, ASSISTANT_MIN_MARGIN);
+        previousElementSizeRef.current = { width: element.width, height: element.height };
         if (next.left === current.left && next.top === current.top) return current;
         return next;
       });
