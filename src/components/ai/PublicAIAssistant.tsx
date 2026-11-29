@@ -51,6 +51,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [providerStatus, setProviderStatus] = useState(() => aiProvider.getStatus());
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -79,10 +80,17 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!isOpen) return;
+    const conversation = conversationRef.current;
+    if (conversation) {
+      conversation.scrollTop = 0;
     }
-  }, [messages, isOpen, isTyping]);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isTyping]);
 
   const handleReset = () => {
     abortControllerRef.current?.abort();
@@ -333,10 +341,11 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
           </div>
 
           <div
+            ref={conversationRef}
             role="log"
             aria-live="polite"
             aria-label="AI conversation messages"
-            className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#111827]/80"
+            className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#111827]/80 overscroll-contain"
           >
             {messages.map(msg => (
               <div
