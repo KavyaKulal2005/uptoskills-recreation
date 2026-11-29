@@ -14,7 +14,8 @@ and frontend/backend tests.
 | Vercel project | `uptoskills-recreation` |
 | Production branch | `master` |
 | Default branch | `master` |
-| Latest integrated commit | See `docs/HANDOVER.md` for the current SHA |
+| Latest implementation merge | `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7` |
+| Documentation-only merges | May follow the implementation merge; check `master` HEAD |
 
 The production site serves the latest integrated frontend. It is a **static
 frontend deployment**: the Node API, PostgreSQL database, and AI provider
@@ -126,7 +127,8 @@ security, or accessibility as fully tested.
 
 ### Integrated and deployed
 
-- PR #1 merged into `master`
+- PR #1 (implementation) merged into `master`
+- PR #2 (collaboration and handover documentation) merged into `master`
 - Vercel production deployment of the integrated frontend
 - Homepage and application entry point verified live
 - Deployment asset hashes matched the local build of the integrated commit
@@ -257,9 +259,12 @@ not push unreviewed work directly to `master`.
 ## Git state
 
 - Default branch: `master`.
-- PR #1: merged.
-- Merge commit: `5973706ff469180432dc554273fed6e4b8099b98`.
-- The integrated implementation is on `master`.
+- PR #1 (implementation): merged, merge commit
+  `5973706ff469180432dc554273fed6e4b8099b98`.
+- PR #2 (collaboration and handover documentation): merged, merge commit
+  `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7`.
+- The integrated implementation is on `master`. Documentation-only merges may
+  follow the implementation merge; check `master` HEAD for the latest commit.
 - `feat/fullstack-foundation-handover` and `feat/frontend-only-release` are
   retained and were not deleted.
 - The working tree is clean.

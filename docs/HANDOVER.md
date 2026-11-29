@@ -33,12 +33,17 @@ earlier checkpoints and may contain stale counts or assumptions; use this file,
 | Item | Value |
 |---|---|
 | Default branch | `master` |
-| PR #1 | Merged |
-| Merge commit | `5973706ff469180432dc554273fed6e4b8099b98` |
+| PR #1 (implementation) | Merged |
+| PR #1 merge commit | `5973706ff469180432dc554273fed6e4b8099b98` |
+| PR #2 (collaboration docs) | Merged |
+| PR #2 merge commit | `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7` |
+| Latest implementation merge | `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7` |
 | Working tree | Clean |
-| Latest integration | PR #1 content is on `master` |
 | Feature branch | `feat/fullstack-foundation-handover` retained, not deleted |
 | Frontend-only branch | `feat/frontend-only-release` retained, not deleted |
+
+Documentation-only merges may follow the implementation merge. Check `master`
+HEAD for the absolute latest commit; they do not change the application build.
 
 The frontend-only branch is an earlier subset of the integrated work. It was not
 deleted because it contains work that was not previously merged as its own
@@ -61,8 +66,9 @@ branch. Its frontend content is present in the integrated `master` history.
 | Production URL | https://uptoskills-recreation.vercel.app |
 
 The production deployment for merge commit `5973706` completed successfully and
-serves the matching frontend asset hashes. The homepage and application entry
-point load.
+serves the matching frontend asset hashes. The documentation merge `508a7ff`
+also deployed successfully with the same application asset hashes. The homepage
+and application entry point load.
 
 ## What is not verified or not deployed
 

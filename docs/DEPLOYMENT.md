@@ -29,9 +29,11 @@ upload. `vercel.json` returns `404` for `/api/*` and rewrites other paths to
 | Item | Value |
 |---|---|
 | GitHub default branch | `master` |
-| PR #1 | Merged |
-| Merge commit | `5973706ff469180432dc554273fed6e4b8099b98` |
-| Vercel deployment commit | `5973706ff469180432dc554273fed6e4b8099b98` |
+| PR #1 (implementation) | Merged |
+| PR #1 merge commit | `5973706ff469180432dc554273fed6e4b8099b98` |
+| PR #2 (collaboration docs) | Merged |
+| PR #2 merge commit | `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7` |
+| Latest implementation deployment | `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7` |
 | Deployment status | Success (`Ready`) |
 | Production build asset | `index-DfoJJlOe.js` |
 | Homepage | Loads with the new build |

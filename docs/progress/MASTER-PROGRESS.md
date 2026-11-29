@@ -9,7 +9,7 @@
 
 ## 29 November 2026 Integration and Deployment Checkpoint
 
-- **Git:** PR #1 merged into `master` with merge commit `5973706ff469180432dc554273fed6e4b8099b98`. Feature branches were retained, not deleted.
+- **Git:** PR #1 (implementation) merged into `master` with merge commit `5973706ff469180432dc554273fed6e4b8099b98`. PR #2 (collaboration and handover documentation) merged with merge commit `508a7ff9ba4b1c17f25030c40e22293adc9b1ab7`. Feature branches were retained, not deleted.
 - **Verification:** 25 test files and 198 / 198 tests pass; frontend and server TypeScript checks pass; `npm run build` succeeds.
 - **Vercel:** The `uptoskills-recreation` project deployed the merge commit successfully. Production HTML asset hashes match the local build of the integrated commit. The homepage loads.
 - **Backend blocker:** The Vercel project is a static frontend. `server/index.ts` is a long-running Node server, `.vercelignore` excludes `server/`, and `vercel.json` returns `404` for `/api/*`. Live authentication, database, and AI endpoints are unavailable until the API is hosted separately and `VITE_API_BASE_URL` is configured.
