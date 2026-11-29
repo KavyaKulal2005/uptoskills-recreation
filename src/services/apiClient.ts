@@ -419,6 +419,49 @@ class ApiClient {
     );
   }
 
+  public async changePassword(currentPassword: string, newPassword: string): Promise<ApiResult> {
+    if (!currentPassword || newPassword.length < 6) {
+      return { success: false, code: 'validation_error', error: 'Please provide your current password and a new password of at least 6 characters.' };
+    }
+
+    const res = await this.requestJson<Record<string, any>>('/api/auth/change-password', {
+      method: 'POST',
+      headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+
+    if (res.ok && res.data?.success !== false) {
+      return { success: true, data: res.data };
+    }
+
+    return this.mapFailure(
+      res,
+      'Password change is unavailable because the backend /api/auth/change-password endpoint is offline or not yet implemented.'
+    );
+  }
+
+  public async resendVerification(email?: string): Promise<ApiResult> {
+    const cleanEmail = email?.trim().toLowerCase();
+    if (cleanEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+      return { success: false, code: 'validation_error', error: 'Please enter a valid email address.' };
+    }
+
+    const res = await this.requestJson<Record<string, any>>('/api/auth/resend-verification', {
+      method: 'POST',
+      headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(cleanEmail ? { email: cleanEmail } : {})
+    });
+
+    if (res.ok && res.data?.success !== false) {
+      return { success: true, data: res.data };
+    }
+
+    return this.mapFailure(
+      res,
+      'Verification resend is unavailable because the backend /api/auth/resend-verification endpoint is offline or not yet implemented.'
+    );
+  }
+
   public async verifyEmail(token: string): Promise<ApiResult> {
     if (!token.trim()) {
       return {

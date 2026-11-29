@@ -61,6 +61,7 @@ const CertificateVerifyPage = React.lazy(() => import('./pages/public/Certificat
 const LoginPage = lazyNamed(() => import('./pages/public/AuthPages'), 'LoginPage');
 const RegisterPage = lazyNamed(() => import('./pages/public/AuthPages'), 'RegisterPage');
 const NotFoundPage = lazyNamed(() => import('./pages/public/NotFoundPage'), 'NotFoundPage');
+const AccessDeniedPage = lazyNamed(() => import('./pages/public/AccessDeniedPage'), 'AccessDeniedPage');
 
 // Leagues Sub-Pages
 const LeaguesAllPage = lazyNamed(() => import('./pages/public/LeaguesSubPages'), 'LeaguesAllPage');
@@ -232,6 +233,7 @@ export const App: React.FC = () => {
             <Route path="/forgot-password" element={<InternsForgotPasswordPage />} />
             <Route path="/reset-password" element={<InternsResetPasswordPage />} />
             <Route path="/verify-email" element={<InternsVerifyEmailPage />} />
+            <Route path="/access-denied" element={<AccessDeniedPage />} />
 
             {/* ============================================================= */}
             {/* 2. UpToSkills Interns OS Platform (All 47 IOS Routes Mapped)  */}

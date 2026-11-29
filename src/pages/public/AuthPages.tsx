@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Lock, Mail, User, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, User, AlertCircle, CheckCircle, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '../../components/public/PublicHeader';
 import { PublicFooter } from '../../components/public/PublicFooter';
 import { Button } from '../../components/common/Button';
@@ -10,6 +10,7 @@ import { UserRole } from '../../services/databaseService';
 import { getPostLoginDestination } from '../../services/authRouting';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { useAuthSession } from '../../context/AuthContext';
+import { PasswordStrength } from '../../components/common/PasswordStrength';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -181,12 +182,21 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { session } = useAuthSession();
   const from = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
+
+  useEffect(() => {
+    if (session && !success) {
+      navigate(getPostLoginDestination(session.role, from), { replace: true });
+    }
+  }, [session, success, navigate, from]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,6 +218,10 @@ export const RegisterPage: React.FC = () => {
     }
     if (password !== confirmPassword) {
       setErrorMessage('Passwords do not match.');
+      return;
+    }
+    if (!acceptedTerms) {
+      setErrorMessage('You must accept the Terms and Conditions and Privacy Policy to continue.');
       return;
     }
 
@@ -343,13 +357,15 @@ export const RegisterPage: React.FC = () => {
                 </div>
               </div>
 
+              <PasswordStrength password={password} />
+
               <div>
                 <label htmlFor="register-confirm-password" className="block text-xs font-semibold text-gray-300 mb-1">Confirm Password</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" aria-hidden="true" />
                   <input
                     id="register-confirm-password"
-                    type={showPassword ? 'text' : 'password'}
+                    type={showConfirmPassword ? 'text' : 'password'}
                     required
                     minLength={6}
                     autoComplete="new-password"
@@ -357,10 +373,35 @@ export const RegisterPage: React.FC = () => {
                     placeholder="Re-enter your password"
                     value={confirmPassword}
                     onChange={e => setConfirmPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
+                    className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-xs text-white focus:outline-none focus:border-blue-500"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(prev => !prev)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    aria-pressed={showConfirmPassword}
+                    className="absolute right-2.5 top-2.5 p-0.5 text-gray-400 hover:text-white rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
+
+              <label className="flex items-start gap-2 text-[11px] text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={e => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5 accent-blue-600"
+                  aria-required="true"
+                />
+                <span>
+                  I agree to the{' '}
+                  <Link to="/terms" className="text-blue-400 hover:underline">Terms and Conditions</Link>
+                  {' '}and{' '}
+                  <Link to="/privacy-policy" className="text-blue-400 hover:underline">Privacy Policy</Link>.
+                </span>
+              </label>
 
               <Button type="submit" variant="primary-blue" size="md" fullWidth className="mt-2" disabled={loading || success}>
                 {loading ? 'Creating Account...' : success ? 'Redirecting...' : 'Create Account'}

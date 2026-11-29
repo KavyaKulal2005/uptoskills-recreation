@@ -83,7 +83,7 @@ describe('frontend hardening', () => {
     expect(headers.get('x-content-type-options')).toBe('nosniff');
   });
 
-  it('returns a real 404 for API paths in the static deployment', () => {
+  it('keeps SPA fallback after filesystem handling without masking backend APIs', () => {
     const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')) as {
       routes?: Array<Record<string, unknown>>;
       rewrites?: unknown;
@@ -91,8 +91,11 @@ describe('frontend hardening', () => {
 
     expect(vercel.rewrites).toBeUndefined();
     expect(vercel.routes).toEqual(expect.arrayContaining([
-      { src: '/api/(.*)', status: 404 },
+      { handle: 'filesystem' },
       { src: '/(.*)', dest: '/index.html' }
+    ]));
+    expect(vercel.routes).not.toEqual(expect.arrayContaining([
+      { src: '/api/(.*)', status: 404 }
     ]));
   });
 

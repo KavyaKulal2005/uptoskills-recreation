@@ -17,11 +17,14 @@ import {
   ArrowLeft,
   Mail,
   KeyRound,
-  Lock
+  Lock,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { Button, getButtonClasses } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { apiClient } from '../../services/apiClient';
+import { PasswordStrength } from '../../components/common/PasswordStrength';
 
 // ==========================================
 // 1. IOS-30: Cohort Meetings (/interns-os/meetings)
@@ -890,6 +893,8 @@ export const InternsResetPasswordPage: React.FC = () => {
   const resetToken = searchParams.get('token') ?? '';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -955,31 +960,52 @@ export const InternsResetPasswordPage: React.FC = () => {
           )}
           <div>
             <label htmlFor="reset-password" className="block text-xs font-bold text-gray-300 mb-1">New Password</label>
-            <input
-              id="reset-password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete="new-password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
-            />
+            <div className="relative">
+              <input
+                id="reset-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(prev => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-2.5 p-0.5 text-gray-400 hover:text-white rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            <PasswordStrength password={password} className="mt-2" />
           </div>
           <div>
             <label htmlFor="reset-password-confirm" className="block text-xs font-bold text-gray-300 mb-1">Confirm New Password</label>
-            <input
-              id="reset-password-confirm"
-              type="password"
-              required
-              minLength={6}
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
-              placeholder="Repeat password"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
-            />
+            <div className="relative">
+              <input
+                id="reset-password-confirm"
+                type={showConfirmPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                placeholder="Repeat password"
+                className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(prev => !prev)}
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                className="absolute right-2.5 top-2.5 p-0.5 text-gray-400 hover:text-white rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
           <Button type="submit" variant="primary-blue" size="md" className="w-full" disabled={loading}>
             {loading ? 'Updating Password...' : 'Save New Password'}
@@ -1002,6 +1028,10 @@ export const InternsVerifyEmailPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState(
     verificationToken ? '' : 'No verification token found in the URL. Open the link from your verification email.'
   );
+  const [resendEmail, setResendEmail] = useState('');
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState('');
+  const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
     if (!verificationToken) return;
@@ -1018,6 +1048,27 @@ export const InternsVerifyEmailPage: React.FC = () => {
     });
     return () => { active = false; };
   }, [verificationToken]);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => setCooldown(prev => (prev > 0 ? prev - 1 : 0)), 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
+
+  const handleResend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resendLoading || cooldown > 0) return;
+    setResendLoading(true);
+    setResendMessage('');
+    const res = await apiClient.resendVerification(resendEmail || undefined);
+    setResendLoading(false);
+    if (res.success) {
+      setResendMessage('Verification email sent. Please check your inbox.');
+      setCooldown(30);
+    } else {
+      setResendMessage(res.error || 'Could not resend verification email.');
+    }
+  };
 
   return (
     <div className="max-w-md mx-auto py-12 text-center space-y-4">
@@ -1044,6 +1095,22 @@ export const InternsVerifyEmailPage: React.FC = () => {
           {errorMessage}
         </p>
       )}
+      <form onSubmit={handleResend} className="pt-4 space-y-3">
+        <div className="text-xs text-gray-400">Didn't receive the email? Request a new verification link.</div>
+        <input
+          type="email"
+          value={resendEmail}
+          onChange={e => setResendEmail(e.target.value)}
+          placeholder="name@college.edu"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-xs text-white placeholder-gray-500 outline-none focus:border-blue-500"
+        />
+        <Button type="submit" variant="dark" size="sm" disabled={resendLoading || cooldown > 0}>
+          {resendLoading ? 'Sending...' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Verification'}
+        </Button>
+        {resendMessage && (
+          <div role="status" className="text-xs text-gray-300">{resendMessage}</div>
+        )}
+      </form>
       <div className="pt-4">
         <Link to="/login" className={getButtonClasses({ variant: 'primary-orange', size: 'md' })}>
           Proceed to Sign In

@@ -11,3 +11,6 @@ dist-ssr
 # Local audit captures & reference images
 reference/
 assets/
+
+.vercel
+.env*
