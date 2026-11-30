@@ -12,7 +12,9 @@ import {
   Copy,
   Check,
   Square,
-  RefreshCw
+  RefreshCw,
+  GripVertical,
+  LocateFixed
 } from 'lucide-react';
 import { aiProvider } from '../../services/aiProvider';
 import { useDraggableAssistant } from '../../hooks/useDraggableAssistant';
@@ -54,6 +56,8 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const drag = useDraggableAssistant({ scope: 'public' });
+  const [viewport, setViewport] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1280, height: typeof window !== 'undefined' ? window.innerHeight : 800 });
+  const shouldAutoScrollRef = useRef(true);
   const revealTimers = useRef<Map<string, number>>(new Map());
   const progressiveRevealEnabled = isAssistantProgressiveRevealEnabled();
 
@@ -86,9 +90,36 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   }, [isOpen]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isTyping]);
+    const conversation = conversationRef.current;
+    if (!conversation) return;
+    const handleScroll = () => {
+      const nearBottom = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 100;
+      shouldAutoScrollRef.current = nearBottom;
+    };
+    conversation.addEventListener('scroll', handleScroll, { passive: true });
+    return () => conversation.removeEventListener('scroll', handleScroll);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!shouldAutoScrollRef.current) return;
+    const conversation = conversationRef.current;
+    if (conversation) {
+      conversation.scrollTo({ top: conversation.scrollHeight, behavior: 'smooth' });
+    }
+  }, [messages, isTyping, isOpen]);
 
   const handleReset = () => {
     abortControllerRef.current?.abort();
@@ -186,6 +217,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
+    shouldAutoScrollRef.current = true;
     setIsTyping(true);
 
     const controller = new AbortController();
@@ -250,19 +282,41 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     await submitQuery(input);
   };
 
+  const panelWidth = Math.min(430, viewport.width - 16);
+  const panelHeight = Math.min(560, viewport.height - 88);
+  const panelMargin = 8;
+  let baseLeft = 0;
+  let baseTop = 0;
+  if (drag.position) {
+    baseLeft = drag.position.left;
+    baseTop = drag.position.top;
+  } else {
+    baseLeft = viewport.width - 187 - 16;
+    baseTop = viewport.height - 46 - 16;
+  }
+  let globalLeft = Math.min(Math.max(panelMargin, baseLeft), viewport.width - panelWidth - panelMargin);
+  let globalTop = Math.min(Math.max(panelMargin, baseTop), viewport.height - panelHeight - panelMargin);
+  const panelOffsetX = globalLeft - baseLeft;
+  const panelOffsetY = globalTop - baseTop;
+
   return (
     <div ref={drag.containerRef} style={drag.style} className="fixed z-50">
       {!isOpen && (
         <button
           ref={launcherRef}
           type="button"
-          onClick={() => setIsOpen(true)}
+          onPointerDown={drag.startDrag}
+          onClick={() => {
+            if (drag.consumeDrag()) return;
+            setIsOpen(true);
+          }}
           aria-expanded={false}
-          title="Open AI Assistant"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-bold shadow-2xl shadow-blue-900/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] select-none"
-          style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'manipulation' }}
-          aria-label="Open UpToSkills AI Assistant"
+          title="Drag to move; click to open"
+          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-bold shadow-2xl shadow-blue-900/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] touch-none select-none"
+          style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }}
+          aria-label="Open UpToSkills AI Assistant (drag to reposition)"
         >
+          <GripVertical className="w-4 h-4 text-white/80" aria-hidden="true" />
           <Bot className="w-5 h-5 text-white" aria-hidden="true" />
           <span className="text-sm">AI Assistant</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -274,9 +328,20 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
           role="dialog"
           aria-label="UpToSkills AI Assistant"
           className="w-[calc(100vw-1rem)] sm:w-[430px] max-w-[min(430px,calc(100vw-1rem))] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden"
+          style={{ transform: `translate(${panelOffsetX}px, ${panelOffsetY}px)` }}
         >
           <div className="bg-gradient-to-r from-gray-900 via-blue-950/60 to-gray-900 p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onPointerDown={drag.startDrag}
+                onKeyDown={drag.handleKeyDown}
+                aria-label="Move AI assistant"
+                title="Drag to move; arrow keys to reposition; Home resets"
+                className={`p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors touch-none select-none ${drag.isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              >
+                <GripVertical className="w-4 h-4" aria-hidden="true" />
+              </button>
               <BrandLogo className="w-[96px] shrink-0 rounded" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
@@ -291,6 +356,15 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={drag.resetPosition}
+                title="Reset assistant position"
+                aria-label="Reset assistant position"
+                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+              >
+                <LocateFixed className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={handleReset}
@@ -447,31 +521,31 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
           <div className="px-3 py-2 bg-gray-900/90 border-t border-gray-800 flex flex-wrap items-center gap-1.5 text-[11px]">
             <button
               type="button"
-              onClick={() => { setInput('How do I apply for internships?'); inputRef.current?.focus(); }}
+              onClick={() => { setInput('What is UpToSkills?'); inputRef.current?.focus(); }}
               className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
-              Apply Internships
+              What is UpToSkills?
             </button>
             <button
               type="button"
-              onClick={() => { setInput('Explain Machine Learning'); inputRef.current?.focus(); }}
+              onClick={() => { setInput('How can I find internship opportunities?'); inputRef.current?.focus(); }}
               className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
-              Explain ML
+              Internships
             </button>
             <button
               type="button"
-              onClick={() => { setInput('Learning roadmap for web development'); inputRef.current?.focus(); }}
+              onClick={() => { setInput('What learning resources are available?'); inputRef.current?.focus(); }}
               className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
-              Web Dev Roadmap
+              Learning Resources
             </button>
             <button
               type="button"
-              onClick={() => { setInput('How do I prepare for an interview?'); inputRef.current?.focus(); }}
+              onClick={() => { setInput('How do I access my dashboard?'); inputRef.current?.focus(); }}
               className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
-              Interview Prep
+              Dashboard
             </button>
           </div>
 

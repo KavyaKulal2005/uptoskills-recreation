@@ -16,7 +16,9 @@ export class CompanyKnowledgeAgent {
       /where\s+is\s+uptoskills\s+(located|headquarters|office)/i.test(lowerQuery) ||
       /contact\s+uptoskills|helpline|phone\s+number|official\s+email/i.test(lowerQuery) ||
       /uptoskills\s+mission|vision|motto|tagline/i.test(lowerQuery) ||
-      /what\s+is\s+uptoskills\s+interns?\s*os/i.test(lowerQuery)
+      /what\s+is\s+uptoskills\s+interns?\s*os/i.test(lowerQuery) ||
+      /how\s+do\s+i\s+(get\s+started|register|sign\s*up|create\s+an?\s+account|log\s*in)/i.test(lowerQuery) ||
+      /official\s+(resources|links)|dashboard|ai\s+assistant|who\s+can\s+use|how\s+can\s+(students|beginners)\s+benefit/i.test(lowerQuery)
     );
   }
 
@@ -123,6 +125,130 @@ Headquarters: **Palam, New Delhi, India** | Official Inquiries: **info@uptoskill
           }
         ],
         confidence: 0.98,
+        grounded: true,
+        sourceType: 'uptoskills-verified'
+      };
+    }
+
+    // Getting started / registration / login
+    if (/get\s+started|register|sign\s*up|create\s+an?\s+account|log\s*in/i.test(lower)) {
+      return {
+        answer: `### Getting Started with UpToSkills:
+
+1. **Visit the official website:** https://uptoskills.com
+2. **Register an account:** Use the Register page with your name, email, and password.
+3. **Log in:** Use the Login page to access your account.
+4. **Explore your dashboard:** After login, open your dashboard to view programs, resources, and official links.
+5. **Need help?** Visit /support or email support@uptoskills.in if you cannot log in.
+
+If a feature requires authentication, make sure you are logged in with the correct account role.`,
+        citations: [
+          {
+            title: "UpToSkills Getting Started",
+            sourceUrl: "https://uptoskills.com",
+            excerpt: "Register, log in, and explore UpToSkills programs and resources."
+          }
+        ],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'uptoskills-verified'
+      };
+    }
+
+    // Dashboard guidance
+    if (/dashboard/i.test(lower)) {
+      return {
+        answer: `### Accessing Your UpToSkills Dashboard:
+
+1. Log in to your UpToSkills account.
+2. Open the dashboard from the main navigation or your account menu.
+3. From the dashboard you can explore programs, internships, learning resources, and official resource links.
+
+If you are an active intern, your Interns OS dashboard is available at https://internops.uptoskills.com/dashboard after logging in.`,
+        citations: [
+          {
+            title: "UpToSkills Dashboard",
+            sourceUrl: "https://uptoskills.com",
+            excerpt: "Access programs, resources, and official links from your dashboard."
+          }
+        ],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'uptoskills-verified'
+      };
+    }
+
+    // Official resources
+    if (/official\s+(resources|links)/i.test(lower)) {
+      return {
+        answer: `### Official UpToSkills Resources:
+
+- **UpToSkills Official Website:** https://uptoskills.com
+- **Interns OS Portal:** https://internops.uptoskills.com/
+- **Leagues Registration Form:** https://forms.gle/HAtt99ujxEHPcW2V8
+- **AI Assessment Form:** https://forms.gle/3F8YNCdVxeRc1AuF6
+
+Use these official links to access programs, portals, and available forms.`,
+        citations: [
+          {
+            title: "Official UpToSkills Resources",
+            sourceUrl: "https://uptoskills.com",
+            excerpt: "Official website, Interns OS portal, Leagues form, and AI assessment form."
+          }
+        ],
+        confidence: 0.99,
+        grounded: true,
+        sourceType: 'uptoskills-verified'
+      };
+    }
+
+    // AI Assistant capabilities
+    if (/ai\s+assistant|assistant\s+help|what\s+can\s+(the\s+)?(assistant|ai)/i.test(lower)) {
+      return {
+        answer: `### UpToSkills AI Assistant:
+
+The UpToSkills AI Assistant can help you with:
+- Explaining technical concepts such as Python, AI/ML, cloud, and web development.
+- Career preparation including interviews, resumes, and learning roadmaps.
+- UpToSkills programs such as virtual internships, Skill Leagues, and AI career tools.
+- Platform navigation and general guidance.
+
+The assistant uses verified UpToSkills information and may direct you to official resources. It does not guarantee jobs, internships, certifications, or placements.`,
+        citations: [
+          {
+            title: "UpToSkills AI Assistant",
+            sourceUrl: "https://uptoskills.com",
+            excerpt: "Technical concepts, career preparation, platform navigation, and program information."
+          }
+        ],
+        confidence: 0.95,
+        grounded: true,
+        sourceType: 'uptoskills-verified'
+      };
+    }
+
+    // Who can use / benefits / beginners
+    if (/who\s+can\s+use|how\s+can\s+(students|beginners)\s+benefit|benefit/i.test(lower)) {
+      return {
+        answer: `### Who Can Use UpToSkills:
+
+UpToSkills is designed for students, freshers, and learners who want to build practical skills and improve employability.
+
+Students and beginners can benefit by:
+- Exploring learning resources and technical topics.
+- Practicing interviews and resume building.
+- Discovering internship and career opportunities.
+- Using the AI Assistant for guidance and platform navigation.
+
+Availability of specific programs may vary; check official UpToSkills pages for current opportunities.`,
+        citations: [
+          {
+            title: "UpToSkills Platform Benefits",
+            sourceUrl: "https://uptoskills.com",
+            excerpt: "Students and freshers can learn, practice, and explore opportunities."
+          }
+        ],
+        confidence: 0.95,
         grounded: true,
         sourceType: 'uptoskills-verified'
       };

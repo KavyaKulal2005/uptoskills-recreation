@@ -12,7 +12,9 @@ import {
   Check,
   Square,
   RefreshCw,
-  Cpu
+  Cpu,
+  GripVertical,
+  LocateFixed
 } from 'lucide-react';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
@@ -54,6 +56,8 @@ export const InternsOSAIAssistant: React.FC = () => {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const drag = useDraggableAssistant({ scope: 'interns_os' });
+  const [viewport, setViewport] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1280, height: typeof window !== 'undefined' ? window.innerHeight : 800 });
+  const shouldAutoScrollRef = useRef(true);
   const revealTimers = useRef<Map<string, number>>(new Map());
   const progressiveRevealEnabled = isAssistantProgressiveRevealEnabled();
 
@@ -86,9 +90,36 @@ export const InternsOSAIAssistant: React.FC = () => {
   }, [isOpen]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isTyping]);
+    const conversation = conversationRef.current;
+    if (!conversation) return;
+    const handleScroll = () => {
+      const nearBottom = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 100;
+      shouldAutoScrollRef.current = nearBottom;
+    };
+    conversation.addEventListener('scroll', handleScroll, { passive: true });
+    return () => conversation.removeEventListener('scroll', handleScroll);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!shouldAutoScrollRef.current) return;
+    const conversation = conversationRef.current;
+    if (conversation) {
+      conversation.scrollTo({ top: conversation.scrollHeight, behavior: 'smooth' });
+    }
+  }, [messages, isTyping, isOpen]);
 
   const handleReset = () => {
     abortControllerRef.current?.abort();
@@ -186,6 +217,7 @@ export const InternsOSAIAssistant: React.FC = () => {
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
+    shouldAutoScrollRef.current = true;
     setIsTyping(true);
 
     const controller = new AbortController();
@@ -233,19 +265,41 @@ export const InternsOSAIAssistant: React.FC = () => {
     await submitQuery(input);
   };
 
+  const panelWidth = Math.min(440, viewport.width - 16);
+  const panelHeight = Math.min(560, viewport.height - 88);
+  const panelMargin = 8;
+  let baseLeft = 0;
+  let baseTop = 0;
+  if (drag.position) {
+    baseLeft = drag.position.left;
+    baseTop = drag.position.top;
+  } else {
+    baseLeft = viewport.width - 187 - 16;
+    baseTop = viewport.height - 46 - 16;
+  }
+  let globalLeft = Math.min(Math.max(panelMargin, baseLeft), viewport.width - panelWidth - panelMargin);
+  let globalTop = Math.min(Math.max(panelMargin, baseTop), viewport.height - panelHeight - panelMargin);
+  const panelOffsetX = globalLeft - baseLeft;
+  const panelOffsetY = globalTop - baseTop;
+
   return (
     <div ref={drag.containerRef} style={drag.style} className="fixed z-50">
       {!isOpen && (
         <button
           ref={launcherRef}
           type="button"
-          onClick={() => setIsOpen(true)}
+          onPointerDown={drag.startDrag}
+          onClick={() => {
+            if (drag.consumeDrag()) return;
+            setIsOpen(true);
+          }}
           aria-expanded={false}
-          title="Open Interns OS Assistant"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 text-white font-bold shadow-2xl shadow-orange-950/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] select-none"
-          style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'manipulation' }}
-          aria-label="Open Interns OS Workflow Assistant"
+          title="Drag to move; click to open"
+          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 text-white font-bold shadow-2xl shadow-orange-950/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] touch-none select-none"
+          style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }}
+          aria-label="Open Interns OS Workflow Assistant (drag to reposition)"
         >
+          <GripVertical className="w-4 h-4 text-white/80" aria-hidden="true" />
           <Bot className="w-5 h-5 text-white" aria-hidden="true" />
           <span className="text-sm">Interns OS Helper</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -257,9 +311,20 @@ export const InternsOSAIAssistant: React.FC = () => {
           role="dialog"
           aria-label="Interns OS Workflow Assistant"
           className="w-[calc(100vw-1rem)] sm:w-[440px] max-w-[min(440px,calc(100vw-1rem))] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden"
+          style={{ transform: `translate(${panelOffsetX}px, ${panelOffsetY}px)` }}
         >
           <div className="bg-gradient-to-r from-orange-950 via-gray-900 to-[#1f2937] p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onPointerDown={drag.startDrag}
+                onKeyDown={drag.handleKeyDown}
+                aria-label="Move AI assistant"
+                title="Drag to move; arrow keys to reposition; Home resets"
+                className={`p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors touch-none select-none ${drag.isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              >
+                <GripVertical className="w-4 h-4" aria-hidden="true" />
+              </button>
               <BrandLogo className="w-[96px] shrink-0 rounded" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
@@ -274,6 +339,15 @@ export const InternsOSAIAssistant: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={drag.resetPosition}
+                title="Reset assistant position"
+                aria-label="Reset assistant position"
+                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
+              >
+                <LocateFixed className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={handleReset}
