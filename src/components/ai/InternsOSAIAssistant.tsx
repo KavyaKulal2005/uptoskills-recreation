@@ -12,9 +12,7 @@ import {
   Check,
   Square,
   RefreshCw,
-  Cpu,
-  GripVertical,
-  LocateFixed
+  Cpu
 } from 'lucide-react';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
@@ -241,17 +239,13 @@ export const InternsOSAIAssistant: React.FC = () => {
         <button
           ref={launcherRef}
           type="button"
-          onPointerDown={drag.startDrag}
-          onClick={() => {
-            if (drag.consumeDrag()) return;
-            setIsOpen(true);
-          }}
+          onClick={() => setIsOpen(true)}
           aria-expanded={false}
-          title="Drag to move; click to open"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 text-white font-bold shadow-2xl shadow-orange-950/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] touch-none select-none"
-          aria-label="Open Interns OS Workflow Assistant (drag to reposition)"
+          title="Open Interns OS Assistant"
+          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 text-white font-bold shadow-2xl shadow-orange-950/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] select-none"
+          style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'manipulation' }}
+          aria-label="Open Interns OS Workflow Assistant"
         >
-          <GripVertical className="w-4 h-4 text-white/80" aria-hidden="true" />
           <Bot className="w-5 h-5 text-white" aria-hidden="true" />
           <span className="text-sm">Interns OS Helper</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -262,24 +256,10 @@ export const InternsOSAIAssistant: React.FC = () => {
         <div
           role="dialog"
           aria-label="Interns OS Workflow Assistant"
-          className="w-[calc(100vw-1rem)] sm:w-[440px] max-w-[440px] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden"
+          className="w-[calc(100vw-1rem)] sm:w-[440px] max-w-[min(440px,calc(100vw-1rem))] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden"
         >
           <div className="bg-gradient-to-r from-orange-950 via-gray-900 to-[#1f2937] p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between gap-2">
-            <p id="interns-ai-move-help" className="sr-only">
-              Drag the handle to move the assistant. Use the arrow keys to reposition and Home to reset.
-            </p>
             <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                onPointerDown={drag.startDrag}
-                onKeyDown={drag.handleKeyDown}
-                aria-label="Move AI assistant"
-                aria-describedby="interns-ai-move-help"
-                title="Drag to move; arrow keys to reposition; Home resets"
-                className={`p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors touch-none select-none ${drag.isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-              >
-                <GripVertical className="w-4 h-4" aria-hidden="true" />
-              </button>
               <BrandLogo className="w-[96px] shrink-0 rounded" />
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
@@ -294,15 +274,6 @@ export const InternsOSAIAssistant: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={drag.resetPosition}
-                title="Reset assistant position"
-                aria-label="Reset assistant position"
-                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800 transition-colors"
-              >
-                <LocateFixed className="w-4 h-4" />
-              </button>
               <button
                 type="button"
                 onClick={handleReset}

@@ -118,7 +118,7 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
@@ -134,20 +134,20 @@ export const Modal: React.FC<ModalProps> = ({
         aria-label={title ? undefined : 'Dialog'}
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`relative z-10 w-full ${maxWidthClasses[maxWidth]} rounded-2xl bg-[#1f2937] border border-gray-700 p-6 shadow-2xl transition-all focus:outline-none`}
+        className={`relative z-10 w-full ${maxWidthClasses[maxWidth]} max-h-[90dvh] rounded-t-2xl sm:rounded-2xl bg-[#1f2937] border border-gray-700 p-4 sm:p-6 shadow-2xl transition-all focus:outline-none flex flex-col overflow-hidden`}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-gray-700">
-          {title && <h3 id={titleId} className="text-xl font-bold text-white">{title}</h3>}
+        <div className="flex items-center justify-between pb-4 border-b border-gray-700 shrink-0">
+          {title && <h3 id={titleId} className="text-lg sm:text-xl font-bold text-white truncate pr-2">{title}</h3>}
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors ml-auto focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="rounded-lg p-1 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors ml-auto shrink-0 focus:outline-none focus:ring-2 focus:ring-orange-500"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="mt-4 overflow-y-auto flex-1 min-h-0">{children}</div>
       </div>
     </div>
   );
