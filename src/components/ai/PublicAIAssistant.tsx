@@ -405,9 +405,6 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                   }`}
                 >
                   <SafeMarkdownRenderer content={msg.revealedText ?? msg.text} />
-                  {msg.isRevealing && (
-                    <span className="ai-reveal-cursor" aria-hidden="true"></span>
-                  )}
 
                   {msg.sender === 'assistant' && msg.id !== 'welcome' && (
                     <div className="mt-2 pt-1.5 border-t border-gray-700/50 flex flex-wrap items-center justify-between gap-2 text-[10px] text-gray-400">
