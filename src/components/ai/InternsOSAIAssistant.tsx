@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  Bot,
+  Sparkles,
   X,
   Send,
+  Mic,
+  Volume2,
+  VolumeX,
   BookOpen,
   AlertCircle,
   ShieldAlert,
@@ -36,9 +39,34 @@ interface Message {
   failedPrompt?: string;
 }
 
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: {
+    resultIndex: number;
+    results: ArrayLike<ArrayLike<{ transcript: string }>>;
+  }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
+
 export const InternsOSAIAssistant: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [speechError, setSpeechError] = useState('');
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome-ios',
@@ -55,14 +83,55 @@ export const InternsOSAIAssistant: React.FC = () => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const userInitiatedSpeechRef = useRef(false);
   const drag = useDraggableAssistant({ scope: 'interns_os' });
-  const [viewport, setViewport] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1280, height: typeof window !== 'undefined' ? window.innerHeight : 800 });
+  const [viewport, setViewport] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800
+  });
   const shouldAutoScrollRef = useRef(true);
-  const revealTimers = useRef<Map<string, number>>(new Map());
+  const revealTimers = useRef(new Map());
   const progressiveRevealEnabled = isAssistantProgressiveRevealEnabled();
 
+  const stopSpeechPlayback = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+  }, []);
+
+  const speakMessage = useCallback((id: string, text: string) => {
+    if (!('speechSynthesis' in window)) {
+      setSpeechError('Voice playback is not supported in this browser.');
+      return;
+    }
+
+    if (speakingId === id) {
+      stopSpeechPlayback();
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-IN';
+    utterance.rate = 1;
+    utterance.onend = () => setSpeakingId(null);
+    utterance.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(utterance);
+  }, [speakingId, stopSpeechPlayback]);
+
   useEffect(() => {
+    userInitiatedSpeechRef.current = false;
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setIsListening(false);
+    setSpeechError('');
+    stopSpeechPlayback();
+
     if (!isOpen) return;
+
     let active = true;
     void aiProvider.refreshStatus()
       .then(status => { if (active) setProviderStatus(status); })
@@ -79,7 +148,15 @@ export const InternsOSAIAssistant: React.FC = () => {
       active = false;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, stopSpeechPlayback]);
+
+  useEffect(() => {
+    return () => {
+      userInitiatedSpeechRef.current = false;
+      recognitionRef.current?.abort();
+      stopSpeechPlayback();
+    };
+  }, [stopSpeechPlayback]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -121,7 +198,24 @@ export const InternsOSAIAssistant: React.FC = () => {
     }
   }, [messages, isTyping, isOpen]);
 
+  const cancelReveal = useCallback((messageId?: string) => {
+    if (messageId) {
+      const timer = revealTimers.current.get(messageId);
+      if (timer) window.clearTimeout(timer);
+      revealTimers.current.delete(messageId);
+    } else {
+      revealTimers.current.forEach(timer => window.clearTimeout(timer));
+      revealTimers.current.clear();
+    }
+  }, []);
+
   const handleReset = () => {
+    userInitiatedSpeechRef.current = false;
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setIsListening(false);
+    setSpeechError('');
+    stopSpeechPlayback();
     abortControllerRef.current?.abort();
     cancelReveal();
     setIsTyping(false);
@@ -154,17 +248,6 @@ export const InternsOSAIAssistant: React.FC = () => {
     setTimeout(() => setCopiedId(null), 1800);
   };
 
-  const cancelReveal = useCallback((messageId?: string) => {
-    if (messageId) {
-      const timer = revealTimers.current.get(messageId);
-      if (timer) window.clearTimeout(timer);
-      revealTimers.current.delete(messageId);
-    } else {
-      revealTimers.current.forEach(timer => window.clearTimeout(timer));
-      revealTimers.current.clear();
-    }
-  }, []);
-
   const revealMessage = useCallback((messageId: string, fullText: string) => {
     if (!progressiveRevealEnabled) {
       setMessages(prev => prev.map(message =>
@@ -172,6 +255,9 @@ export const InternsOSAIAssistant: React.FC = () => {
           ? { ...message, revealedText: fullText, isRevealing: false }
           : message
       ));
+      if (autoSpeak) {
+        speakMessage(messageId, fullText);
+      }
       return;
     }
 
@@ -193,15 +279,25 @@ export const InternsOSAIAssistant: React.FC = () => {
         revealTimers.current.set(messageId, timer);
       } else {
         revealTimers.current.delete(messageId);
+        if (autoSpeak) {
+          speakMessage(messageId, fullText);
+        }
       }
     };
 
     step();
-  }, [progressiveRevealEnabled]);
+  }, [progressiveRevealEnabled, autoSpeak, speakMessage]);
 
   const submitQuery = async (queryText: string) => {
     const query = queryText.trim();
     if (!query || isTyping) return;
+
+    if (isListening) {
+      userInitiatedSpeechRef.current = false;
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+      setIsListening(false);
+    }
 
     const userMsg: Message = {
       id: String(Date.now()),
@@ -245,6 +341,8 @@ export const InternsOSAIAssistant: React.FC = () => {
       }]);
       if (progressiveRevealEnabled) {
         revealMessage(assistantId, ragResult.answer);
+      } else if (autoSpeak) {
+        speakMessage(assistantId, ragResult.answer);
       }
     } catch {
       setMessages(prev => [...prev, {
@@ -265,6 +363,80 @@ export const InternsOSAIAssistant: React.FC = () => {
     await submitQuery(input);
   };
 
+  const startListening = () => {
+    const SpeechRecognitionCtor =
+      (window as SpeechRecognitionWindow).SpeechRecognition ||
+      (window as SpeechRecognitionWindow).webkitSpeechRecognition;
+
+    if (!SpeechRecognitionCtor) {
+      setSpeechError('Speech recognition is not supported in this browser.');
+      return;
+    }
+
+    stopSpeechPlayback();
+    recognitionRef.current?.abort();
+    userInitiatedSpeechRef.current = true;
+    setSpeechError('');
+
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      if (!userInitiatedSpeechRef.current) {
+        recognition.abort();
+        return;
+      }
+      setIsListening(true);
+      setSpeechError('');
+    };
+
+    recognition.onresult = (event) => {
+      if (!userInitiatedSpeechRef.current) return;
+      let transcript = '';
+      for (let i = 0; i < event.results.length; i += 1) {
+        transcript += event.results[i][0].transcript;
+      }
+      setInput(transcript);
+    };
+
+    recognition.onerror = (event) => {
+      userInitiatedSpeechRef.current = false;
+      setIsListening(false);
+      if (event.error !== 'aborted') {
+        setSpeechError(`Microphone error: ${event.error || 'Unknown error'}`);
+      }
+    };
+
+    recognition.onend = () => {
+      userInitiatedSpeechRef.current = false;
+      setIsListening(false);
+      recognitionRef.current = null;
+      inputRef.current?.focus();
+    };
+
+    recognitionRef.current = recognition;
+
+    try {
+      recognition.start();
+    } catch (error) {
+      userInitiatedSpeechRef.current = false;
+      setIsListening(false);
+      setSpeechError(
+        error instanceof Error ? error.message : 'Unable to start microphone.'
+      );
+    }
+  };
+
+  const stopListening = () => {
+    userInitiatedSpeechRef.current = false;
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setIsListening(false);
+    inputRef.current?.focus();
+  };
+
   const panelWidth = Math.min(440, viewport.width - 16);
   const panelHeight = Math.min(560, viewport.height - 88);
   const panelMargin = 8;
@@ -277,8 +449,8 @@ export const InternsOSAIAssistant: React.FC = () => {
     baseLeft = viewport.width - 187 - 16;
     baseTop = viewport.height - 46 - 16;
   }
-  let globalLeft = Math.min(Math.max(panelMargin, baseLeft), viewport.width - panelWidth - panelMargin);
-  let globalTop = Math.min(Math.max(panelMargin, baseTop), viewport.height - panelHeight - panelMargin);
+  const globalLeft = Math.min(Math.max(panelMargin, baseLeft), viewport.width - panelWidth - panelMargin);
+  const globalTop = Math.min(Math.max(panelMargin, baseTop), viewport.height - panelHeight - panelMargin);
   const panelOffsetX = globalLeft - baseLeft;
   const panelOffsetY = globalTop - baseTop;
 
@@ -295,14 +467,19 @@ export const InternsOSAIAssistant: React.FC = () => {
           }}
           aria-expanded={false}
           title="Drag to move; click to open"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 text-white font-bold shadow-2xl shadow-orange-950/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] touch-none select-none"
+          className="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 hover:from-orange-500 hover:via-amber-500 hover:to-emerald-500 text-white font-semibold shadow-[0_8px_28px_rgba(234,88,12,0.45)] hover:shadow-[0_12px_34px_rgba(245,158,11,0.65)] hover:-translate-y-0.5 active:scale-95 transition-all duration-200 border border-white/25 ring-1 ring-amber-400/30 min-h-[44px] touch-none select-none"
           style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }}
-          aria-label="Open Interns OS Workflow Assistant (drag to reposition)"
+          aria-label="Open Ask Mentor (drag to reposition)"
         >
-          <GripVertical className="w-4 h-4 text-white/80" aria-hidden="true" />
-          <Bot className="w-5 h-5 text-white" aria-hidden="true" />
-          <span className="text-sm">Interns OS Helper</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <GripVertical className="w-3.5 h-3.5 text-white/60 group-hover:text-white/90 transition-colors" aria-hidden="true" />
+          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/15 backdrop-blur-sm">
+            <Sparkles className="w-3.5 h-3.5 text-amber-200" aria-hidden="true" />
+          </span>
+          <span className="text-sm tracking-wide">Ask Mentor</span>
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
         </button>
       )}
 
@@ -329,7 +506,9 @@ export const InternsOSAIAssistant: React.FC = () => {
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                   <span className="truncate">Interns OS Guide</span>
-                  <span title="Role-Restricted Intern Handbook" className="shrink-0"><ShieldAlert className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" /></span>
+                  <span title="Role-Restricted Intern Handbook" className="shrink-0">
+                    <ShieldAlert className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" />
+                  </span>
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-gray-300 flex items-center gap-1 truncate">
                   <Cpu className="w-3 h-3 text-orange-400 shrink-0" aria-hidden="true" />
@@ -339,6 +518,22 @@ export const InternsOSAIAssistant: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (autoSpeak) stopSpeechPlayback();
+                  setAutoSpeak(prev => !prev);
+                }}
+                title={autoSpeak ? 'Voice replies ON (click for written only)' : 'Written replies only (click to enable voice replies)'}
+                aria-label={autoSpeak ? 'Disable automatic voice replies' : 'Enable automatic voice replies'}
+                className={`p-2 rounded-lg transition-colors ${
+                  autoSpeak
+                    ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
+                    : 'text-gray-300 hover:text-white hover:bg-gray-800'
+                }`}
+              >
+                {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
               <button
                 type="button"
                 onClick={drag.resetPosition}
@@ -431,6 +626,16 @@ export const InternsOSAIAssistant: React.FC = () => {
                         >
                           {copiedId === msg.id ? <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" /> : <Copy className="w-3 h-3" aria-hidden="true" />}
                           <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => speakMessage(msg.id, msg.revealedText ?? msg.text)}
+                          aria-label={speakingId === msg.id ? 'Stop reading aloud' : 'Read response aloud'}
+                          title={speakingId === msg.id ? 'Stop reading aloud' : 'Read response aloud'}
+                          className="inline-flex items-center gap-1 text-gray-300 hover:text-white"
+                        >
+                          <Volume2 className="w-3 h-3" aria-hidden="true" />
+                          <span>{speakingId === msg.id ? 'Stop' : 'Listen'}</span>
                         </button>
                       </div>
                     </div>
@@ -539,9 +744,25 @@ export const InternsOSAIAssistant: React.FC = () => {
               value={input}
               onChange={e => setInput(e.target.value)}
               disabled={isTyping}
-              placeholder="Ask about intern tasks, attendance, ratings..."
-              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange-500 disabled:opacity-50"
+              placeholder={isListening ? 'Listening... speak now' : 'Ask about intern tasks, attendance, ratings...'}
+              className={`flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-900 border text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none disabled:opacity-50 transition-colors ${
+                isListening ? 'border-red-500/80 ring-1 ring-red-500/40' : 'border-gray-700 focus:border-orange-500'
+              }`}
             />
+            <button
+              type="button"
+              onClick={isListening ? stopListening : startListening}
+              disabled={isTyping}
+              className={`p-2 rounded-full transition-colors shrink-0 ${
+                isListening
+                  ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30 animate-pulse'
+                  : 'text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}
+              title={isListening ? 'Turn off microphone' : 'Turn on microphone'}
+              aria-label={isListening ? 'Turn off microphone' : 'Turn on microphone'}
+            >
+              {isListening ? <X className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            </button>
             {isTyping ? (
               <button
                 type="button"
@@ -562,6 +783,12 @@ export const InternsOSAIAssistant: React.FC = () => {
               </button>
             )}
           </form>
+
+          {speechError && (
+            <p className="text-xs text-red-400 px-3 pb-2 bg-[#1f2937]">
+              {speechError}
+            </p>
+          )}
         </div>
       )}
     </div>

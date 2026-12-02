@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  Bot,
+  Sparkles,
   X,
   Send,
+  Mic,
+  Volume2,
+  VolumeX,
   BookOpen,
   AlertCircle,
   ShieldCheck,
@@ -16,13 +19,13 @@ import {
   GripVertical,
   LocateFixed
 } from 'lucide-react';
-import { aiProvider } from '../../services/aiProvider';
-import { useDraggableAssistant } from '../../hooks/useDraggableAssistant';
-import { isAssistantProgressiveRevealEnabled } from '../../services/assistantReveal';
 import type { RagResponse, ConversationMessage } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeMarkdownRenderer } from './SafeMarkdownRenderer';
+import { aiProvider } from '../../services/aiProvider';
 import { sanitizeHttpUrl } from '../../services/runtimeConfig';
+import { useDraggableAssistant } from '../../hooks/useDraggableAssistant';
+import { isAssistantProgressiveRevealEnabled } from '../../services/assistantReveal';
 
 interface Message {
   id: string;
@@ -36,14 +39,45 @@ interface Message {
   failedPrompt?: string;
 }
 
-export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initiallyOpen = false }) => {
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: {
+    resultIndex: number;
+    results: ArrayLike<ArrayLike<{ transcript: string }>>;
+  }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
+
+export interface PublicAIAssistantProps {
+  initiallyOpen?: boolean;
+}
+
+export const PublicAIAssistant: React.FC<PublicAIAssistantProps> = ({
+  initiallyOpen = false
+}) => {
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [input, setInput] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [speechError, setSpeechError] = useState('');
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: 'welcome',
+      id: 'welcome-pub',
       sender: 'assistant',
-      text: "Hello! I am your UpToSkills AI Assistant.\n\nI can help you with:\n- **Technical concepts:** Python, AI/ML, Cloud, Web Development\n- **Career preparation:** Interview tips, ATS resume guidance, professional emails\n- **UpToSkills programs:** Virtual internships, Skill Leagues, and AI career tools\n\nHow can I help you today?",
+      text: "Hello! Welcome to UpToSkills.\n\nI can help you with:\n- **Job-ready tech internships & cohorts**\n- **AI Resume Builder, ATS & Skill League features**\n- **Courses, hackathons & corporate hiring partners**\n- **Getting started in the UpToSkills Portal**\n\nWhat would you like to explore today?",
       timestamp: 'Just now'
     }
   ]);
@@ -55,18 +89,59 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
   const abortControllerRef = useRef<AbortController | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const userInitiatedSpeechRef = useRef(false);
   const drag = useDraggableAssistant({ scope: 'public' });
-  const [viewport, setViewport] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1280, height: typeof window !== 'undefined' ? window.innerHeight : 800 });
+  const [viewport, setViewport] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800
+  });
   const shouldAutoScrollRef = useRef(true);
-  const revealTimers = useRef<Map<string, number>>(new Map());
+  const revealTimers = useRef(new Map());
   const progressiveRevealEnabled = isAssistantProgressiveRevealEnabled();
 
+  const stopSpeechPlayback = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingId(null);
+  }, []);
+
+  const speakMessage = useCallback((id: string, text: string) => {
+    if (!('speechSynthesis' in window)) {
+      setSpeechError('Voice playback is not supported in this browser.');
+      return;
+    }
+
+    if (speakingId === id) {
+      stopSpeechPlayback();
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-IN';
+    utterance.rate = 1;
+    utterance.onend = () => setSpeakingId(null);
+    utterance.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(utterance);
+  }, [speakingId, stopSpeechPlayback]);
+
   useEffect(() => {
+    userInitiatedSpeechRef.current = false;
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setIsListening(false);
+    setSpeechError('');
+    stopSpeechPlayback();
+
     if (!isOpen) return;
+
     let active = true;
     void aiProvider.refreshStatus()
       .then(status => { if (active) setProviderStatus(status); })
-      .catch(() => { /* Provider status is optional; local engine remains available. */ });
+      .catch(() => { /* Optional live status check */ });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -79,7 +154,15 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
       active = false;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, stopSpeechPlayback]);
+
+  useEffect(() => {
+    return () => {
+      userInitiatedSpeechRef.current = false;
+      recognitionRef.current?.abort();
+      stopSpeechPlayback();
+    };
+  }, [stopSpeechPlayback]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -121,7 +204,24 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     }
   }, [messages, isTyping, isOpen]);
 
+  const cancelReveal = useCallback((messageId?: string) => {
+    if (messageId) {
+      const timer = revealTimers.current.get(messageId);
+      if (timer) window.clearTimeout(timer);
+      revealTimers.current.delete(messageId);
+    } else {
+      revealTimers.current.forEach(timer => window.clearTimeout(timer));
+      revealTimers.current.clear();
+    }
+  }, []);
+
   const handleReset = () => {
+    userInitiatedSpeechRef.current = false;
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setIsListening(false);
+    setSpeechError('');
+    stopSpeechPlayback();
     abortControllerRef.current?.abort();
     cancelReveal();
     setIsTyping(false);
@@ -129,7 +229,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
       {
         id: `welcome-${Date.now()}`,
         sender: 'assistant',
-        text: 'New conversation started! How can I assist you with your career, learning, or UpToSkills programs today?',
+        text: 'Conversation reset! Ask me anything about UpToSkills programs, internships, or career tools.',
         timestamp: 'Just now'
       }
     ]);
@@ -154,17 +254,6 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     setTimeout(() => setCopiedId(null), 1800);
   };
 
-  const cancelReveal = useCallback((messageId?: string) => {
-    if (messageId) {
-      const timer = revealTimers.current.get(messageId);
-      if (timer) window.clearTimeout(timer);
-      revealTimers.current.delete(messageId);
-    } else {
-      revealTimers.current.forEach(timer => window.clearTimeout(timer));
-      revealTimers.current.clear();
-    }
-  }, []);
-
   const revealMessage = useCallback((messageId: string, fullText: string) => {
     if (!progressiveRevealEnabled) {
       setMessages(prev => prev.map(message =>
@@ -172,6 +261,9 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
           ? { ...message, revealedText: fullText, isRevealing: false }
           : message
       ));
+      if (autoSpeak) {
+        speakMessage(messageId, fullText);
+      }
       return;
     }
 
@@ -193,15 +285,25 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
         revealTimers.current.set(messageId, timer);
       } else {
         revealTimers.current.delete(messageId);
+        if (autoSpeak) {
+          speakMessage(messageId, fullText);
+        }
       }
     };
 
     step();
-  }, [progressiveRevealEnabled]);
+  }, [progressiveRevealEnabled, autoSpeak, speakMessage]);
 
   const submitQuery = async (queryText: string) => {
     const query = queryText.trim();
     if (!query || isTyping) return;
+
+    if (isListening) {
+      userInitiatedSpeechRef.current = false;
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+      setIsListening(false);
+    }
 
     const userMsg: Message = {
       id: String(Date.now()),
@@ -225,9 +327,15 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
 
     try {
       const { publicRagService } = await import('../../services/publicRagService');
-      const ragResult = await publicRagService.queryAsync(query, currentHistory, { signal: controller.signal });
+      let ragResult;
+      try {
+        ragResult = await publicRagService.queryAsync(query, currentHistory, { signal: controller.signal });
+      } catch (err) {
+        if (controller.signal.aborted) throw err;
+        ragResult = publicRagService.query(query, currentHistory);
+      }
       const assistantId = String(Date.now() + 1);
-      const assistantMsg: Message = {
+      setMessages(prev => [...prev, {
         id: assistantId,
         sender: 'assistant',
         text: ragResult.answer,
@@ -236,41 +344,20 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
         isRevealing: progressiveRevealEnabled,
         responseMeta: ragResult,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages(prev => [...prev, assistantMsg]);
+      }]);
       if (progressiveRevealEnabled) {
         revealMessage(assistantId, ragResult.answer);
+      } else if (autoSpeak) {
+        speakMessage(assistantId, ragResult.answer);
       }
-    } catch (err) {
-      if (controller.signal.aborted) {
-        setMessages(prev => [...prev, {
-          id: String(Date.now() + 1),
-          sender: 'assistant',
-          text: 'Generation stopped.',
-          failedPrompt: query,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }]);
-      } else {
-        try {
-          const { publicRagService } = await import('../../services/publicRagService');
-          const fallbackResult = publicRagService.query(query, currentHistory);
-          setMessages(prev => [...prev, {
-            id: String(Date.now() + 1),
-            sender: 'assistant',
-            text: fallbackResult.answer,
-            responseMeta: fallbackResult,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          }]);
-        } catch {
-          setMessages(prev => [...prev, {
-            id: String(Date.now() + 1),
-            sender: 'assistant',
-            text: err instanceof Error ? err.message : 'The UpToSkills knowledge service could not be loaded. Please try again.',
-            failedPrompt: query,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          }]);
-        }
-      }
+    } catch {
+      setMessages(prev => [...prev, {
+        id: String(Date.now() + 1),
+        sender: 'assistant',
+        text: controller.signal.aborted ? 'Generation stopped.' : 'The knowledge service could not be loaded right now. Please try again in a moment.',
+        failedPrompt: query,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }]);
     } finally {
       abortControllerRef.current = null;
       setIsTyping(false);
@@ -282,7 +369,81 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     await submitQuery(input);
   };
 
-  const panelWidth = Math.min(430, viewport.width - 16);
+  const startListening = () => {
+    const SpeechRecognitionCtor =
+      (window as SpeechRecognitionWindow).SpeechRecognition ||
+      (window as SpeechRecognitionWindow).webkitSpeechRecognition;
+
+    if (!SpeechRecognitionCtor) {
+      setSpeechError('Speech recognition is not supported in this browser.');
+      return;
+    }
+
+    stopSpeechPlayback();
+    recognitionRef.current?.abort();
+    userInitiatedSpeechRef.current = true;
+    setSpeechError('');
+
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      if (!userInitiatedSpeechRef.current) {
+        recognition.abort();
+        return;
+      }
+      setIsListening(true);
+      setSpeechError('');
+    };
+
+    recognition.onresult = (event) => {
+      if (!userInitiatedSpeechRef.current) return;
+      let transcript = '';
+      for (let i = 0; i < event.results.length; i += 1) {
+        transcript += event.results[i][0].transcript;
+      }
+      setInput(transcript);
+    };
+
+    recognition.onerror = (event) => {
+      userInitiatedSpeechRef.current = false;
+      setIsListening(false);
+      if (event.error !== 'aborted') {
+        setSpeechError(`Microphone error: ${event.error || 'Unknown error'}`);
+      }
+    };
+
+    recognition.onend = () => {
+      userInitiatedSpeechRef.current = false;
+      setIsListening(false);
+      recognitionRef.current = null;
+      inputRef.current?.focus();
+    };
+
+    recognitionRef.current = recognition;
+
+    try {
+      recognition.start();
+    } catch (error) {
+      userInitiatedSpeechRef.current = false;
+      setIsListening(false);
+      setSpeechError(
+        error instanceof Error ? error.message : 'Unable to start microphone.'
+      );
+    }
+  };
+
+  const stopListening = () => {
+    userInitiatedSpeechRef.current = false;
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setIsListening(false);
+    inputRef.current?.focus();
+  };
+
+  const panelWidth = Math.min(440, viewport.width - 16);
   const panelHeight = Math.min(560, viewport.height - 88);
   const panelMargin = 8;
   let baseLeft = 0;
@@ -291,11 +452,11 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
     baseLeft = drag.position.left;
     baseTop = drag.position.top;
   } else {
-    baseLeft = viewport.width - 187 - 16;
+    baseLeft = viewport.width - 164 - 16;
     baseTop = viewport.height - 46 - 16;
   }
-  let globalLeft = Math.min(Math.max(panelMargin, baseLeft), viewport.width - panelWidth - panelMargin);
-  let globalTop = Math.min(Math.max(panelMargin, baseTop), viewport.height - panelHeight - panelMargin);
+  const globalLeft = Math.min(Math.max(panelMargin, baseLeft), viewport.width - panelWidth - panelMargin);
+  const globalTop = Math.min(Math.max(panelMargin, baseTop), viewport.height - panelHeight - panelMargin);
   const panelOffsetX = globalLeft - baseLeft;
   const panelOffsetY = globalTop - baseTop;
 
@@ -312,14 +473,19 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
           }}
           aria-expanded={false}
           title="Drag to move; click to open"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-bold shadow-2xl shadow-blue-900/40 hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20 min-h-[44px] touch-none select-none"
+          className="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 text-white font-semibold shadow-[0_8px_28px_rgba(124,58,237,0.5)] hover:shadow-[0_12px_34px_rgba(168,85,247,0.7)] hover:-translate-y-0.5 active:scale-95 transition-all duration-200 border border-white/25 ring-1 ring-purple-400/30 min-h-[44px] touch-none select-none"
           style={{ userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }}
-          aria-label="Open UpToSkills AI Assistant (drag to reposition)"
+          aria-label="Open Ask AI (drag to reposition)"
         >
-          <GripVertical className="w-4 h-4 text-white/80" aria-hidden="true" />
-          <Bot className="w-5 h-5 text-white" aria-hidden="true" />
-          <span className="text-sm">AI Assistant</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <GripVertical className="w-3.5 h-3.5 text-white/60 group-hover:text-white/90 transition-colors" aria-hidden="true" />
+          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/15 backdrop-blur-sm">
+            <Sparkles className="w-3.5 h-3.5 text-amber-200" aria-hidden="true" />
+          </span>
+          <span className="text-sm tracking-wide">Ask AI</span>
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
         </button>
       )}
 
@@ -327,10 +493,10 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
         <div
           role="dialog"
           aria-label="UpToSkills AI Assistant"
-          className="w-[calc(100vw-1rem)] sm:w-[430px] max-w-[min(430px,calc(100vw-1rem))] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#1f2937] border border-gray-700 shadow-2xl flex flex-col overflow-hidden"
+          className="w-[calc(100vw-1rem)] sm:w-[440px] max-w-[min(440px,calc(100vw-1rem))] h-[min(560px,calc(100dvh-5.5rem))] rounded-2xl bg-[#111827] border border-gray-800 shadow-2xl flex flex-col overflow-hidden"
           style={{ transform: `translate(${panelOffsetX}px, ${panelOffsetY}px)` }}
         >
-          <div className="bg-gradient-to-r from-gray-900 via-blue-950/60 to-gray-900 p-3.5 sm:p-4 border-b border-gray-700 flex items-center justify-between gap-2">
+          <div className="bg-gradient-to-r from-[#1e1b4b] via-[#172554] to-[#0f172a] p-3.5 sm:p-4 border-b border-gray-800 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -346,7 +512,9 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                   <span className="truncate">UpToSkills AI</span>
-                  <span title="Grounded Verification Enabled" className="shrink-0"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /></span>
+                  <span title="Grounded Platform Knowledge" className="shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  </span>
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-gray-300 flex items-center gap-1 truncate">
                   <Cpu className="w-3 h-3 text-blue-400 shrink-0" aria-hidden="true" />
@@ -356,6 +524,22 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (autoSpeak) stopSpeechPlayback();
+                  setAutoSpeak(prev => !prev);
+                }}
+                title={autoSpeak ? 'Voice replies ON (click for written only)' : 'Written replies only (click to enable voice replies)'}
+                aria-label={autoSpeak ? 'Disable automatic voice replies' : 'Enable automatic voice replies'}
+                className={`p-2 rounded-lg transition-colors ${
+                  autoSpeak
+                    ? 'text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25'
+                    : 'text-gray-300 hover:text-white hover:bg-gray-800'
+                }`}
+              >
+                {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
               <button
                 type="button"
                 onClick={drag.resetPosition}
@@ -389,8 +573,8 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             ref={conversationRef}
             role="log"
             aria-live="polite"
-            aria-label="AI conversation messages"
-            className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#111827]/80 overscroll-contain"
+            aria-label="Conversation messages"
+            className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#090d16] overscroll-contain"
           >
             {messages.map(msg => (
               <div
@@ -401,13 +585,13 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                   className={`max-w-[90%] rounded-2xl px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
                     msg.sender === 'user'
                       ? 'bg-blue-600 text-white rounded-br-none shadow-md'
-                      : 'bg-[#1e293b] text-gray-200 border border-gray-700/80 rounded-bl-none shadow-md'
+                      : 'bg-[#161f33] text-gray-200 border border-gray-800 rounded-bl-none shadow-md'
                   }`}
                 >
                   <SafeMarkdownRenderer content={msg.revealedText ?? msg.text} />
 
-                  {msg.sender === 'assistant' && msg.id !== 'welcome' && (
-                    <div className="mt-2 pt-1.5 border-t border-gray-700/50 flex flex-wrap items-center justify-between gap-2 text-[10px] text-gray-400">
+                  {msg.sender === 'assistant' && msg.id !== 'welcome-pub' && (
+                    <div className="mt-2 pt-1.5 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] text-gray-400">
                       <div className="flex items-center gap-2">
                         {msg.responseMeta?.model && <span>{msg.responseMeta.provider?.name || 'Local'} · {msg.responseMeta.model}</span>}
                         {msg.responseMeta?.usage?.totalTokens && <span>· {msg.responseMeta.usage.totalTokens} tokens</span>}
@@ -417,7 +601,7 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                           <button
                             type="button"
                             onClick={() => void submitQuery(msg.failedPrompt!)}
-                            className="inline-flex items-center gap-1 text-orange-300 hover:text-orange-200"
+                            className="inline-flex items-center gap-1 text-blue-300 hover:text-blue-200"
                           >
                             <RefreshCw className="w-3 h-3" aria-hidden="true" />
                             <span>Retry</span>
@@ -449,12 +633,22 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                           {copiedId === msg.id ? <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" /> : <Copy className="w-3 h-3" aria-hidden="true" />}
                           <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => speakMessage(msg.id, msg.revealedText ?? msg.text)}
+                          aria-label={speakingId === msg.id ? 'Stop reading aloud' : 'Read response aloud'}
+                          title={speakingId === msg.id ? 'Stop reading aloud' : 'Read response aloud'}
+                          className="inline-flex items-center gap-1 text-gray-300 hover:text-white"
+                        >
+                          <Volume2 className="w-3 h-3" aria-hidden="true" />
+                          <span>{speakingId === msg.id ? 'Stop' : 'Listen'}</span>
+                        </button>
                       </div>
                     </div>
                   )}
 
                   {msg.responseMeta && msg.responseMeta.citations.length > 0 && (
-                    <div className="mt-2.5 pt-2 border-t border-gray-700/80 space-y-1.5">
+                    <div className="mt-2.5 pt-2 border-t border-gray-800 space-y-1.5">
                       <div className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 uppercase tracking-wider">
                         <BookOpen className="w-3 h-3" aria-hidden="true" />
                         <span>Sources:</span>
@@ -462,9 +656,9 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                       {msg.responseMeta.citations.map((c, i) => {
                         const safeHref = sanitizeHttpUrl(c.sourceUrl);
                         return (
-                          <div key={i} className="text-[11px] text-gray-300 bg-gray-900/80 p-2 rounded-lg border border-gray-800 space-y-0.5">
+                          <div key={i} className="text-[11px] text-gray-300 bg-gray-900/90 p-2 rounded-lg border border-gray-800 space-y-0.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-gray-100 truncate">
+                              <span className="font-semibold text-gray-100">
                                 {c.title}{c.section ? ` · ${c.section}` : ''}
                               </span>
                               {safeHref && (
@@ -487,9 +681,9 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                   )}
 
                   {msg.responseMeta?.blocked && (
-                    <div className="mt-1.5 text-[11px] text-red-400 flex items-center gap-1 font-semibold">
+                    <div className="mt-1.5 text-[11px] text-amber-400 flex items-center gap-1">
                       <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Security Policy Enforced</span>
+                      <span>Scope guardrail active</span>
                     </div>
                   )}
                 </div>
@@ -502,12 +696,12 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                 role="status"
                 aria-live="polite"
                 aria-label="Assistant is thinking"
-                className="flex items-center gap-3 text-xs text-gray-200 bg-gray-800/80 p-3 rounded-xl w-56 border border-gray-700/80"
+                className="flex items-center gap-3 text-xs text-gray-200 bg-gray-900/90 p-3 rounded-xl w-52 border border-gray-800"
               >
                 <span className="flex items-center gap-1" aria-hidden="true">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400 ai-thinking-dot"></span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 ai-thinking-dot"></span>
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-400 ai-thinking-dot"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 ai-thinking-dot"></span>
                 </span>
                 <span className="ai-status-shimmer rounded">Thinking…</span>
               </div>
@@ -515,38 +709,38 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="px-3 py-2 bg-gray-900/90 border-t border-gray-800 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="px-3 py-2 bg-[#0d121f] border-t border-gray-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
             <button
               type="button"
               onClick={() => { setInput('What is UpToSkills?'); inputRef.current?.focus(); }}
-              className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
+              className="px-2.5 py-1 rounded-full bg-gray-900 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
               What is UpToSkills?
             </button>
             <button
               type="button"
-              onClick={() => { setInput('How can I find internship opportunities?'); inputRef.current?.focus(); }}
-              className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
+              onClick={() => { setInput('How do I apply for internships?'); inputRef.current?.focus(); }}
+              className="px-2.5 py-1 rounded-full bg-gray-900 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
               Internships
             </button>
             <button
               type="button"
-              onClick={() => { setInput('What learning resources are available?'); inputRef.current?.focus(); }}
-              className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
+              onClick={() => { setInput('What learning resources and courses are available?'); inputRef.current?.focus(); }}
+              className="px-2.5 py-1 rounded-full bg-gray-900 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
               Learning Resources
             </button>
             <button
               type="button"
-              onClick={() => { setInput('How do I access my dashboard?'); inputRef.current?.focus(); }}
-              className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
+              onClick={() => { setInput('How do I open the Interns OS dashboard?'); inputRef.current?.focus(); }}
+              className="px-2.5 py-1 rounded-full bg-gray-900 text-gray-200 hover:text-white border border-gray-700 whitespace-nowrap transition-colors"
             >
               Dashboard
             </button>
           </div>
 
-          <form onSubmit={handleSend} className="p-3 bg-[#1f2937] border-t border-gray-700 flex items-center gap-2">
+          <form onSubmit={handleSend} className="p-3 bg-[#111827] border-t border-gray-800 flex items-center gap-2">
             <label htmlFor="public-ai-input" className="sr-only">Ask the UpToSkills AI Assistant</label>
             <input
               id="public-ai-input"
@@ -556,9 +750,25 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
               value={input}
               onChange={e => setInput(e.target.value)}
               disabled={isTyping}
-              placeholder="Ask anything (Python, AI, internships, resumes)..."
-              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-900 border border-gray-700 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 disabled:opacity-50"
+              placeholder={isListening ? 'Listening... speak now' : 'Ask anything (Python, AI, internships, resume)...'}
+              className={`flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-900 border text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none disabled:opacity-50 transition-colors ${
+                isListening ? 'border-red-500/80 ring-1 ring-red-500/40' : 'border-gray-700 focus:border-blue-500'
+              }`}
             />
+            <button
+              type="button"
+              onClick={isListening ? stopListening : startListening}
+              disabled={isTyping}
+              className={`p-2 rounded-full transition-colors shrink-0 ${
+                isListening
+                  ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30 animate-pulse'
+                  : 'text-gray-300 hover:text-white hover:bg-gray-800'
+              }`}
+              title={isListening ? 'Turn off microphone' : 'Turn on microphone'}
+              aria-label={isListening ? 'Turn off microphone' : 'Turn on microphone'}
+            >
+              {isListening ? <X className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            </button>
             {isTyping ? (
               <button
                 type="button"
@@ -573,12 +783,18 @@ export const PublicAIAssistant: React.FC<{ initiallyOpen?: boolean }> = ({ initi
                 type="submit"
                 disabled={!input.trim()}
                 className="p-2 sm:p-2.5 rounded-xl bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 disabled:hover:bg-blue-600 transition-colors shrink-0 min-h-[40px] min-w-[40px] flex items-center justify-center"
-                aria-label="Send query"
+                aria-label="Send message"
               >
                 <Send className="w-4 h-4" />
               </button>
             )}
           </form>
+
+          {speechError && (
+            <p className="text-xs text-red-400 px-3 pb-2 bg-[#111827]">
+              {speechError}
+            </p>
+          )}
         </div>
       )}
     </div>
