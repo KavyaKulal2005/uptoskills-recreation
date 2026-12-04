@@ -1,16 +1,50 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Search, Moon, Sun } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Search,
+  Moon,
+  Sun,
+  Smartphone,
+  Copy,
+  Check,
+  ExternalLink
+} from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useTheme } from '../../context/ThemeContext';
 import { BrandLogo } from '../common/BrandLogo';
 
+const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.uptoskills.app';
+
 export const PublicFooter: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
+  const [copiedAppLink, setCopiedAppLink] = useState(false);
+
+  const handleCopyAppLink = async () => {
+    try {
+      await navigator.clipboard.writeText(PLAY_STORE_URL);
+      setCopiedAppLink(true);
+      setTimeout(() => setCopiedAppLink(false), 2000);
+    } catch {
+      const input = document.createElement('input');
+      input.value = PLAY_STORE_URL;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      setCopiedAppLink(true);
+      setTimeout(() => setCopiedAppLink(false), 2000);
+    }
+  };
+
   return (
-    <footer className="bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a] border-t border-gray-800 text-gray-400 pt-16 pb-12">
+    <footer className="bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a] border-t border-gray-800 text-gray-400 pt-16 pb-20 sm:pb-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-gray-800">
-          {/* Column 1: Brand & Preferred Source */}
+          {/* Column 1: Brand, Preferred Source & Mobile App */}
           <div className="lg:col-span-1 space-y-4">
             <Link to="/" className="flex items-center gap-2">
               <BrandLogo className="w-[154px]" />
@@ -23,13 +57,70 @@ export const PublicFooter: React.FC = () => {
             </p>
 
             {/* Google Search Preferred Source Badge */}
-            <div className="pt-2">
+            <div className="pt-1">
               <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-900/80 border border-gray-700/80 text-xs text-gray-200">
                 <Search className="w-4 h-4 text-blue-400" />
                 <div>
                   <div className="text-[10px] text-gray-400 uppercase font-semibold">Prefer us on</div>
                   <div className="font-bold text-white">Google Search</div>
                 </div>
+              </div>
+            </div>
+
+            {/* Android App QR & Copy Link Card */}
+            <div className="p-3 rounded-xl bg-gray-900/90 border border-gray-700/80 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="p-2 rounded-lg bg-white shadow-sm shrink-0"
+                  title="Scan QR code to download UpToSkills Android app on Google Play"
+                >
+                  <QRCodeSVG
+                    value={PLAY_STORE_URL}
+                    size={56}
+                    bgColor="#ffffff"
+                    fgColor="#0f172a"
+                    level="M"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white flex items-center gap-1">
+                    <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>UpToSkills Android App</span>
+                  </div>
+                  <p className="text-[11px] text-gray-400 leading-snug mt-0.5">
+                    Scan QR or open on Google Play
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors"
+                >
+                  <span>Google Play</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyAppLink}
+                  aria-label="Copy Google Play Store link"
+                  className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 hover:text-white border border-gray-700 text-[11px] font-medium transition-colors shrink-0"
+                >
+                  {copiedAppLink ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-400" />
+                      <span className="text-emerald-300">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      <span>Copy Link</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>
@@ -127,7 +218,7 @@ export const PublicFooter: React.FC = () => {
             <Link to="/terms" className="hover:text-gray-300">Terms</Link>
             <Link to="/help" className="hover:text-gray-300">Security</Link>
             <Link to="/interns-os/dashboard" className="text-orange-400 hover:text-orange-300 font-semibold">Interns OS Portal</Link>
-            
+
             {/* Evidenced NAV-009 Theme Toggle Button */}
             <button
               onClick={toggleTheme}

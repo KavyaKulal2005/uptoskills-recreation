@@ -110,8 +110,8 @@ Navigate to the Tasks tab, select your assigned task, and click "Submit Proof". 
       };
     }
 
-    // 4. Mentor Ratings & Evaluation Rubric
-    if (/rating|rubric|score|mentor|evaluation|grade/i.test(lower)) {
+    // 4. Mentor Ratings & Evaluation Rubric (let Detailed Reviews / Weekly Scorecard queries route to RAG)
+    if (/rating|rubric|score|mentor|evaluation|grade/i.test(lower) && !/weekly\s+scorecard|detailed\s+reviews|rating\s+history/i.test(lower)) {
       return {
         answer: `### 10-Point Mentor Evaluation Rubric:
 

@@ -16,9 +16,10 @@
 
 import { db } from '../databaseService';
 import { PUBLIC_RAG_DOCUMENTS, INTERNS_OS_RAG_DOCUMENTS } from '../../data/mockData';
+import { PLATFORM_COLLECTION_DOCS } from '../../data/platformCollection';
 
 export type RagAudience = 'public' | 'interns_os' | 'shared' | 'admin';
-export type KnowledgeSourceKind = 'master' | 'public' | 'interns_os' | 'dynamic';
+export type KnowledgeSourceKind = 'master' | 'public' | 'interns_os' | 'collection' | 'dynamic';
 
 export interface KnowledgeChunk {
   id: string;
@@ -465,6 +466,19 @@ export class RagEngine {
       });
     });
 
+    PLATFORM_COLLECTION_DOCS.forEach(document => {
+      sources.push({
+        docId: `COL-${document.id}`,
+        title: document.title,
+        category: document.category,
+        audience: document.audience,
+        content: document.content,
+        tags: document.tags,
+        sourceUrl: document.sourceUrl,
+        sourceKind: 'collection'
+      });
+    });
+
     try {
       const dynamicDocs = db.getDynamicKnowledgeDocs();
       dynamicDocs.forEach(document => {
@@ -697,6 +711,7 @@ export class RagEngine {
     totalDocuments: number;
     categories: string[];
     customDocsCount: number;
+    collectionDocsCount: number;
     embeddingModel: string;
     embeddingDimensions: number;
     audienceCounts: Record<string, number>;
@@ -712,6 +727,11 @@ export class RagEngine {
       totalDocuments: new Set(this.chunks.map(chunk => chunk.docId)).size,
       categories,
       customDocsCount: this.chunks.filter(chunk => chunk.sourceKind === 'dynamic').length,
+      collectionDocsCount: new Set(
+        this.chunks
+          .filter(chunk => chunk.sourceKind === 'collection')
+          .map(chunk => chunk.docId)
+      ).size,
       embeddingModel: EMBEDDING_MODEL,
       embeddingDimensions: EMBEDDING_DIMENSIONS,
       audienceCounts

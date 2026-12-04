@@ -44,8 +44,10 @@ export const AdminKnowledgeBasePage: React.FC = () => {
   // Stats
   const [stats, setStats] = useState({
     totalChunks: 0,
+    totalDocuments: 0,
     categories: [] as string[],
-    customDocsCount: 0
+    customDocsCount: 0,
+    collectionDocsCount: 0
   });
 
   const refreshDocs = () => {
@@ -160,7 +162,9 @@ export const AdminKnowledgeBasePage: React.FC = () => {
               <BookOpen className="w-4 h-4 text-blue-400" />
             </div>
             <div className="text-2xl font-extrabold text-white">{stats.totalChunks}</div>
-            <div className="text-[10px] text-gray-500 mt-1">Master verified chunks</div>
+            <div className="text-[10px] text-gray-500 mt-1">
+              {stats.totalDocuments} docs ({stats.collectionDocsCount} collection v0.4.0)
+            </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-gray-900/90 border border-gray-800">
